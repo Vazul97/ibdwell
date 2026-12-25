@@ -3278,7 +3278,7 @@ function LandingPage({
       color: "rgba(255,255,255,0.35)",
       marginBottom: 8
     }
-  }, "K\xF6z\xF6ss\xE9g"), /*#__PURE__*/React.createElement("h3", {
+  }, "K\xF6z\xF6ss\xE9g \xB7 hamarosan"), /*#__PURE__*/React.createElement("h3", {
     style: {
       fontFamily: "'Playfair Display',serif",
       fontSize: m ? "1.3rem" : "1.8rem",
@@ -3293,7 +3293,7 @@ function LandingPage({
       color: "rgba(255,255,255,0.5)",
       lineHeight: 1.65
     }
-  }, "6 tematikus csatorna a betegt\xE1rsaknak.")), /*#__PURE__*/React.createElement("div", {
+  }, "K\xE9sz\xFCl\u0151 tal\xE1lkoz\xF3hely a betegt\xE1rsaknak.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 6,
@@ -3362,7 +3362,7 @@ function LandingPage({
       color: "#4b5563",
       lineHeight: 1.65
     }
-  }, "Biologikumok, JAK-g\xE1tl\xF3k, FMT \u2014 \xE9s motiv\xE1l\xF3 t\xF6rt\xE9netek.")), /*#__PURE__*/React.createElement("div", {
+  }, "Biologikumok, JAK-g\xE1tl\xF3k, FMT \u2014 \xE9s ami m\xE9g j\xF6het.")), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: m ? 8 : 16
     }
@@ -3718,7 +3718,7 @@ function LandingPage({
       overflowX: m ? "auto" : "visible",
       flexWrap: m ? "nowrap" : "wrap"
     }
-  }, [["⚕️", "Orvos által ellenőrzött"], ["🔒", "GDPR-kompatibilis"], ["🌍", "Magyar & angol"], ["🆓", "Ingyenes alapcsomag"]].map(([e, t]) => /*#__PURE__*/React.createElement("div", {
+  }, [["ℹ️", "Tájékoztató jellegű tartalom"], ["🔒", "GDPR-kompatibilis"], ["🇭🇺", "Magyar nyelven"], ["🆓", "Ingyenes alapcsomag"]].map(([e, t]) => /*#__PURE__*/React.createElement("div", {
     key: t,
     style: {
       display: "flex",
@@ -3790,7 +3790,7 @@ function LandingPage({
       textAlign: "left",
       marginBottom: m ? 28 : 36
     }
-  }, ["60+ IBD-barát recept", "Mozgástanácsok & edzésprogramok", "Orvosi cikkek & terápiák", "Tünetnapló & trendkövetés", "Közösség", "Adókedvezmény tájékoztató", "Magyar & angol nyelv"].map(f => React.createElement("div", {
+  }, ["60+ IBD-barát recept", "Mozgástanácsok & edzésprogramok", "Orvosi cikkek & terápiák", "Tünetnapló & trendkövetés", "Közösség (hamarosan)", "Adókedvezmény tájékoztató", "Magyar nyelvű tartalom"].map(f => React.createElement("div", {
     key: f,
     style: {
       display: "flex",
@@ -4790,7 +4790,7 @@ function MozgasPage({
 }
 
 // =======================================
-// KÖZÖSSÉG PAGE – AI-powered chat
+// KÖZÖSSÉG PAGE – hamarosan
 // =======================================
 
 const CHANNELS = [{
@@ -4827,725 +4827,34 @@ const CHANNELS = [{
   id: "fellangas",
   emoji: "🔥",
   name: "Fellángolás segítség",
-  desc: "Akut tünetek, gyors tanácsok",
+  desc: "Tapasztalatok a nehezebb időszakokról",
   color: "#fee2e2"
-}];
-const MOCK_MESSAGES = {
-  altalanos: [{
-    id: 1,
-    user: "Anna K.",
-    avatar: "AK",
-    color: "#52b788",
-    time: "09:14",
-    text: "Sziasztok! Nemrég diagnosztizáltak Crohn-nal, örülök hogy rátaláltam erre a közösségre 🌱",
-    likes: 8
-  }, {
-    id: 2,
-    user: "Márton V.",
-    avatar: "MV",
-    color: "#3b82f6",
-    time: "09:22",
-    text: "Üdv Anna! Nálam is 3 éve van a diagnózis. Az első év a legnehezebb, de meg lehet szokni. Ha bármit kérdeznél, kérdezz bátran!",
-    likes: 12
-  }, {
-    id: 3,
-    user: "Petra S.",
-    avatar: "PS",
-    color: "#a855f7",
-    time: "09:35",
-    text: "Én is üdvözöllek! Szerintem a legjobb dolog amit tehetsz az elején hogy megtanulsz figyelni a testedre – minden trigger egyedi 🙏",
-    likes: 6
-  }, {
-    id: 4,
-    user: "Kovács Bence",
-    avatar: "KB",
-    color: "#f59e0b",
-    time: "10:02",
-    text: "Van itt valaki aki triatlonra is készül IBD-vel? Már 6 hónapja edzek és jól megy, de kíváncsi lennék másokra is 🏊🚴🏃",
-    likes: 9
-  }, {
-    id: 5,
-    user: "Anna K.",
-    avatar: "AK",
-    color: "#52b788",
-    time: "10:18",
-    text: "Wow Bence, ez elképesztő! Mennyi idő kellett mire ilyen szintre jutottál az edzésekkel?",
-    likes: 4
-  }],
-  receptek: [{
-    id: 1,
-    user: "Szabó Réka",
-    avatar: "SR",
-    color: "#ef4444",
-    time: "08:30",
-    text: "Kipróbáltam a lazacos receptet és tök finom lett! Tettem hozzá egy kis citromhéjat is – ajánlom mindenkinek 🐟",
-    likes: 14
-  }, {
-    id: 2,
-    user: "Nagy Péter",
-    avatar: "NP",
-    color: "#10b981",
-    time: "08:45",
-    text: "Én a csontlevest csinálom minden vasárnap nagy adagban és lefagyasztom. Hétközben 5 perc alatt van ebéd 🍲",
-    likes: 18
-  }, {
-    id: 3,
-    user: "Fekete Dorina",
-    avatar: "FD",
-    color: "#f59e0b",
-    time: "09:10",
-    text: "Van valakinek tapasztalata a kurkumával? Elolvastam a kutatási hátteret az oldalon és szeretném kipróbálni de nem tudom milyen arányban",
-    likes: 7
-  }, {
-    id: 4,
-    user: "Márton V.",
-    avatar: "MV",
-    color: "#3b82f6",
-    time: "09:28",
-    text: "@Dorina Én minden reggel teszek egy csipetnyit a zabkásába + fekete borsot! Az oldalon is írják, a bors nélkül nem szívódik fel rendesen 👍",
-    likes: 11
-  }],
-  mozgas: [{
-    id: 1,
-    user: "Kovács Bence",
-    avatar: "KB",
-    color: "#f59e0b",
-    time: "07:45",
-    text: "Mai edzés: 45 perc kerékpár + 20 perc úszás. CRP szintem az utolsó vérvételen 4.2 volt, ami a legjobb eredmény eddig! A mozgás tényleg segít 💪",
-    likes: 22
-  }, {
-    id: 2,
-    user: "Tóth Lili",
-    avatar: "TL",
-    color: "#ec4899",
-    time: "08:15",
-    text: "Én most próbálom visszatérni a jógához a legutóbbi fellángolás után. Restoratív jógával kezdem, nagyon szelíd de sokat segít a stresszen",
-    likes: 16
-  }, {
-    id: 3,
-    user: "Horváth Gábor",
-    avatar: "HG",
-    color: "#06b6d4",
-    time: "09:00",
-    text: "Kérdés: futás után mindig van egy kis hasi kellemetlenség. Ez normális? Vagy inkább álljak le a futással?",
-    likes: 3
-  }, {
-    id: 4,
-    user: "Petra S.",
-    avatar: "PS",
-    color: "#a855f7",
-    time: "09:20",
-    text: "@Gábor Nálam is volt ez! Segített ha 2 órával edzés előtt nem ettem rostost, és ha fokozatosan építettem fel a tempót. Próbáld ki!",
-    likes: 9
-  }],
-  kezelesek: [{
-    id: 1,
-    user: "Molnár Eszter",
-    avatar: "ME",
-    color: "#6366f1",
-    time: "14:00",
-    text: "Átváltottak vedolizumabra az adalimumab után. Valakinek van tapasztalata az átállással? Mennyire volt nehéz az első hetek?",
-    likes: 5
-  }, {
-    id: 2,
-    user: "Nagy Péter",
-    avatar: "NP",
-    color: "#10b981",
-    time: "14:22",
-    text: "@Eszter Én is ezen az úton voltam! Az első 2-3 hétben kicsit rosszabb volt, utána viszont hatékonyabb mint az adalimumab volt nálam. Kitartás!",
-    likes: 13
-  }, {
-    id: 3,
-    user: "Dr. Kovács (moderátor)",
-    avatar: "DR",
-    color: "#1a3d2b",
-    time: "15:00",
-    text: "📌 Emlékeztető: Az itt megosztott tapasztalatok személyesek és nem helyettesítik az orvosi tanácsadást. Kezelési döntéseket mindig orvossal egyeztessetek!",
-    likes: 20
-  }],
-  mentalis: [{
-    id: 1,
-    user: "Fekete Dorina",
-    avatar: "FD",
-    color: "#f59e0b",
-    time: "20:00",
-    text: "Ma nagyon nehéz napom volt. A munkahelyen nem tudták elfogadni hogy megint WC-re kellett mennem értekezlet közben. Fárasztó folyton magyarázni 😔",
-    likes: 24
-  }, {
-    id: 2,
-    user: "Anna K.",
-    avatar: "AK",
-    color: "#52b788",
-    time: "20:15",
-    text: "Küldöm a szeretetet ❤️ Nagyon ismerős ez az érzés. Írtál már a HR-nek a betegségedről? Munkajogi védelemre jogosult vagy!",
-    likes: 18
-  }, {
-    id: 3,
-    user: "Tóth Lili",
-    avatar: "TL",
-    color: "#ec4899",
-    time: "20:30",
-    text: "@Dorina Nálam egy ideig pszichológushoz jártam kifejezetten IBD-specifikusan. Sokat segített feldolgozni az egészet. Nem kell egyedül cipelni 🙏",
-    likes: 21
-  }],
-  fellangas: [{
-    id: 1,
-    user: "Horváth Gábor",
-    avatar: "HG",
-    color: "#06b6d4",
-    time: "11:00",
-    text: "Már 3 napja rosszabb a helyzet, erős görcsök és kb 8-10x WC naponta. Mikor kell orvoshoz menni? Megvárom a következő rendelést vagy most?",
-    likes: 2
-  }, {
-    id: 2,
-    user: "Márton V.",
-    avatar: "MV",
-    color: "#3b82f6",
-    time: "11:05",
-    text: "@Gábor 3 napja 8-10x WC és erős görcsök – ez nem várhat! Hívd fel a gasztroenterológusodat MA. Ha nem éred el, menj sürgősségire. Ne várd ki!",
-    likes: 31
-  }, {
-    id: 3,
-    user: "Dr. Kovács (moderátor)",
-    avatar: "DR",
-    color: "#1a3d2b",
-    time: "11:10",
-    text: "📌 Gábor, Mártonnak igaza van. 3+ napos súlyos fellángolás esetén azonnal keress orvost. Ez nem fórum-kérdés, ez sürgősségi helyzet lehet. Telefonszám: gasztroenterológiai ügyelet.",
-    likes: 28
-  }]
-};
-const UPCOMING_EVENTS = [{
-  date: "Máj 15",
-  title: "Szakértői Q&A",
-  desc: "Dr. Varga István gasztroenterológus válaszol a közösség kérdéseire",
-  type: "qa",
-  color: "#dbeafe"
-}, {
-  date: "Máj 22",
-  title: "Recept workshop",
-  desc: "Közös főzés online – IBD-barát mediterrán ételek",
-  type: "workshop",
-  color: "#d1fae5"
-}, {
-  date: "Jún 5",
-  title: "Mozgás challenge",
-  desc: "30 napos fokozatos edzésprogram IBD-vel – csatlakozz!",
-  type: "challenge",
-  color: "#fce7f3"
 }];
 function KozossegPage({
   isMobile
 }) {
   const m = isMobile;
-  const px = m ? "16px" : "60px";
-  const [activeChannel, setActiveChannel] = useState("altalanos");
-  const [messages, setMessages] = useState(MOCK_MESSAGES);
-  const [input, setInput] = useState("");
-  const [userName] = useState("Te");
-  const [isLoading, setIsLoading] = useState(false);
-  const [showPremium, setShowPremium] = useState(false);
-  const [likedMessages, setLikedMessages] = useState({});
-  const currentMessages = messages[activeChannel] || [];
-  const channel = CHANNELS.find(c => c.id === activeChannel);
-  const sendMessage = async () => {
-    if (!input.trim()) return;
-    const userMsg = {
-      id: Date.now(),
-      user: "Te",
-      avatar: "TE",
-      color: "#2d6a4f",
-      time: new Date().toLocaleTimeString("hu-HU", {
-        hour: "2-digit",
-        minute: "2-digit"
-      }),
-      text: input.trim(),
-      likes: 0,
-      isOwn: true
-    };
-    const newInput = input.trim();
-    setInput("");
-    setMessages(prev => ({
-      ...prev,
-      [activeChannel]: [...(prev[activeChannel] || []), userMsg]
-    }));
-  };
-  const toggleLike = msgId => {
-    setLikedMessages(prev => ({
-      ...prev,
-      [`${activeChannel}-${msgId}`]: !prev[`${activeChannel}-${msgId}`]
-    }));
-  };
-  const Avatar = ({
-    initials,
-    color,
-    size = 36
-  }) => /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: size,
-      height: size,
-      borderRadius: "50%",
-      background: color,
-      color: "white",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: size * 0.33,
-      fontWeight: 700,
-      flexShrink: 0
-    }
-  }, initials === "AI" ? "🤖" : initials);
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      minHeight: "100vh",
-      background: "#f8f5ef",
-      paddingTop: 0
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "linear-gradient(160deg,#1a3d2b 0%,#2d6a4f 60%,#3d8b67 100%)",
-      padding: m ? "64px 16px 32px" : "100px 60px 50px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 1100,
-      margin: "0 auto"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 8,
-      background: "rgba(183,228,199,0.2)",
-      border: "1px solid rgba(183,228,199,0.3)",
-      padding: "5px 14px",
-      borderRadius: 100,
-      fontSize: "0.75rem",
-      color: "#b7e4c7",
-      marginBottom: 16
-    }
-  }, "\u2B50 k\xF6z\xF6ss\xE9g\xFCnk"), /*#__PURE__*/React.createElement("h1", {
-    style: {
-      fontFamily: "'Playfair Display',serif",
-      fontSize: "clamp(2rem,4vw,3rem)",
-      color: "white",
-      lineHeight: 1.1,
-      marginBottom: 12
-    }
-  }, "K\xF6z\xF6ss\xE9g \u2013 ", /*#__PURE__*/React.createElement("em", {
-    style: {
-      color: "#b7e4c7",
-      fontStyle: "italic"
-    }
-  }, "azokkal"), ",", /*#__PURE__*/React.createElement("br", null), "akik \xE9rtik"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: "0.95rem",
-      color: "rgba(255,255,255,0.7)",
-      lineHeight: 1.7,
-      maxWidth: 520
-    }
-  }, "Tematikus csatorn\xE1k \u2013 egy biztons\xE1gos, moder\xE1lt t\xE9r IBD-vel \xE9l\u0151knek."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 16,
-      marginTop: 20,
-      flexWrap: "wrap"
-    }
-  }, [["👥", "1 247 tag"], ["🟢", "89 most online"], ["💬", "3 aktív csatorna"], ["🛡️", "Moderált, biztonságos"]].map(([e, l]) => /*#__PURE__*/React.createElement("div", {
-    key: l,
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 6,
-      background: "rgba(255,255,255,0.1)",
-      padding: "6px 14px",
-      borderRadius: 100,
-      fontSize: "0.8rem",
-      color: "rgba(255,255,255,0.85)"
-    }
-  }, /*#__PURE__*/React.createElement("span", null, e), /*#__PURE__*/React.createElement("span", null, l)))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 1100,
-      margin: "0 auto",
-      padding: m ? "20px 16px 36px" : "32px 60px 60px",
-      display: "grid",
-      gridTemplateColumns: "260px 1fr",
-      gap: 24
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "white",
-      borderRadius: 16,
-      padding: "16px",
-      border: "1px solid #ede8de"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.7rem",
-      fontWeight: 600,
-      letterSpacing: "1.2px",
-      textTransform: "uppercase",
-      color: "#6b8f71",
-      marginBottom: 12,
-      padding: "0 4px"
-    }
-  }, "Csatorn\xE1k"), CHANNELS.map(ch => /*#__PURE__*/React.createElement("div", {
-    key: ch.id,
-    onClick: () => setActiveChannel(ch.id),
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 10,
-      padding: "10px 10px",
-      borderRadius: 10,
-      cursor: "pointer",
-      marginBottom: 2,
-      background: activeChannel === ch.id ? "#d8f3dc" : "transparent",
-      transition: "background .15s"
-    },
-    onMouseEnter: e => {
-      if (activeChannel !== ch.id) e.currentTarget.style.background = "#f8f5ef";
-    },
-    onMouseLeave: e => {
-      if (activeChannel !== ch.id) e.currentTarget.style.background = "transparent";
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 32,
-      height: 32,
-      borderRadius: 8,
-      background: ch.color,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: "1rem",
-      flexShrink: 0
-    }
-  }, ch.emoji), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.84rem",
-      fontWeight: activeChannel === ch.id ? 600 : 400,
-      color: activeChannel === ch.id ? "#1a3d2b" : "#3a5a42"
-    }
-  }, ch.name), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.7rem",
-      color: "#6b8f71",
-      lineHeight: 1.3
-    }
-  }, ch.desc))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "white",
-      borderRadius: 16,
-      padding: "16px",
-      border: "1px solid #ede8de"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.7rem",
-      fontWeight: 600,
-      letterSpacing: "1.2px",
-      textTransform: "uppercase",
-      color: "#6b8f71",
-      marginBottom: 12,
-      padding: "0 4px"
-    }
-  }, "K\xF6zelg\u0151 esem\xE9nyek"), UPCOMING_EVENTS.map(ev => /*#__PURE__*/React.createElement("div", {
-    key: ev.title,
-    style: {
-      background: ev.color,
-      borderRadius: 10,
-      padding: "10px 12px",
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.68rem",
-      fontWeight: 600,
-      color: "#6b8f71",
-      marginBottom: 2
-    }
-  }, ev.date), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.82rem",
-      fontWeight: 600,
-      color: "#1a2e1f",
-      marginBottom: 2
-    }
-  }, ev.title), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.72rem",
-      color: "#3a5a42",
-      lineHeight: 1.4
-    }
-  }, ev.desc)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#fff8e1",
-      borderRadius: 16,
-      padding: "16px",
-      border: "1px solid #fde68a"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.75rem",
-      fontWeight: 600,
-      color: "#92400e",
-      marginBottom: 8
-    }
-  }, "\uD83D\uDCCB K\xF6z\xF6ss\xE9gi szab\xE1lyok"), ["Légy empatikus és támogató", "Ne adj orvosi diagnózist", "Tartsd tiszteletben mások tapasztalatát", "Sürgős esetben orvoshoz fordulj"].map(r => /*#__PURE__*/React.createElement("div", {
-    key: r,
-    style: {
-      fontSize: "0.73rem",
-      color: "#78350f",
-      marginBottom: 4,
-      display: "flex",
-      gap: 6,
-      alignItems: "flex-start"
-    }
-  }, /*#__PURE__*/React.createElement("span", null, "\u2022"), /*#__PURE__*/React.createElement("span", null, r))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "white",
-      borderRadius: 16,
-      border: "1px solid #ede8de",
-      display: "flex",
-      flexDirection: "column",
-      height: m ? "500px" : "680px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: "16px 20px",
-      borderBottom: "1px solid #ede8de",
-      display: "flex",
-      alignItems: "center",
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 38,
-      height: 38,
-      borderRadius: 10,
-      background: channel === null || channel === void 0 ? void 0 : channel.color,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: "1.2rem"
-    }
-  }, channel === null || channel === void 0 ? void 0 : channel.emoji), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.95rem",
-      fontWeight: 600,
-      color: "#1a2e1f"
-    }
-  }, channel === null || channel === void 0 ? void 0 : channel.name), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.72rem",
-      color: "#6b8f71"
-    }
-  }, channel === null || channel === void 0 ? void 0 : channel.desc)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginLeft: "auto",
-      display: "flex",
-      alignItems: "center",
-      gap: 6,
-      fontSize: "0.75rem",
-      color: "#6b8f71"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 8,
-      height: 8,
-      borderRadius: "50%",
-      background: "#22c55e"
-    }
-  }), "89 online")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      overflowY: "auto",
-      padding: "20px",
-      display: "flex",
-      flexDirection: "column",
-      gap: 16
-    }
-  }, currentMessages.map(msg => {
-    const likeKey = `${activeChannel}-${msg.id}`;
-    const liked = likedMessages[likeKey];
-    const likeCount = (msg.likes || 0) + (liked ? 1 : 0);
-    return /*#__PURE__*/React.createElement("div", {
-      key: msg.id,
-      style: {
-        display: "flex",
-        gap: 10,
-        alignItems: "flex-start",
-        flexDirection: msg.isOwn ? "row-reverse" : "row"
-      }
-    }, /*#__PURE__*/React.createElement(Avatar, {
-      initials: msg.avatar,
-      color: msg.color
-    }), /*#__PURE__*/React.createElement("div", {
-      style: {
-        maxWidth: "75%"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        marginBottom: 4,
-        flexDirection: msg.isOwn ? "row-reverse" : "row"
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontSize: "0.78rem",
-        fontWeight: 600,
-        color: msg.isAI ? "#1a3d2b" : msg.color
-      }
-    }, msg.isAI ? "🤖 " + msg.user : msg.user), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontSize: "0.68rem",
-        color: "#9ca3af"
-      }
-    }, msg.time)), /*#__PURE__*/React.createElement("div", {
-      style: {
-        background: msg.isOwn ? "#d8f3dc" : msg.isAI ? "#eff6ff" : "#f8f5ef",
-        border: `1px solid ${msg.isOwn ? "#b7e4c7" : msg.isAI ? "#bfdbfe" : "#ede8de"}`,
-        borderRadius: msg.isOwn ? "16px 4px 16px 16px" : "4px 16px 16px 16px",
-        padding: "10px 14px",
-        fontSize: "0.88rem",
-        color: "#1a2e1f",
-        lineHeight: 1.6
-      }
-    }, msg.text), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 8,
-        marginTop: 4,
-        flexDirection: msg.isOwn ? "row-reverse" : "row",
-        alignItems: "center"
-      }
-    }, /*#__PURE__*/React.createElement("button", {
-      onClick: () => toggleLike(msg.id),
-      style: {
-        background: "none",
-        border: "none",
-        cursor: "pointer",
-        fontSize: "0.75rem",
-        color: liked ? "#ef4444" : "#9ca3af",
-        display: "flex",
-        alignItems: "center",
-        gap: 3,
-        padding: "2px 6px",
-        borderRadius: 100,
-        transition: "all .15s"
-      }
-    }, liked ? "❤️" : "🤍", " ", likeCount > 0 ? likeCount : ""))));
-  }), isLoading && /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 10,
-      alignItems: "flex-start"
-    }
-  }, /*#__PURE__*/React.createElement(Avatar, {
-    initials: "AI",
-    color: "#1a3d2b"
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#eff6ff",
-      border: "1px solid #bfdbfe",
-      borderRadius: "4px 16px 16px 16px",
-      padding: "12px 16px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 4,
-      alignItems: "center"
-    }
-  }, [0, 1, 2].map(i => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      width: 8,
-      height: 8,
-      borderRadius: "50%",
-      background: "#3b82f6",
-      animation: "pulse 1.2s infinite",
-      animationDelay: `${i * 0.2}s`
-    }
-  })))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: "16px 20px",
-      borderTop: "1px solid #ede8de"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 10,
-      alignItems: "flex-end"
-    }
-  }, /*#__PURE__*/React.createElement(Avatar, {
-    initials: "TE",
-    color: "#2d6a4f",
-    size: 32
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      background: "#f8f5ef",
-      border: "1.5px solid #ede8de",
-      borderRadius: 12,
-      padding: "10px 14px",
-      display: "flex",
-      gap: 10,
-      alignItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("input", {
-    value: input,
-    onChange: e => setInput(e.target.value),
-    onKeyDown: e => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-      }
-    },
-    placeholder: `Írj a #${channel === null || channel === void 0 ? void 0 : channel.name} csatornára...`,
-    style: {
-      flex: 1,
-      border: "none",
-      background: "none",
-      outline: "none",
-      fontSize: "0.88rem",
-      color: "#1a2e1f",
-      fontFamily: "inherit"
-    }
-  })), /*#__PURE__*/React.createElement("button", {
-    onClick: sendMessage,
-    disabled: !input.trim() || isLoading,
-    style: {
-      background: input.trim() && !isLoading ? "#2d6a4f" : "#d1d5db",
-      color: "white",
-      border: "none",
-      borderRadius: 10,
-      width: 40,
-      height: 40,
-      cursor: input.trim() && !isLoading ? "pointer" : "default",
-      fontSize: "1.1rem",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      transition: "background .15s",
-      flexShrink: 0
-    }
-  }, "\u27A4")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.7rem",
-      color: "#9ca3af",
-      marginTop: 6,
-      textAlign: "center"
-    }
-  }, "\uD83C\uDF3F Oszd meg a tapasztalataidat a betegt\xE1rsakkal \xB7 S\xFAlyos t\xFCnetek eset\xE9n mindig fordulj orvoshoz")))), /*#__PURE__*/React.createElement("style", null, `@keyframes pulse { 0%,100%{opacity:.3;transform:scale(.8)} 50%{opacity:1;transform:scale(1)} }`));
+  const h = React.createElement;
+  const card = { background: "white", borderRadius: 16, padding: m ? "20px" : "28px", border: "1px solid #ede8de" };
+  const title = { fontFamily: "'Playfair Display',serif", fontSize: "1.3rem", color: "#1a3d2b", margin: "0 0 12px" };
+  const text = { fontSize: "0.92rem", color: "#3a5a42", lineHeight: 1.7, margin: 0 };
+  return h("div", { style: { minHeight: "100vh", background: "#f8f5ef" } },
+    h("div", { style: { background: "linear-gradient(160deg,#1a3d2b 0%,#2d6a4f 60%,#3d8b67 100%)", padding: m ? "84px 16px 32px" : "100px 60px 50px" } },
+      h("div", { style: { maxWidth: 900, margin: "0 auto" } },
+        h("div", { style: { display: "inline-block", background: "rgba(183,228,199,0.2)", border: "1px solid rgba(183,228,199,0.3)", padding: "5px 14px", borderRadius: 100, fontSize: "0.75rem", color: "#b7e4c7", marginBottom: 16 } }, "🌱 Hamarosan"),
+        h("h1", { style: { fontFamily: "'Playfair Display',serif", fontSize: "clamp(2rem,4vw,3rem)", color: "white", lineHeight: 1.1, margin: "0 0 12px" } }, "Közösség – ", h("em", { style: { color: "#b7e4c7" } }, "azokkal"), ",", h("br"), "akik értik"),
+        h("p", { style: { fontSize: "0.95rem", color: "rgba(255,255,255,0.8)", lineHeight: 1.7, maxWidth: 560, margin: 0 } }, "A közösségi felület még készül. Akkor nyitjuk meg, amikor a biztonságos működése és a moderálása is megoldott."))),
+    h("div", { style: { maxWidth: 900, margin: "0 auto", padding: m ? "20px 16px 40px" : "32px 60px 60px", display: "grid", gap: 20 } },
+      h("div", { style: { ...card, background: "#fef2f2", border: "1px solid #fecaca" } },
+        h("p", { style: { ...text, color: "#7f1d1d" } }, h("strong", null, "Most vagy rosszul? "), "Erős hasi fájdalom, magas láz, jelentős vérzés vagy gyorsan romló állapot esetén ne várj: hívd a kezelőorvosodat vagy az ügyeletet, életveszélyben a 112-t.")),
+      h("div", { style: card },
+        h("h2", { style: title }, "Tervezett témák"),
+        h("div", { style: { display: "grid", gridTemplateColumns: m ? "1fr" : "1fr 1fr", gap: 12 } }, CHANNELS.map(c => h("div", { key: c.id, style: { display: "flex", alignItems: "center", gap: 12 } },
+          h("div", { style: { width: 38, height: 38, borderRadius: 10, background: c.color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, c.emoji),
+          h("div", null, h("div", { style: { fontSize: "0.88rem", fontWeight: 600, color: "#1a3d2b" } }, c.name), h("div", { style: { fontSize: "0.78rem", color: "#5b7a61" } }, c.desc)))))),
+      h("div", { style: card },
+        h("h2", { style: title }, "Segítenél elindítani?"),
+        h("p", { style: text }, "Ha moderátorként, orvosként vagy betegtársként részt vennél benne, írj nekünk: ", h("a", { href: "mailto:info@ibdwell.hu", style: { color: "#15803d", fontWeight: 600 } }, "info@ibdwell.hu")))));
 }
 
 // =======================================
@@ -5719,22 +5028,6 @@ const FUTURE_THERAPIES = [{
   potential: "Ígéretes, de korai fázis",
   icon: "🔬"
 }];
-const MOTIVATION_STORIES = [{
-  name: "Kovács Bence, 28",
-  tag: "Crohn · 5 éve",
-  text: "Olimpiai triatlont teljesítettem IBD-vel. Amikor diagnosztizáltak, azt hittem sosem sporthatok komolyan. Ma hetente 10+ órát edzek.",
-  emoji: "🏊🚴🏃"
-}, {
-  name: "Molnár Petra, 34",
-  tag: "Colitis ulcerosa · 8 éve",
-  text: "Beiratkoztam az orvosi egyetemre a diagnózis után. A betegségem motivált hogy gasztroenterológus legyek – hogy másoknak segíthessek.",
-  emoji: "👩‍⚕️"
-}, {
-  name: "Nagy Tamás, 42",
-  tag: "Crohn · 12 éve",
-  text: "12 év alatt 3 biológiai terápiát váltottam. A risankizumab volt az áttörés. 2 éve remisszióban vagyok és visszajártam hegyet mászni.",
-  emoji: "🏔️"
-}];
 function OrvosiPage({
   isMobile
 }) {
@@ -5802,7 +5095,7 @@ function OrvosiPage({
       color: "#b7e4c7",
       marginBottom: 20
     }
-  }, "\uD83D\uDD2C Orvos \xE1ltal ellen\u0151rz\xF6tt tartalom \xB7 Naprak\xE9sz 2026-ban"), /*#__PURE__*/React.createElement("h1", {
+  }, "\u2139\uFE0F T\xE1j\xE9koztat\xF3 tartalom \u2013 nem helyettes\xEDti az orvosi tan\xE1csad\xE1st"), /*#__PURE__*/React.createElement("h1", {
     style: {
       fontFamily: "'Playfair Display',serif",
       fontSize: "clamp(2rem,4vw,3rem)",
@@ -5822,7 +5115,7 @@ function OrvosiPage({
       lineHeight: 1.7,
       maxWidth: 580
     }
-  }, "A jelenlegi kezel\xE9si lehet\u0151s\xE9gek \xE1ttekint\xE9se, az \xFAjabb fejleszt\xE9sek \xE9s a j\xF6v\u0151 \xEDg\xE9retes ter\xE1pi\xE1i \u2013 plusz motiv\xE1l\xF3 t\xF6rt\xE9netek azokt\xF3l, akik IBD-vel is teljes \xE9letet \xE9lnek.")), /*#__PURE__*/React.createElement("div", {
+  }, "A jelenlegi kezel\xE9si lehet\u0151s\xE9gek \xE1ttekint\xE9se, az \xFAjabb fejleszt\xE9sek \xE9s a j\xF6v\u0151 \xEDg\xE9retes ter\xE1pi\xE1i.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 16,
@@ -7073,55 +6366,6 @@ function OrvosiPage({
       color: "#1a3d2b",
       marginBottom: 16
     }
-  }, "\uD83D\uDCAC Val\xF3di t\xF6rt\xE9netek a k\xF6z\xF6ss\xE9gb\u0151l"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: m ? "1fr" : "repeat(3,1fr)",
-      gap: 18,
-      marginBottom: 28
-    }
-  }, MOTIVATION_STORIES.map(s => /*#__PURE__*/React.createElement("div", {
-    key: s.name,
-    style: {
-      background: "white",
-      borderRadius: 16,
-      padding: "24px",
-      border: "1px solid #ede8de",
-      position: "relative"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "2rem",
-      marginBottom: 12
-    }
-  }, s.emoji), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.78rem",
-      fontWeight: 600,
-      color: "#52b788",
-      marginBottom: 6
-    }
-  }, s.tag), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: "0.88rem",
-      color: "#3a5a42",
-      lineHeight: 1.7,
-      marginBottom: 14,
-      fontStyle: "italic"
-    }
-  }, "\u201E", s.text, "\""), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.8rem",
-      fontWeight: 600,
-      color: "#1a3d2b"
-    }
-  }, "\u2014 ", s.name)))), /*#__PURE__*/React.createElement("h3", {
-    style: {
-      fontFamily: "'Playfair Display',serif",
-      fontSize: "1.3rem",
-      color: "#1a3d2b",
-      marginBottom: 16
-    }
   }, "\uD83D\uDEE0\uFE0F Amit a legjobb IBD-s \xE9letmin\u0151s\xE9g\xE9rt tehetsz MA"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
@@ -7151,7 +6395,7 @@ function OrvosiPage({
   }, {
     emoji: "👥",
     title: "Közösség és támogatás",
-    desc: "Az IBD-s betegek 40%-ánál klinikai szorongás fordul elő. Egy támogató közösség (mint az IBDwell) ezt szignifikánsan csökkenti."
+    desc: "Az IBD-s betegek 40%-ánál klinikai szorongás fordul elő. Beszélj róla a családoddal, betegtársakkal vagy szakemberrel – nem kell egyedül cipelned."
   }].map(tip => /*#__PURE__*/React.createElement("div", {
     key: tip.title,
     style: {
@@ -7231,17 +6475,6 @@ function OrvosiPage({
 // AUTH SYSTEM + REGISZTRÁCIÓ
 // =======================================
 
-// Demo felhasználók (valódi backendnél Supabase/Firebase váltja fel)
-const DEMO_USERS = [{
-  id: 1,
-  email: "demo@ibdwell.hu",
-  password: "Demo1234!",
-  name: "Demo Felhasználó",
-  diagnosisType: "crohn",
-  diagnosisYear: 2021,
-  plan: "premium",
-  avatar: "DF"
-}];
 function AuthModal({
   mode,
   onClose,
