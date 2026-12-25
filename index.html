@@ -9593,22 +9593,25 @@ function AdokedvezmenyPage({
   const [openFaq, setOpenFaq] = useState(null);
   const faqs = [{
     q: "Ki jogosult az adókedvezményre?",
-    a: "Minden Crohn-betegségben vagy colitis ulcerosában szenvedő személy, aki rendelkezik orvosi igazolással a betegségéről. A kedvezményt kizárólag a beteg érvényesítheti – szülő vagy hozzátartozó nem igényelheti helyette (kivéve a gyermek után járó külön kedvezményt 10 éves korig)."
+    a: "Az, akinek a betegsége szerepel a 335/2009. Korm. rendeletben – a Crohn-betegség (K50) és a colitis ulcerosa (K51) benne van –, rendelkezik a szükséges orvosi igazolással, és van szja-köteles jövedelme. A kedvezmény személyhez kötött: szülő vagy házastárs nem veheti igénybe helyetted. Tartósan beteg gyermek után a családi kedvezmény szabályai érvényesek."
   }, {
     q: "Visszamenőleg is igényelhetem?",
-    a: "Igen! 5 évre visszamenőleg önellenőrzéssel visszaigényelhető. Ha pl. 2020 óta fennáll a betegséged és eddig nem igényelted, akár 800 000–900 000 Ft-ot is visszakaphatsz!"
+    a: "Igen, az 5 éves elévülési időn belül, a korábbi bevallások önellenőrzésével, az igazoláson szereplő kezdő naptól. A 2021–2025-ös évekre összesen legfeljebb 694 080 Ft jár. Csak annyit kaphatsz vissza, amennyi szja-t az adott évben ténylegesen fizettél."
   }, {
     q: "Milyen orvosi igazolás kell hozzá?",
-    a: "Egy egyszerű orvosi igazolás a betegség fennállásáról és a BNO-kódról. Kiállíthatja a szakambulanciád orvosa, a kórházi szakorvos, vagy akár a háziorvosod is. Az igazolást NEM kell beküldeni a NAV-hoz – csak meg kell őrizni 5 évig, ha ellenőrzés jönne."
+    a: "A súlyos fogyatékosság minősítéséről szóló igazolás. Szakambulancia vagy kórházi osztály szakorvosa állíthatja ki, végleges állapotnál – a szakorvosi dokumentáció alapján – a választott háziorvos is. A NAV-hoz nem kell beküldeni, de az elévülési idő végéig meg kell őrizni."
   }, {
     q: "Hogyan igényelhetem munkáltatón keresztül?",
-    a: "Add le munkahelyeden a személyi kedvezmény igénylő nyomtatványt (letölthető a NAV honlapjáról) az orvosi igazolás másolatával együtt. Ezután a bérszámfejtés során automatikusan figyelembe veszik – nem kell megvárnod az éves bevallást."
+    a: "Adóelőleg-nyilatkozattal, amelyet a NAV online felületén (ONYA) vagy a NAV honlapjáról letölthető nyomtatványon tehetsz meg. Az orvosi igazolást nem kell csatolni. A kedvezményt ezután a havi bérednél veszik figyelembe."
   }, {
     q: "Mi van ha nem dolgozom / tanuló vagyok?",
     a: "Ha nincs adóköteles jövedelmed (pl. tanuló, GYES-en vagy), akkor sajnos a kedvezményt nem tudod érvényesíteni – adókedvezmény csak adóköteles jövedelemből vonható le. Viszont ha pl. részmunkaidőben dolgozol vagy van egyéb adóköteles bevételed, arra igénybe veheted."
   }, {
+    q: "25 év alatti vagyok, nekem is megéri?",
+    a: "25 éves korig a fiatalok kedvezménye miatt a béred nagy része vagy egésze eleve szja-mentes, és ezt kell előbb érvényesíteni. A személyi kedvezmény csak a fennmaradó, adózó jövedelmedet csökkenti. Az igazolást így is érdemes beszerezni, mert 25 éves kor után teljes egészében hasznos lehet."
+  }, {
     q: "Kell minden évben új igazolás?",
-    a: "Nem! Ha az orvosi igazoláson az szerepel, hogy a betegség végleges (IBD esetén ez szinte mindig így van), akkor az igazolás örök érvényű. Egyszer kell beszerezni, és utána mindig ugyanazzal igényelheted a kedvezményt."
+    a: "Attól függ, mi szerepel rajta. A végleges igazolás minden évben felhasználható. Az ideiglenes igazolást évente újra ki kell állíttatni. Hogy a te állapotod melyik, azt a szakorvos dönti el."
   }];
   return /*#__PURE__*/React.createElement("div", {
     style: {
@@ -9671,11 +9674,11 @@ function AdokedvezmenyPage({
       lineHeight: 1.7,
       maxWidth: 560
     }
-  }, "Crohn-betegs\xE9g \xE9s colitis ulcerosa eset\xE9n \xE9vi ak\xE1r ", /*#__PURE__*/React.createElement("strong", {
+  }, "Crohn-betegs\xE9g \xE9s colitis ulcerosa eset\xE9n 2026-ban ak\xE1r ", /*#__PURE__*/React.createElement("strong", {
     style: {
       color: "#b7e4c7"
     }
-  }, "193 200 Ft"), " szem\xE9lyi kedvezm\xE9ny j\xE1r \u2013 m\xE9gis a jogosultak t\xF6bbs\xE9ge nem \xE9l ezzel a lehet\u0151s\xE9ggel."))), /*#__PURE__*/React.createElement("div", {
+  }, "193 680 Ft"), " ad\xF3t takar\xEDthatsz meg a szem\xE9lyi kedvezm\xE9nnyel, ha van ad\xF3k\xF6teles j\xF6vedelmed \xE9s megfelel\u0151 orvosi igazol\xE1sod."))), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "#1a3d2b",
       padding: m ? "16px 20px" : "20px 60px",
@@ -9683,7 +9686,7 @@ function AdokedvezmenyPage({
       gridTemplateColumns: m ? "repeat(2,1fr)" : "repeat(4,1fr)",
       gap: 16
     }
-  }, [["~16 100 Ft", "havi adóalap-csökkentés 2026-ban"], ["~193 200 Ft", "éves megtakarítás 2026-ban"], ["5 év", "visszamenőleg igényelhető"], ["~966 000 Ft", "max. visszaigényelhető összeg 5 évre"]].map(([n, l]) => /*#__PURE__*/React.createElement("div", {
+  }, [["16 140 Ft", "havi adómegtakarítás 2026-ban"], ["193 680 Ft", "éves adómegtakarítás 2026-ban, ha egész évben jogosult vagy"], ["5 év", "az elévülési idő, amelyen belül visszaigényelhető"], ["694 080 Ft", "legfeljebb ennyi jár a 2021–2025-ös évekre összesen"]].map(([n, l]) => /*#__PURE__*/React.createElement("div", {
     key: n,
     style: {
       textAlign: "center"
@@ -9731,13 +9734,13 @@ function AdokedvezmenyPage({
       lineHeight: 1.8,
       marginBottom: 14
     }
-  }, "A magyar SZJA t\xF6rv\xE9ny alapj\xE1n a ", /*#__PURE__*/React.createElement("strong", null, "s\xFAlyos fogyat\xE9koss\xE1ggal \xE9l\u0151 szem\xE9lyek szem\xE9lyi kedvezm\xE9nyt"), " vehetnek ig\xE9nybe. Neve ijeszt\u0151nek hangzik, de val\xF3j\xE1ban sok h\xE9tk\xF6znapi kr\xF3nikus betegs\xE9gre j\xE1r \u2013 k\xF6zt\xFCk a Crohn-betegs\xE9gre \xE9s a colitis ulceros\xE1ra is."), /*#__PURE__*/React.createElement("p", {
+  }, "A magyar SZJA t\xF6rv\xE9ny alapj\xE1n a ", /*#__PURE__*/React.createElement("strong", null, "s\xFAlyosan fogyat\xE9kos mag\xE1nszem\xE9lyek szem\xE9lyi kedvezm\xE9nyt"), " vehetnek ig\xE9nybe. Neve ijeszt\u0151nek hangzik, de val\xF3j\xE1ban sok h\xE9tk\xF6znapi kr\xF3nikus betegs\xE9gre j\xE1r \u2013 k\xF6zt\xFCk a Crohn-betegs\xE9gre \xE9s a colitis ulceros\xE1ra is."), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: "0.95rem",
       color: "#374151",
       lineHeight: 1.8
     }
-  }, "A kedvezm\xE9ny l\xE9nyege: az \xF6sszevont ad\xF3alapod havonta ", /*#__PURE__*/React.createElement("strong", null, "a minim\xE1lb\xE9r egyharmad\xE1val cs\xF6kkenthet\u0151"), " \u2013 2026-ban ez havi 107 600 Ft ad\xF3alap-cs\xF6kkent\xE9st jelent, ami kb. ", /*#__PURE__*/React.createElement("strong", null, "havi 16 100 Ft, \xE9vi ~193 200 Ft ad\xF3megtakar\xEDt\xE1st"), " eredm\xE9nyez.")), /*#__PURE__*/React.createElement("div", {
+  }, "A kedvezm\xE9ny l\xE9nyege: az \xF6sszevont ad\xF3alapod havonta ", /*#__PURE__*/React.createElement("strong", null, "a minim\xE1lb\xE9r egyharmad\xE1val cs\xF6kkenthet\u0151"), " \u2013 2026-ban ez havi 107 600 Ft ad\xF3alap-cs\xF6kkent\xE9st jelent, ami 15%-os szja mellett ", /*#__PURE__*/React.createElement("strong", null, "havi 16 140 Ft, \xE9vi 193 680 Ft ad\xF3megtakar\xEDt\xE1st"), " eredm\xE9nyez.")), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "white",
       borderRadius: 20,
@@ -9787,7 +9790,7 @@ function AdokedvezmenyPage({
     szin: "#dcfce7",
     szoveg: "#166534"
   }, {
-    kod: "K50.9",
+    kod: "K509",
     nev: "Crohn-betegség, k.m.n.",
     szin: "#dcfce7",
     szoveg: "#166534"
@@ -9817,12 +9820,22 @@ function AdokedvezmenyPage({
     szin: "#dbeafe",
     szoveg: "#1e40af"
   }, {
+    kod: "K514",
+    nev: "Pseudopolyposis intestini crassi",
+    szin: "#dbeafe",
+    szoveg: "#1e40af"
+  }, {
     kod: "K515",
     nev: "Proctocolitis mucosa",
     szin: "#dbeafe",
     szoveg: "#1e40af"
   }, {
-    kod: "K51.9",
+    kod: "K518",
+    nev: "Colitis ulcerosa, egyéb",
+    szin: "#dbeafe",
+    szoveg: "#1e40af"
+  }, {
+    kod: "K519",
     nev: "Colitis ulcerosa, k.m.n.",
     szin: "#dbeafe",
     szoveg: "#1e40af"
@@ -9883,22 +9896,22 @@ function AdokedvezmenyPage({
   }, [{
     szam: "1",
     cim: "Szerezd be az orvosi igazolást",
-    leiras: "Kérd meg a szakorvosodat vagy háziorvosodat, hogy állítson ki egy igazolást a betegségedről (BNO kóddal). Törvényes jog – nem utasíthatják vissza. Ha nincs náluk nyomtatvány, a NAV honlapjáról le tudod tölteni.",
+    leiras: "Kérd a súlyos fogyatékosság minősítéséről szóló igazolást a szakambulancia vagy a kórházi osztály szakorvosától. Ha a szakorvosi dokumentáció szerint az állapotod végleges, a választott háziorvosod is kiállíthatja. Az igazolás tartalmát a 49/2009. (XII. 29.) EüM rendelet határozza meg.",
     szin: "#d1fae5"
   }, {
     szam: "2",
     cim: "Munkáltatón keresztül – év közben",
-    leiras: "Add le a személyi kedvezmény igénylő nyomtatványt (M29-es nyomtatvány) az orvosi igazolás másolatával a bérszámfejtőnek. Ezután azonnal, havi szinten megjelenik a kedvezmény a fizetésedben.",
+    leiras: "Tegyél adóelőleg-nyilatkozatot a személyi kedvezményről a munkáltatódnak vagy kifizetődnek. Legegyszerűbben a NAV online felületén (ONYA) teheted meg, DÁP vagy Ügyfélkapu+ belépéssel. Az orvosi igazolást nem kell csatolnod, de őrizd meg. A kedvezmény ezután a havi fizetésedben jelenik meg.",
     szin: "#dbeafe"
   }, {
     szam: "3",
     cim: "Adóbevallásban – év végén",
-    leiras: "Ha munkáltatón keresztül nem igényelted, az éves SZJA bevallásban is érvényesítheted. Az eSZJA rendszerben a 'Személyi kedvezmény' sorban kell feltüntetni a jogosult hónapok számát.",
+    leiras: "Ha év közben nem kérted, a következő évben, május 20-ig az szja-bevallásodban (eSZJA) érvényesítheted a jogosult hónapokra.",
     szin: "#ede9fe"
   }, {
     szam: "4",
     cim: "Visszamenőleg – önellenőrzéssel",
-    leiras: "Ha eddig nem igényelted, 5 évre visszamenőleg önellenőrzéssel visszaigényelheted! Nyisd meg a korábbi évek bevallásait az eSZJA rendszerben, és add hozzá a személyi kedvezményt.",
+    leiras: "A korábbi évekre a már benyújtott szja-bevallásaid önellenőrzésével kérheted, évenként külön, az igazoláson szereplő kezdő naptól és az 5 éves elévülési időn belül.",
     szin: "#fce7f3"
   }].map(l => /*#__PURE__*/React.createElement("div", {
     key: l.szam,
@@ -9963,19 +9976,28 @@ function AdokedvezmenyPage({
     }
   }, [{
     ev: "2026",
-    havi: "~16 100 Ft",
-    eves: "~193 200 Ft",
-    min: "322 000 Ft"
+    havi: "16 140 Ft",
+    eves: "193 680 Ft"
   }, {
     ev: "2025",
-    havi: "~14 500 Ft",
-    eves: "~174 000 Ft",
-    min: "290 000 Ft"
+    havi: "14 535 Ft",
+    eves: "174 420 Ft"
   }, {
     ev: "2024",
-    havi: "~13 350 Ft",
-    eves: "~160 200 Ft",
-    min: "267 000 Ft"
+    havi: "13 335 Ft",
+    eves: "160 020 Ft"
+  }, {
+    ev: "2023",
+    havi: "11 595 Ft",
+    eves: "139 140 Ft"
+  }, {
+    ev: "2022",
+    havi: "10 005 Ft",
+    eves: "120 060 Ft"
+  }, {
+    ev: "2021",
+    havi: "8 370 Ft",
+    eves: "100 440 Ft"
   }].map(s => /*#__PURE__*/React.createElement("div", {
     key: s.ev,
     style: {
@@ -10035,11 +10057,11 @@ function AdokedvezmenyPage({
       color: "#b7e4c7",
       lineHeight: 1.6
     }
-  }, "\uD83D\uDCCC Ha 5 \xE9vre visszamen\u0151leg ig\xE9nyled (2022\u20132026), \xF6sszesen ak\xE1r ", /*#__PURE__*/React.createElement("strong", {
+  }, "\uD83D\uDCCC A 2021\u20132025-\xF6s \xE9vekre \xF6sszesen legfeljebb ", /*#__PURE__*/React.createElement("strong", {
     style: {
       color: "#4ade80"
     }
-  }, "~800 000 \u2013 966 000 Ft-ot"), " kaphatsz vissza!")), /*#__PURE__*/React.createElement("div", {
+  }, "694 080 Ft"), " j\xE1r vissza, ha v\xE9gig jogosult volt\xE1l, \xE9s minden \xE9vben legal\xE1bb ennyi szja-t fizett\xE9l. A 2020-as \xE9vre (legfeljebb 96 600 Ft) az ig\xE9ny 2026. december 31-\xE9n, a 2021-es \xE9vre 2027. december 31-\xE9n \xE9v\xFCl el.")), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "white",
       borderRadius: 20,
@@ -10126,7 +10148,7 @@ function AdokedvezmenyPage({
       flexShrink: 0,
       fontSize: "1.1rem"
     }
-  }, "\u2695\uFE0F"), /*#__PURE__*/React.createElement("div", null, "Az itt k\xF6z\xF6lt inform\xE1ci\xF3k t\xE1j\xE9koztat\xF3 jelleg\u0171ek \xE9s a hat\xE1lyos jogszab\xE1lyok alapj\xE1n k\xE9sz\xFCltek (335/2009. XII.29. Korm. rendelet, SZJA t\xF6rv\xE9ny). Konkr\xE9t ad\xF3\xFCgyi k\xE9rd\xE9sekben k\xE9rj k\xF6nyvel\u0151 vagy ad\xF3tan\xE1csad\xF3 seg\xEDts\xE9g\xE9t. Az \xF6sszegek 2026-os minim\xE1lb\xE9r alapj\xE1n ker\xFCltek kisz\xE1m\xEDt\xE1sra."))));
+  }, "\u2695\uFE0F"), /*#__PURE__*/React.createElement("div", null, "Az itt k\xF6z\xF6lt inform\xE1ci\xF3k t\xE1j\xE9koztat\xF3 jelleg\u0171ek, a hat\xE1lyos jogszab\xE1lyok (Szja tv. 29/E. \xA7, 335/2009. (XII. 29.) Korm. rendelet, 49/2009. (XII. 29.) E\xFCM rendelet) \xE9s a NAV t\xE1j\xE9koztat\xF3i alapj\xE1n k\xE9sz\xFCltek. Konkr\xE9t ad\xF3\xFCgyi k\xE9rd\xE9sekben k\xE9rj k\xF6nyvel\u0151 vagy ad\xF3tan\xE1csad\xF3 seg\xEDts\xE9g\xE9t. Az \xF6sszegek teljes \xE9ves jogosults\xE1gra vonatkoznak. Utols\xF3 ellen\u0151rz\xE9s: 2026. december 25."))));
 }
 
 // =======================================
