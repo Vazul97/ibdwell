@@ -3366,7 +3366,7 @@ function LandingPage({
     style: {
       marginTop: m ? 8 : 16
     }
-  }, ["14+ terápiás lehetőség", "Naprakész 2026-ban"].map(t => /*#__PURE__*/React.createElement("div", {
+  }, ["10+ korszerű hatóanyag", "Ellenőrizve: 2026. december"].map(t => /*#__PURE__*/React.createElement("div", {
     key: t,
     style: {
       display: "flex",
@@ -3582,11 +3582,11 @@ function LandingPage({
     style: {
       color: "#1d1d1f"
     }
-  }, "10 milli\xF3 embert"), " \xE9rint, Magyarorsz\xE1gon k\xF6zel ", /*#__PURE__*/React.createElement("strong", {
+  }, "10 milli\xF3 embert"), " \xE9rint, Magyarorsz\xE1gon ", /*#__PURE__*/React.createElement("strong", {
     style: {
       color: "#1d1d1f"
     }
-  }, "60 000 beteget"), " \u2014 k\xF6zt\xFCk egyre t\xF6bb fiatalt \xE9s gyermeket.")), /*#__PURE__*/React.createElement("div", {
+  }, "mintegy 60 000 beteget"), " \u2014 k\xF6zt\xFCk egyre t\xF6bb fiatalt \xE9s gyermeket.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: m ? "1fr 1fr" : "repeat(3,1fr)",
@@ -3608,7 +3608,7 @@ function LandingPage({
   }, {
     emoji: "🎯",
     title: "Célzott kezelés",
-    desc: "2026-ban 14+ terápiás lehetőség — biologikumok, JAK-gátlók, immunmodulátorok."
+    desc: "Több mint 10 korszerű hatóanyag — biologikumok, JAK-gátlók, S1P-modulátorok — és hagyományos szerek."
   }, {
     emoji: "🥗",
     title: "Étrend szerepe",
@@ -3663,7 +3663,7 @@ function LandingPage({
       gridTemplateColumns: m ? "repeat(2,1fr)" : "repeat(4,1fr)",
       gap: m ? 12 : 16
     }
-  }, [["10M+", "IBD-s beteg a világon"], ["~60 000", "érintett Magyarországon"], ["70%+", "eléri a remissziót kezeléssel"], ["14+", "terápia 2026-ban"]].map(([n, l]) => /*#__PURE__*/React.createElement("div", {
+  }, [["10M+", "IBD-s beteg a világon"], ["~60 000", "érintett Magyarországon"], ["10+", "korszerű hatóanyag az EU-ban"]].map(([n, l]) => /*#__PURE__*/React.createElement("div", {
     key: n,
     style: {
       textAlign: "center"
@@ -4861,170 +4861,259 @@ function KozossegPage({
 // ORVOSI INFÓK PAGE
 // =======================================
 
-const TREATMENTS = [{
-  id: "aminoszalicilatok",
-  category: "Alapterápia",
-  categoryColor: "#d1fae5",
-  categoryText: "#065f46",
-  name: "Aminoszalicilátok (5-ASA)",
-  examples: "Mezalazin, Szulfaszalazin",
-  emoji: "💊",
-  approved: "1990-es évektől",
-  usedFor: "UC · Enyhe-közepes Crohn",
-  how: "A bélhám gyulladásos folyamatait lokálisan gátolják, közvetlenül a bélfal szövetein hatnak.",
-  pros: ["Jó biztonsági profil, hosszú távon is alkalmazható", "Csökkenti a vastagbélrák kockázatát UC-ban", "Kapszula, tabletta és kúp/klizma formában is elérhető"],
-  cons: ["Crohn-betegségben korlátozott hatékonyság", "Egyes betegeknél fejfájás, hányinger mellékhatás"],
-  note: "UC-ban elsővonalbeli kezelés. Crohn-ban kevésbé hatékony, főleg vastagbélérintettségnél alkalmazható.",
-  color: "#d1fae5"
-}, {
-  id: "szteroidok",
-  category: "Alapterápia",
-  categoryColor: "#d1fae5",
-  categoryText: "#065f46",
-  name: "Kortikoszteroidok",
-  examples: "Prednizolon, Budezonid, Metilprednizolon",
-  emoji: "⚡",
-  approved: "Évtizedek óta",
-  usedFor: "UC · Crohn · Fellángolás kezelése",
-  how: "Erős gyulladáscsökkentő hatással gyorsan visszaszorítják a fellángolást, de hosszú távú alkalmazásuk kerülendő.",
-  pros: ["Gyors hatáskezdet (1-2 héten belül)", "Hatékony akut fellángolás csillapítására", "Budezonid lokálisan hat, kevesebb szisztémás mellékhatással"],
-  cons: ["Hosszú távú használat: csontvesztés, vércukoremelkedés, immunszuppresszió", "Nem alkalmas fenntartó terápiára", "Függőség alakulhat ki – a dózist fokozatosan kell csökkenteni"],
-  note: "Csak rövid kúrában alkalmazzák! Fenntartó kezelésként soha nem használják a mellékhatások miatt.",
-  color: "#fef3c7"
-}, {
-  id: "immunmodulalas",
-  category: "Immunmoduláló",
-  categoryColor: "#dbeafe",
-  categoryText: "#1d4ed8",
-  name: "Immunmodulátorok",
-  examples: "Azatioprin, 6-Merkaptopurin, Metotrexát",
-  emoji: "🔬",
-  approved: "1980-as évektől",
-  usedFor: "UC · Crohn · Fenntartó terápia",
-  how: "Az immunrendszer aktivitását hosszú távon mérséklik, megelőzve a fellángolásokat. Hatásuk lassan alakul ki (3-6 hónap).",
-  pros: ["Hosszú távú remissziót tartanak fenn", "Biológiai terápiával kombinálva fokozzák a hatékonyságot", "Olcsóbb alternatíva a biologikumokhoz képest"],
-  cons: ["Lassú hatáskezdet (3-6 hónap!)", "Rendszeres vérkép ellenőrzés szükséges", "Terhességben korlátozott alkalmazhatóság (Metotrexát tilos)"],
-  note: "Biologikumokkal kombinálva különösen hatékony. Az azatioprin az egyik legtöbbet alkalmazott IBD gyógyszer Magyarországon.",
-  color: "#dbeafe"
-}, {
-  id: "anti-tnf",
-  category: "Biológiai terápia",
-  categoryColor: "#ede9fe",
-  categoryText: "#5b21b6",
-  name: "Anti-TNF biologikumok",
-  examples: "Infliximab (Remicade, Zessly, Flixabi), Adalimumab (Humira), Certolizumab",
-  emoji: "🧬",
-  approved: "1998-tól (infliximab)",
-  usedFor: "UC · Crohn · Közepes-súlyos esetek",
-  how: "A TNF-alfa citokin ellen termelnek antitesteket, amely kulcsszerepet játszik a bélgyulladásban. Infúzióban vagy injekció formájában adják.",
-  pros: ["Az első biologikumok, legtöbb klinikai tapasztalattal", "Fisztulák gyógyulásában is hatékony (Crohn)", "Biosimiláris verzióik olcsóbbá tették a kezelést"],
-  cons: ["Az idő múlásával elveszíthető a hatékonyság (immunizáció)", "Fokozott fertőzésveszély, TBC reaktiváció lehetséges", "Infúziós reakciók előfordulhatnak"],
-  note: "A Zessly és a Flixabi az infliximab biosimilárjai – ugyanolyan hatóanyag mint a Remicade, de olcsóbban. 2025-ben az FDA több új infliximab biosimilárt hagyott jóvá, ami jelentősen csökkenti a kezelés költségét.",
-  color: "#ede9fe"
-}, {
-  id: "anti-integrin",
-  category: "Biológiai terápia",
-  categoryColor: "#ede9fe",
-  categoryText: "#5b21b6",
-  name: "Anti-integrin biologikumok",
-  examples: "Vedolizumab (Entyvio), Natalizumab",
-  emoji: "🎯",
-  approved: "2014-től",
-  usedFor: "UC · Crohn · Közepes-súlyos esetek",
-  how: "Szelektíven a bélben hatnak: megakadályozzák a gyulladásos sejtek bélfalba jutását anélkül, hogy az egész immunrendszert szupprimálnák.",
-  pros: ["Bélszelektív hatás – kisebb szisztémás immunszuppresszió", "Jó biztonsági profil, különösen idős és immungyenge betegeknél", "Hatékony anti-TNF terápia után is"],
-  cons: ["Lassabb hatáskezdet az anti-TNF-hez képest", "Infúzióban adják (8 hetente) – rendszeres kórházi megjelenés szükséges", "Nem minden betegnél hatékony"],
-  note: "Az IBD-s betegek egyik legbiztonságosabb biológiai terápiája – a hatás a bélre korlátozódik, az általános immunitást kevésbé érinti.",
-  color: "#ede9fe"
-}, {
-  id: "il-inhibitorok",
-  category: "Újgenerációs biológiai",
-  categoryColor: "#fce7f3",
-  categoryText: "#9d174d",
-  name: "IL-12/23 és IL-23 gátlók",
-  examples: "Ustekinumab (Stelara), Risankizumab (Skyrizi), Mirikizumab (Omvoh)",
-  emoji: "⭐",
-  approved: "2016-tól (ustekinumab); Mirikizumab: 2025 (CD)",
-  usedFor: "UC · Crohn",
-  how: "Az IL-12 és IL-23 interleukinek blokkolásával más immunútvonalat céloznak meg, mint az anti-TNF szerek – ezért anti-TNF kudarcnál is hatékonyak.",
-  pros: ["Magas remissziós arány, tartós hatás", "Kedvező biztonsági profil, kevesebb fertőzésveszély", "Otthoni injekció lehetséges (ustekinumab, risankizumab)"],
-  cons: ["Viszonylag új szerek, kevesebb hosszú távú adat", "Magas ár (bár biosimilárok már elérhetők)"],
-  note: "2025 januárban az FDA jóváhagyta a mirikizumab (Omvoh) alkalmazását közepes-súlyos Crohn-betegségben – ez az egyik legfrissebb fejlesztés az IBD terápiában.",
-  color: "#fce7f3"
-}, {
-  id: "jak-inhibitorok",
-  category: "Kis molekulák",
-  categoryColor: "#fff7ed",
-  categoryText: "#92400e",
-  name: "JAK-gátlók (kis molekulák)",
-  examples: "Tofacitinib (Xeljanz), Upadacitinib (Rinvoq), Filgotinib",
-  emoji: "🔩",
-  approved: "2018-tól",
-  usedFor: "UC · Közepes-súlyos esetek",
-  how: "Szájon át szedhető, kis molekulájú gyógyszerek amelyek a Janus-kináz jelátviteli útvonalat blokkolják – gyors hatású, rugalmas dozírozás.",
-  pros: ["Szájon át szedhetők – nincs infúzió vagy injekció", "Gyors hatáskezdet (néhány héten belül)", "Hatékony biologikum-rezisztens esetekben is"],
-  cons: ["Fokozott cardiovascularis kockázat bizonyos betegcsoportokban (szívbeteg, 65+ év)", "Herpes zoster reaktiváció lehetséges", "Szoros monitorozás szükséges"],
-  note: "2025–2026-ban a UT Southwestern kutatói megerősítették, hogy az IL-23 gátlók és a JAK-gátlók egyre inkább az első vonalbeli terápia részei lesznek, felváltva az anti-TNF szereket.",
-  color: "#fff7ed"
-}];
+const TREATMENTS = [
+  {
+    "id": "aminoszalicilatok",
+    "category": "Alapterápia",
+    "categoryColor": "#d1fae5",
+    "categoryText": "#065f46",
+    "name": "Aminoszalicilátok (5-ASA)",
+    "examples": "Mezalazin, Szulfaszalazin",
+    "emoji": "💊",
+    "approved": "Évtizedek óta",
+    "usedFor": "Elsősorban colitis ulcerosa (enyhe-közepes)",
+    "how": "A bélnyálkahártyán helyben csökkentik a gyulladást.",
+    "pros": [
+      "Hosszú távon is jól alkalmazható",
+      "Tabletta, granulátum, kúp és beöntés formájában is létezik",
+      "Colitis ulcerosában a remisszió fenntartására is használják"
+    ],
+    "cons": [
+      "Crohn-betegségben az ECCO 2024-es irányelve nem ajánlja",
+      "Fejfájás, hányinger előfordulhat",
+      "Ritkán vesekárosodást okozhat, ezért a vesefunkciót ellenőrizni kell"
+    ],
+    "note": "Enyhe és közepes colitis ulcerosában alapkezelés. Crohn-betegségben nem bizonyult érdemben hatásosnak.",
+    "color": "#d1fae5"
+  },
+  {
+    "id": "szteroidok",
+    "category": "Alapterápia",
+    "categoryColor": "#d1fae5",
+    "categoryText": "#065f46",
+    "name": "Kortikoszteroidok",
+    "examples": "Prednizolon, Budezonid, Metilprednizolon",
+    "emoji": "⚡",
+    "approved": "Évtizedek óta",
+    "usedFor": "UC · Crohn · Fellángolás kezelése",
+    "how": "Gyorsan visszaszorítják a gyulladást a fellángolás idején.",
+    "pros": [
+      "Gyors hatás, sokszor 1-2 héten belül",
+      "Fellángolás csillapítására hatékony",
+      "A budezonid főleg helyben hat, így kevesebb az egész testet érintő mellékhatása"
+    ],
+    "cons": [
+      "Tartós használatnál csontritkulás, magas vércukor és fokozott fertőzésveszély",
+      "Fenntartó kezelésre nem alkalmas",
+      "Hirtelen elhagyása veszélyes lehet, mert a szervezet saját kortizoltermelése lecsökkenhet"
+    ],
+    "note": "Átmeneti kezelés, nem hosszú távú megoldás. Az adagot csak az orvosod által megadott ütemben csökkentsd, magadtól soha ne hagyd abba.",
+    "color": "#fef3c7"
+  },
+  {
+    "id": "immunmodulalas",
+    "category": "Immunmoduláló",
+    "categoryColor": "#dbeafe",
+    "categoryText": "#1d4ed8",
+    "name": "Immunmodulátorok",
+    "examples": "Azatioprin, 6-Merkaptopurin, Metotrexát",
+    "emoji": "🔬",
+    "approved": "Évtizedek óta",
+    "usedFor": "Tiopurinok: UC · Crohn fenntartó · Metotrexát: főleg Crohn",
+    "how": "Tartósan mérséklik az immunrendszer működését, hogy ritkábban legyen fellángolás. Hatásuk lassan, hónapok alatt alakul ki.",
+    "pros": [
+      "A remisszió fenntartását segíthetik",
+      "Az infliximab hatását javíthatják, ha együtt adják őket",
+      "Az azatioprin tabletta formájában szedhető"
+    ],
+    "cons": [
+      "Fellángolás gyors megszüntetésére önmagukban nem alkalmasak",
+      "Rendszeres vérkép- és májfunkció-ellenőrzés szükséges",
+      "A tiopurinok a betegek kb. 4%-ánál hasnyálmirigy-gyulladást okoznak, általában az első hetekben; kismértékben növelik a limfóma és a bőrrák kockázatát, ezért fontos a fényvédelem",
+      "A metotrexát terhesség alatt tilos"
+    ],
+    "note": "Fontos: IBD-ben a metotrexátot hetente EGYSZER kell alkalmazni, a véletlen napi használat életveszélyes lehet. Terhesség tervezésekor időben beszélj az orvosoddal, és magadtól egyik szert se hagyd abba.",
+    "color": "#dbeafe"
+  },
+  {
+    "id": "anti-tnf",
+    "category": "Biológiai terápia",
+    "categoryColor": "#ede9fe",
+    "categoryText": "#5b21b6",
+    "name": "Anti-TNF biologikumok",
+    "examples": "Infliximab (Remicade és biosimilárjai), Adalimumab (Humira és biosimilárjai), Golimumab (Simponi)",
+    "emoji": "🧬",
+    "approved": "1999-től az EU-ban (infliximab)",
+    "usedFor": "UC · Crohn · Közepes-súlyos esetek (golimumab: csak UC)",
+    "how": "Olyan antitestek, amelyek megkötik a gyulladásban kulcsszerepet játszó TNF-alfa fehérjét. Infúzióban vagy bőr alá adott injekcióban kapható.",
+    "pros": [
+      "Ezekkel a biologikumokkal van a legtöbb tapasztalat",
+      "Az infliximab a sipollyal járó Crohn-betegségre is engedélyezett",
+      "Több biosimilárjuk is elérhető"
+    ],
+    "cons": [
+      "Hatásuk idővel csökkenhet, például ha a szervezet ellenanyagot termel ellenük",
+      "Fokozott fertőzésveszély; kezdés előtt tbc- és hepatitis B-szűrés szükséges",
+      "Infúziós vagy injekciós reakció előfordulhat"
+    ],
+    "note": "A biosimilár az eredetihez nagyon hasonló, azzal egyenértékű hatású gyógyszer. A certolizumab (Cimzia) az EU-ban nem engedélyezett IBD-re, csak más betegségekre.",
+    "color": "#ede9fe"
+  },
+  {
+    "id": "anti-integrin",
+    "category": "Biológiai terápia",
+    "categoryColor": "#ede9fe",
+    "categoryText": "#5b21b6",
+    "name": "Anti-integrin biologikum",
+    "examples": "Vedolizumab (Entyvio)",
+    "emoji": "🎯",
+    "approved": "2014-től",
+    "usedFor": "UC · Crohn · Közepes-súlyos esetek",
+    "how": "Főként a bélben hat: gátolja, hogy a gyulladásos sejtek a bélfalba vándoroljanak.",
+    "pros": [
+      "Bélszelektív, ezért az egész szervezet immunvédekezését kevésbé érinti",
+      "Anti-TNF kezelés után is alkalmazható",
+      "Az infúziós kezdés után bőr alá adott injekcióval is folytatható"
+    ],
+    "cons": [
+      "Hatása lassabban alakulhat ki",
+      "A kezelés infúzióval indul",
+      "Fertőzések, fejfájás, ízületi fájdalom előfordulhat"
+    ],
+    "note": "A fenntartó kezelés infúzióban, általában 8 hetente, vagy bőr alá adott injekcióval, 2 hetente történhet. A natalizumab az EU-ban nem engedélyezett Crohn-betegségre.",
+    "color": "#ede9fe"
+  },
+  {
+    "id": "il-inhibitorok",
+    "category": "Biológiai terápia",
+    "categoryColor": "#fce7f3",
+    "categoryText": "#9d174d",
+    "name": "IL-12/23 és IL-23 gátlók",
+    "examples": "Ustekinumab (Stelara és biosimilárjai), Risankizumab (Skyrizi), Mirikizumab (Omvoh), Guselkumab (Tremfya)",
+    "emoji": "⭐",
+    "approved": "2016-tól IBD-re (ustekinumab)",
+    "usedFor": "UC · Crohn · Közepes-súlyos esetek",
+    "how": "A gyulladást fenntartó IL-23, illetve az ustekinumab esetében az IL-12 és IL-23 jelátvivő fehérjéket gátolják.",
+    "pros": [
+      "Anti-TNF kezelés sikertelensége után is hatásosak lehetnek",
+      "A kezdő kezelés után bőr alá adott injekcióval folytathatók, sokszor otthon",
+      "Mind a négy hatóanyag engedélyezett UC-re és Crohn-betegségre is az EU-ban"
+    ],
+    "cons": [
+      "Fertőzések előfordulhatnak, kezdés előtt tbc-szűrés szükséges",
+      "Az újabb szerekkel még kevesebb a hosszú távú tapasztalat",
+      "A kezdő adagokat sokszor infúzióban adják"
+    ],
+    "note": "A mirikizumab 2023 óta colitis ulcerosára, 2025 óta Crohn-betegségre is engedélyezett az EU-ban.",
+    "color": "#fce7f3"
+  },
+  {
+    "id": "jak-inhibitorok",
+    "category": "Kis molekulák",
+    "categoryColor": "#fff7ed",
+    "categoryText": "#92400e",
+    "name": "JAK-gátlók",
+    "examples": "Upadacitinib (Rinvoq), Tofacitinib (Xeljanz), Filgotinib (Jyseleca)",
+    "emoji": "🔩",
+    "approved": "2018-tól IBD-re",
+    "usedFor": "Upadacitinib: UC · Crohn · Tofacitinib és filgotinib: UC",
+    "how": "Tabletták, amelyek a sejteken belül gátolják a gyulladás egyik jelátviteli útját.",
+    "pros": [
+      "Szájon át szedhetők",
+      "Gyorsan, akár néhány héten belül hathatnak",
+      "Biologikum sikertelensége után is alkalmazhatók"
+    ],
+    "cons": [
+      "Növelhetik a súlyos fertőzés, a vérrög, a szívinfarktus, a stroke és egyes daganatok kockázatát",
+      "Övsömör gyakrabban jelentkezhet",
+      "Terhesség alatt nem alkalmazhatók",
+      "Kezdés előtt tbc- és hepatitis-szűrés, utána rendszeres laborellenőrzés szükséges"
+    ],
+    "note": "Az EMA szerint 65 év felett, dohányzóknál vagy korábban tartósan dohányzóknál, valamint fokozott szív-érrendszeri vagy daganatkockázat esetén csak akkor adhatók, ha nincs megfelelő más lehetőség. Mellkasi fájdalom, nehézlégzés vagy féloldali lábduzzanat esetén azonnal kérj orvosi segítséget.",
+    "color": "#fff7ed"
+  },
+  {
+    "id": "s1p",
+    "category": "Kis molekulák",
+    "categoryColor": "#fff7ed",
+    "categoryText": "#92400e",
+    "name": "S1P-receptor-modulátorok",
+    "examples": "Ozanimod (Zeposia), Etrasimod (Velsipity)",
+    "emoji": "🧷",
+    "approved": "2021-től UC-re (ozanimod)",
+    "usedFor": "Colitis ulcerosa · Közepes-súlyos esetek",
+    "how": "A nyirokcsomókban tartják az immunsejtek egy részét, így kevesebb jut el a gyulladt bélbe.",
+    "pros": [
+      "Naponta egyszer, szájon át szedhetők",
+      "Nem biologikumok, ezért nem kell infúzió vagy injekció"
+    ],
+    "cons": [
+      "Lassíthatják a szívverést, ezért kezdés előtt EKG szükséges",
+      "Fertőzések, májenzim-emelkedés és ritkán a szemfenék duzzanata (makulaödéma) előfordulhat; cukorbetegség vagy korábbi szembetegség esetén kezdés előtt szemészeti vizsgálat kell",
+      "Terhesség alatt nem alkalmazhatók"
+    ],
+    "note": "Crohn-betegségre nem engedélyezettek. Bizonyos szívritmuszavarok esetén, illetve fél éven belüli szívinfarktus vagy stroke után nem adhatók. Látásromlásnál azonnal szólj az orvosodnak.",
+    "color": "#fff7ed"
+  }
+];
 const FUTURE_THERAPIES = [{
   emoji: "🦠",
   title: "Széklet-mikrobiom transzplantáció (FMT)",
-  timeline: "2026–2031",
+  timeline: "Időpont bizonytalan",
   status: "Klinikai vizsgálatokban",
   statusColor: "#fef3c7",
   statusText: "#92400e",
-  desc: "Az egészséges donor bélbaktérium-összetételét ültetik át IBD-s betegbe. A 2025-ös japán Juntendo Egyetem kutatása szerint az FMT + antibiotikum kombináció UC-ban ígéretes eredményeket mutat.",
-  potential: "Közepes-magas",
+  desc: "Egészséges donor bélbaktériumait juttatják a beteg bélrendszerébe. Colitis ulcerosában több vizsgálat ígéretes, de IBD-re még nem bevett kezelés. Házilag soha ne próbáld ki, mert súlyos fertőzést okozhat.",
+  potential: "Ígéretes, további vizsgálat kell",
   icon: "🔬"
 }, {
   emoji: "🧫",
   title: "Őssejt-terápia (MSC)",
-  timeline: "2027–2033",
-  status: "Fázis II–III vizsgálatok",
+  timeline: "Időpont bizonytalan",
+  status: "Vegyes eredmények",
   statusColor: "#dbeafe",
   statusText: "#1d4ed8",
-  desc: "A mezenchimális őssejtek gyulladáscsökkentő és szövetregeneráló hatásuk miatt különösen ígéretesek Crohn-perianális fisztulák esetén. Az MSC + FMT kombinációs terápia javított remissziós arányt mutatott.",
-  potential: "Magas (főleg fisztulánál)",
+  desc: "Crohn-betegséghez társuló végbél körüli sipolyoknál vizsgálják. Az EU-ban korábban engedélyezett készítményt (Alofisel) 2024 decemberében visszavonták, mert a megerősítő vizsgálat nem igazolta a hasznát.",
+  potential: "Bizonytalan",
   icon: "⭐"
 }, {
   emoji: "🧬",
   title: "Génterápia és precíziós orvoslás",
-  timeline: "2029–2036",
+  timeline: "Hosszabb táv",
   status: "Korai vizsgálati fázis",
   statusColor: "#d1fae5",
   statusText: "#065f46",
-  desc: "AI-alapú genetikai profilozással személyre szabott kezelési terv – melyik gyógyszer fog hatni az adott betegnél. A Broad Institute 2026-os tanulmánya azonosított olyan CARD9 génvariánsokat, amelyek IBD-ellenes védelmet nyújtanak.",
-  potential: "Forradalmi – de 10+ év",
+  desc: "A kutatók olyan genetikai és laboratóriumi jeleket keresnek, amelyekből előre látszana, kinél melyik gyógyszer fog hatni. A mindennapi ellátásban ez ma még nem elérhető.",
+  potential: "Nagy lehetőség, de korai fázis",
   icon: "🚀"
 }, {
   emoji: "🤖",
   title: "AI-alapú diagnosztika és kezeléskövetés",
-  timeline: "2025–2029",
+  timeline: "Folyamatban",
   status: "Már részben elérhető",
   statusColor: "#ede9fe",
   statusText: "#5b21b6",
-  desc: "Mesterséges intelligencia segítségével az endoszkópos képek elemzése pontosabb lesz, mint az emberi szem. Az AI a beteg tünetnapló-adatait is elemzi hogy előre jelezze a következő fellángolást.",
+  desc: "A mesterséges intelligencia segíthet az endoszkópos képek egységesebb értékelésében, és kutatják, előre jelezhető-e vele a fellángolás. Az orvosi döntést nem helyettesíti.",
   potential: "Gyors fejlődés várható",
   icon: "💡"
 }, {
   emoji: "💉",
   title: "Kombinációs biologikum terápia",
-  timeline: "2026–2031",
+  timeline: "Folyamatban",
   status: "Klinikai vizsgálatokban",
   statusColor: "#fce7f3",
   statusText: "#9d174d",
-  desc: "Két különböző biológiai szert egyszerre alkalmaznak – pl. vedolizumab + ustekinumab. A biosimilárok olcsóbbá teszik ezt az opciót. 2026-ban az NYU Langone IBD Centerben már rutinszerűen vizsgálják.",
-  potential: "Magas, közel a klinikai alkalmazáshoz",
+  desc: "Két különböző támadáspontú korszerű gyógyszert adnak egyszerre. Főleg nehezen kezelhető esetekben, szakközpontokban merül fel. A legjobb párosítást és a hosszú távú biztonságot még vizsgálják.",
+  potential: "Válogatott esetekben ígéretes",
   icon: "🔗"
 }, {
   emoji: "🧪",
   title: "Szintetikus mikrobiom (SynCom)",
-  timeline: "2028–2036",
-  status: "Állatkísérletes fázis",
+  timeline: "Hosszabb táv",
+  status: "Korai vizsgálati fázis",
   statusColor: "#d1fae5",
   statusText: "#065f46",
-  desc: "A hagyományos FMT helyett pontosan definiált, mesterségesen összeállított baktériumközösséget ültetnek be. Biztonságosabb, reprodukálhatóbb és személyre szabható a hagyományos FMT-nél.",
+  desc: "A széklet-transzplantáció helyett pontosan meghatározott baktériumkeveréket adnának. Előnye a jobb ellenőrizhetőség lehet, de a hatásosságát még bizonyítani kell.",
   potential: "Ígéretes, de korai fázis",
   icon: "🔬"
 }];
@@ -5124,7 +5213,7 @@ function OrvosiPage({
       position: "relative",
       zIndex: 2
     }
-  }, [["14+", "elérhető terápia UC és CD-ben"], ["2026", "legújabb FDA jóváhagyások éve"], ["50%+", "beteg nem reagál az első terápiára – de a másodikra igen"], ["10 év", "átlagos fejlesztési idő egy új gyógyszerig"]].map(([n, l]) => /*#__PURE__*/React.createElement("div", {
+  }, [["10+", "korszerű hatóanyag engedélyezett IBD-re az EU-ban"], ["8", "gyógyszercsoport ezen az oldalon"], ["10–40%", "nem reagál az első anti-TNF kezelésre – ilyenkor is van más lehetőség"]].map(([n, l]) => /*#__PURE__*/React.createElement("div", {
     key: n,
     style: {
       background: "rgba(255,255,255,0.1)",
@@ -5236,7 +5325,7 @@ function OrvosiPage({
       color: "#1a3d2b",
       marginBottom: 16
     }
-  }, "\uD83D\uDE23 Jellemz\u0151 t\xFCnetek"), [["Hasi fájdalom", "Görcsös, ismétlődő fájdalom főként a jobb alsó hasfélben – a leggyakoribb tünet"], ["Hasmenés", "Naponta többször előforduló, sokszor véres vagy nyákos széklet"], ["Fáradtság", "Krónikus kimerültség, amely nem pihenéssel múlik el – a gyulladás energiát von el"], ["Fogyás", "Étvágytalanság és felszívódási zavar miatt akaratlan testsúlycsökkenés"], ["Láz", "Aktív gyulladás idején alacsony fokú vagy magasabb láz léphet fel"], ["Fisztulák", "Abnormális csatornák keletkezhetnek a bél és más szervek/bőr között (Crohn-specifikus)"], ["Perianális érintettség", "Végbél körüli fájdalom, tályogok – a Crohn-ra jellemző extraintesztinális tünet"], ["Extraintesztinális tünetek", "Ízületi gyulladás, szemészeti panaszok, bőrtünetek – a betegek 30%-ánál"]].map(([t, d]) => /*#__PURE__*/React.createElement("div", {
+  }, "\uD83D\uDE23 Jellemz\u0151 t\xFCnetek"), [["Hasi fájdalom", "Görcsös, ismétlődő fájdalom főként a jobb alsó hasfélben – a leggyakoribb tünet"], ["Hasmenés", "Naponta többször előforduló, sokszor véres vagy nyákos széklet"], ["Fáradtság", "Krónikus kimerültség, amely nem pihenéssel múlik el – a gyulladás energiát von el"], ["Fogyás", "Étvágytalanság és felszívódási zavar miatt akaratlan testsúlycsökkenés"], ["Láz", "Aktív gyulladás idején alacsony fokú vagy magasabb láz léphet fel"], ["Fisztulák", "Abnormális csatornák keletkezhetnek a bél és más szervek/bőr között (Crohn-specifikus)"], ["Perianális érintettség", "Végbél körüli fájdalom, tályogok – a Crohn-betegségre jellemző"], ["Extraintesztinális tünetek", "Ízületi gyulladás, szemészeti panaszok, bőrtünetek – a betegek 30%-ánál"]].map(([t, d]) => /*#__PURE__*/React.createElement("div", {
     key: t,
     style: {
       display: "flex",
@@ -5421,13 +5510,13 @@ function OrvosiPage({
       lineHeight: 1.7,
       marginBottom: 0
     }
-  }, "A Crohn-betegs\xE9g kr\xF3nikus, de a megfelel\u0151 kezel\xE9ssel \xE9s \xE9letm\xF3ddal a betegek t\xF6bbs\xE9ge tart\xF3s remisszi\xF3t \xE9r el. Dolgoznak, sportolnak, utaznak, csal\xE1dot alap\xEDtanak. A korai diagn\xF3zis \xE9s a k\xF6vetkezetes kezel\xE9s kulcsfontoss\xE1g\xFA a sz\xF6v\u0151dm\xE9nyek megel\u0151z\xE9s\xE9ben.")), /*#__PURE__*/React.createElement("div", {
+  }, "A Crohn-betegs\xE9g kr\xF3nikus, de a megfelel\u0151 kezel\xE9ssel sokan tart\xF3s remisszi\xF3t \xE9rnek el. Dolgoznak, sportolnak, utaznak, csal\xE1dot alap\xEDtanak. A korai diagn\xF3zis \xE9s a k\xF6vetkezetes kezel\xE9s kulcsfontoss\xE1g\xFA a sz\xF6v\u0151dm\xE9nyek megel\u0151z\xE9s\xE9ben.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "1fr 1fr",
       gap: 12
     }
-  }, [["70%+", "eléri a remissziót"], ["80%", "dolgozik teljes munkaidőben"], ["14+", "terápiás lehetőség"], ["<30%", "igényel műtétet"]].map(([n, l]) => /*#__PURE__*/React.createElement("div", {
+  }, [["~60 000", "IBD-s él Mo-on, kicsit kevesebb mint felük Crohn-beteg"], ["~60%", "10 év alatt nem igényel műtétet"], ["10+", "korszerű hatóanyag IBD-re"]].map(([n, l]) => /*#__PURE__*/React.createElement("div", {
     key: n,
     style: {
       background: "rgba(255,255,255,0.07)",
@@ -5510,7 +5599,7 @@ function OrvosiPage({
       color: "#1a3d2b",
       marginBottom: 16
     }
-  }, "\uD83D\uDE23 Jellemz\u0151 t\xFCnetek"), [["Véres hasmenés", "A colitis ulcerosa legjellemzőbb tünete – vér és nyák a székletben, sokszor sürgető székelési inger"], ["Hasi görcsök", "Főként a bal alsó hasfélben jelentkező görcsös fájdalom, amely székelés előtt fokozódik"], ["Sürgető székelési inger", "Erős, hirtelen jelentkező székelési késztetés, ami nehezen tartható vissza"], ["Fáradtság", "A vérveszteség és krónikus gyulladás miatti kimerültség és vérszegénység"], ["Láz", "Aktív fellángolás idején, különösen súlyos esetekben lép fel"], ["Fogyás", "Étvágytalanság és felszívódási zavar következménye"], ["Extraintesztinális tünetek", "Ízületi gyulladás, bőrtünetek (erythema nodosum), szemészeti panaszok a betegek ~25%-ánál"], ["Primer szklerotizáló cholangitis", "Súlyos máj-epeutak szövődmény, UC-ban gyakrabban, mint Crohn-ban"]].map(([t, d]) => /*#__PURE__*/React.createElement("div", {
+  }, "\uD83D\uDE23 Jellemz\u0151 t\xFCnetek"), [["Véres hasmenés", "A colitis ulcerosa legjellemzőbb tünete – vér és nyák a székletben, sokszor sürgető székelési inger"], ["Hasi görcsök", "Főként a bal alsó hasfélben jelentkező görcsös fájdalom, amely székelés előtt fokozódik"], ["Sürgető székelési inger", "Erős, hirtelen jelentkező székelési késztetés, ami nehezen tartható vissza"], ["Fáradtság", "A vérveszteség és krónikus gyulladás miatti kimerültség és vérszegénység"], ["Láz", "Aktív fellángolás idején, különösen súlyos esetekben lép fel"], ["Fogyás", "Étvágytalanság és a tartós gyulladás következménye"], ["Extraintesztinális tünetek", "Ízületi gyulladás, bőrtünetek (erythema nodosum), szemészeti panaszok a betegek ~25%-ánál"], ["Primer szklerotizáló cholangitis", "Súlyos máj-epeutak szövődmény, UC-ban gyakrabban, mint Crohn-ban"]].map(([t, d]) => /*#__PURE__*/React.createElement("div", {
     key: t,
     style: {
       display: "flex",
@@ -5697,7 +5786,7 @@ function OrvosiPage({
       lineHeight: 1.7,
       marginBottom: 0
     }
-  }, "A tart\xF3san fenn\xE1ll\xF3, kiterjedt colitis ulcerosa eset\xE9n hossz\xFA t\xE1von megn\u0151 a vastagb\xE9lr\xE1k kock\xE1zata. \xC9ppen ez\xE9rt a diagn\xF3zist\xF3l sz\xE1m\xEDtott 8-10 \xE9v eltelt\xE9vel ", /*#__PURE__*/React.createElement("strong", null, "rendszeres sz\u0171r\u0151 kolonoszk\xF3pia aj\xE1nlott"), " \u2013 \xE1ltal\xE1ban 1-2 \xE9vente. A megfelel\u0151 gy\xF3gyszeres kezel\xE9s \xE9s a rendszeres ellen\u0151rz\xE9s jelent\u0151sen cs\xF6kkenti ezt a kock\xE1zatot.")), /*#__PURE__*/React.createElement("div", {
+  }, "A tart\xF3san fenn\xE1ll\xF3, kiterjedt colitis ulcerosa eset\xE9n hossz\xFA t\xE1von megn\u0151 a vastagb\xE9lr\xE1k kock\xE1zata. \xC9ppen ez\xE9rt az els\u0151 t\xFCnetek ut\xE1n 8 \xE9vvel ", /*#__PURE__*/React.createElement("strong", null, "rendszeres sz\u0171r\u0151 kolonoszk\xF3pia aj\xE1nlott"), " \u2013 ezut\xE1n a kock\xE1zatodt\xF3l f\xFCgg\u0151en 1, 2-3 vagy 5 \xE9vente. Ha a gyullad\xE1s csak a v\xE9gbelet \xE9rinti, \xE1ltal\xE1ban nincs sz\xFCks\xE9g k\xFCl\xF6n sz\u0171r\xE9sre. Primer szklerotiz\xE1l\xF3 cholangitis (PSC) eset\xE9n a PSC diagn\xF3zis\xE1t\xF3l \xE9vente aj\xE1nlott. A gyullad\xE1s k\xE9zben tart\xE1sa \xE9s a rendszeres ellen\u0151rz\xE9s cs\xF6kkentheti a kock\xE1zatot.")), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "#1a3d2b",
       borderRadius: 18,
@@ -5720,13 +5809,13 @@ function OrvosiPage({
       color: "rgba(255,255,255,0.72)",
       lineHeight: 1.7
     }
-  }, "A colitis ulcerosa a Crohn-betegs\xE9ggel ellent\xE9tben elm\xE9letileg gy\xF3gy\xEDthat\xF3 m\u0171t\xE9ttel (a vastagb\xE9l elt\xE1vol\xEDt\xE1s\xE1val), de a legt\xF6bb beteg gy\xF3gyszeres kezel\xE9ssel hossz\xFA remisszi\xF3t \xE9r el. A korai diagn\xF3zis, a k\xF6vetkezetes ter\xE1pia \xE9s a rendszeres ellen\u0151rz\xE9s kulcs a j\xF3 \xE9letmin\u0151s\xE9ghez.")), /*#__PURE__*/React.createElement("div", {
+  }, "A colitis ulcerosa a Crohn-betegs\xE9ggel ellent\xE9tben elm\xE9letileg gy\xF3gy\xEDthat\xF3 m\u0171t\xE9ttel (a vastagb\xE9l elt\xE1vol\xEDt\xE1s\xE1val), de a legt\xF6bb betegn\xE9l a gy\xF3gyszeres kezel\xE9s mellett nincs sz\xFCks\xE9g m\u0171t\xE9tre. A korai diagn\xF3zis, a k\xF6vetkezetes ter\xE1pia \xE9s a rendszeres ellen\u0151rz\xE9s kulcs a j\xF3 \xE9letmin\u0151s\xE9ghez.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "1fr 1fr",
       gap: 12
     }
-  }, [["75%+", "eléri a remissziót"], ["80%", "kerüli el a műtétet"], ["~30 000", "colitis ulcerosás Mo-on"], ["50%+", "tünetmentes 5 év után"]].map(([n, l]) => /*#__PURE__*/React.createElement("div", {
+  }, [["~60 000", "IBD-s él Mo-on, többségük colitis ulcerosás"], ["~87%", "10 év alatt elkerüli a vastagbél-eltávolítást"], ["10+", "korszerű hatóanyag IBD-re"]].map(([n, l]) => /*#__PURE__*/React.createElement("div", {
     key: n,
     style: {
       background: "rgba(255,255,255,0.07)",
@@ -5775,7 +5864,7 @@ function OrvosiPage({
       padding: "28px 32px",
       marginBottom: 28,
       display: "grid",
-      gridTemplateColumns: "1fr 1fr",
+      gridTemplateColumns: m ? "1fr" : "1fr 1fr",
       gap: 32,
       alignItems: "center"
     }
@@ -5793,11 +5882,11 @@ function OrvosiPage({
       lineHeight: 1.7,
       marginBottom: 12
     }
-  }, "A modern IBD kezel\xE9s c\xE9lja m\xE1r nem csak a t\xFCnetek cs\xF6kkent\xE9se, hanem a ", /*#__PURE__*/React.createElement("strong", {
+  }, "A modern IBD kezel\xE9s c\xE9lja m\xE1r nem csak a t\xFCnetek cs\xF6kkent\xE9se, hanem ", /*#__PURE__*/React.createElement("strong", {
     style: {
       color: "#b7e4c7"
     }
-  }, "teljes ny\xE1lkah\xE1rtya-gy\xF3gyul\xE1s"), " el\xE9r\xE9se. Ez cs\xF6kkenti a sz\xF6v\u0151dm\xE9nyeket \xE9s a m\u0171t\xE9tek sz\xFCks\xE9gess\xE9g\xE9t."), /*#__PURE__*/React.createElement("p", {
+  }, "a b\xE9lny\xE1lkah\xE1rtya gy\xF3gyul\xE1sa"), " el\xE9r\xE9se. Ez cs\xF6kkenti a sz\xF6v\u0151dm\xE9nyeket \xE9s a m\u0171t\xE9tek sz\xFCks\xE9gess\xE9g\xE9t."), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: "0.85rem",
       color: "rgba(255,255,255,0.7)",
@@ -5807,57 +5896,7 @@ function OrvosiPage({
     style: {
       color: "#b7e4c7"
     }
-  }, "14+ k\xFCl\xF6nb\xF6z\u0151 ter\xE1pia"), " \xE1ll rendelkez\xE9sre, \xE9s az esetek t\xF6bbs\xE9g\xE9ben megtal\xE1lhat\xF3 a megfelel\u0151 kombin\xE1ci\xF3.")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 8
-    }
-  }, [{
-    l: "Biologikumok + kis molekulák",
-    c: "#52b788",
-    w: "100%"
-  }, {
-    l: "Immunmodulátorok",
-    c: "#3b82f6",
-    w: "80%"
-  }, {
-    l: "Kortikoszteroidok (rövid kúra)",
-    c: "#f59e0b",
-    w: "60%"
-  }, {
-    l: "Aminoszalicilátok (UC alap)",
-    c: "#6b7280",
-    w: "45%"
-  }].map(t => /*#__PURE__*/React.createElement("div", {
-    key: t.l
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.73rem",
-      color: "rgba(255,255,255,0.6)",
-      marginBottom: 3
-    }
-  }, t.l), /*#__PURE__*/React.createElement("div", {
-    style: {
-      height: 10,
-      borderRadius: 100,
-      background: `rgba(255,255,255,0.1)`,
-      overflow: "hidden"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      height: "100%",
-      width: t.w,
-      background: t.c,
-      borderRadius: 100
-    }
-  })))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: "0.72rem",
-      color: "rgba(255,255,255,0.4)",
-      marginTop: 4
-    }
-  }, "Hat\xE9konys\xE1g k\xF6zepes-s\xFAlyos IBD-ben"))), /*#__PURE__*/React.createElement("div", {
+  }, "t\xF6bb k\xFCl\xF6nb\xF6z\u0151 hat\xE1smechanizmus\xFA kezel\xE9s"), " \xE1ll rendelkez\xE9sre. A k\xF6vetkez\u0151 l\xE9p\xE9st mindig a kezel\u0151orvosoddal besz\xE9ld meg.")), React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12 } }, [["Aminoszalicilátok", "enyhe-közepes colitis ulcerosa"], ["Kortikoszteroidok", "fellángolás, rövid ideig"], ["Immunmodulátorok", "remisszió fenntartása, kombináció"], ["Biologikumok és kis molekulák", "közepes-súlyos betegség"]].map(([n, r]) => React.createElement("div", { key: n, style: { borderLeft: "3px solid #52b788", paddingLeft: 12 } }, React.createElement("div", { style: { fontSize: "0.85rem", fontWeight: 600, color: "white" } }, n), React.createElement("div", { style: { fontSize: "0.78rem", color: "rgba(255,255,255,0.7)" } }, r))))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -6046,7 +6085,7 @@ function OrvosiPage({
       gridTemplateColumns: m ? "1fr" : "repeat(3,1fr)",
       gap: 12
     }
-  }, [["Elsődleges nem-válasz", "Ha 8-12 héten belül nem javulnak a tünetek az új kezelés mellett"], ["Másodlagos nem-válasz", "Ha korábban hatásos terápia hatékonysága csökken az idő múlásával"], ["Mellékhatás", "Ha a gyógyszer mellékhatásai jelentősen rontják az életminőséget"]].map(([t, d]) => /*#__PURE__*/React.createElement("div", {
+  }, [["Elsődleges nem-válasz", "Ha a megfelelő ideig (szertől függően nagyjából 8-14 hétig) adott új kezelés mellett sincs javulás"], ["Másodlagos nem-válasz", "Ha korábban hatásos terápia hatékonysága csökken az idő múlásával"], ["Mellékhatás", "Ha a gyógyszer mellékhatásai jelentősen rontják az életminőséget"]].map(([t, d]) => /*#__PURE__*/React.createElement("div", {
     key: t,
     style: {
       background: "white",
@@ -6097,11 +6136,11 @@ function OrvosiPage({
     style: {
       color: "#b7e4c7"
     }
-  }, "2026-ban az FDA 14+ fejlett ter\xE1pi\xE1t"), " j\xF3v\xE1hagyott UC \xE9s Crohn-betegs\xE9gre. Az AI, az \u0151ssejtkutat\xE1s \xE9s a mikrobiom-ter\xE1pi\xE1k egy\xFCtt egy olyan j\xF6v\u0151t vet\xEDtenek el\u0151re, ahol az IBD ", /*#__PURE__*/React.createElement("em", {
+  }, "Az EU-ban t\xF6bb mint 10 korszer\u0171 hat\xF3anyag"), " enged\xE9lyezett colitis ulceros\xE1ra vagy Crohn-betegs\xE9gre. Az al\xE1bbi ir\xE1nyokat m\xE9g kutatj\xE1k, ez\xE9rt a hasznuk \xE9s az id\u0151z\xEDt\xE9s\xFCk bizonytalan. A c\xE9l, hogy az IBD ", /*#__PURE__*/React.createElement("em", {
     style: {
       color: "#b7e4c7"
     }
-  }, "funkcion\xE1lisan gy\xF3gy\xEDthat\xF3"), " lehet \u2013 m\xE9g ha teljes biol\xF3giai gy\xF3gy\xEDt\xE1s nem is garant\xE1lt r\xF6vidt\xE1von.")), /*#__PURE__*/React.createElement("div", {
+  }, "tart\xF3san kord\xE1ban tarthat\xF3"), " legyen.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -6311,25 +6350,17 @@ function OrvosiPage({
   }, "Emberek milli\xF3i \xE9lnek teljes, akt\xEDv, boldog \xE9letet IBD-vel. Sportolnak, utaznak, karriert \xE9p\xEDtenek, csal\xE1dot alap\xEDtanak. A diagn\xF3zis nem korl\xE1toz\xE1s \u2013 hanem felh\xEDv\xE1s arra, hogy jobban megismerd a tested \xE9s tudatosabban \xE9lj."))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
-      gridTemplateColumns: "repeat(4,1fr)",
+      gridTemplateColumns: "repeat(2,1fr)",
       gap: 16,
       marginBottom: 28
     }
   }, [{
-    n: "70%+",
-    l: "beteg eléri a remissziót a megfelelő terápiával",
-    emoji: "🎯"
-  }, {
-    n: "80%",
-    l: "IBD-s beteg dolgozik teljes munkaidőben remisszióban",
-    emoji: "💼"
-  }, {
     n: "3M+",
     l: "IBD-vel élő ember Európában – nem vagy egyedül",
     emoji: "👥"
   }, {
-    n: "14+",
-    l: "különböző terápia áll rendelkezésre 2026-ban",
+    n: "10+",
+    l: "korszerű hatóanyag engedélyezett IBD-re az EU-ban",
     emoji: "💊"
   }].map(s => /*#__PURE__*/React.createElement("div", {
     key: s.n,
@@ -6387,11 +6418,11 @@ function OrvosiPage({
   }, {
     emoji: "😴",
     title: "Alvás és stresszkezelés",
-    desc: "A kortizol közvetlen kiváltó tényező. 7-9 óra alvás + napi 10 perc meditáció/jóga mérhető hatással van a betegségaktivitásra."
+    desc: "A stressz és a rossz alvás ronthatja a tüneteket. A 7-9 óra alvás és a relaxáció a közérzetedet is javíthatja, de a gyógyszert nem helyettesíti."
   }, {
     emoji: "💊",
     title: "Terápia következetes szedése",
-    desc: "A biológiai terápiák csak akkor hatnak, ha rendszeresen alkalmazzák. Az önkényes leállítás a legtöbb visszaesés oka."
+    desc: "A biológiai terápiák csak akkor hatnak, ha rendszeresen alkalmazzák. Az önkényes leállítás visszaesést okozhat."
   }, {
     emoji: "👥",
     title: "Közösség és támogatás",
@@ -6460,7 +6491,7 @@ function OrvosiPage({
       maxWidth: 600,
       margin: "0 auto"
     }
-  }, "2026-ban ", /*#__PURE__*/React.createElement("strong", null, "14+ ter\xE1pia"), " \xE1ll rendelkez\xE9sre, \xE9s minden \xE9vben \xFAjabb lehet\u0151s\xE9gek ker\xFClnek a klinikai gyakorlatba. Az, aki ma diagn\xF3zist kap, ", /*#__PURE__*/React.createElement("strong", null, "sokkal jobb kil\xE1t\xE1sokkal n\xE9z szembe"), " mint aki 10 \xE9vvel ezel\u0151tt kapta meg ugyanezt a h\xEDrt. \xC9s 10 \xE9v m\xFAlva ez az el\u0151ny m\xE9g nagyobb lesz."), /*#__PURE__*/React.createElement("div", {
+  }, "2026-ban ", /*#__PURE__*/React.createElement("strong", null, "t\xF6bb mint 10 korszer\u0171 hat\xF3anyag"), " \xE1ll rendelkez\xE9sre, \xE9s minden \xE9vben \xFAjabb lehet\u0151s\xE9gek ker\xFClnek a klinikai gyakorlatba. Az, aki ma diagn\xF3zist kap, ", /*#__PURE__*/React.createElement("strong", null, "sokkal jobb kil\xE1t\xE1sokkal n\xE9z szembe"), " mint aki 10 \xE9vvel ezel\u0151tt kapta meg ugyanezt a h\xEDrt. \xC9s 10 \xE9v m\xFAlva ez az el\u0151ny m\xE9g nagyobb lesz."), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 16,
       fontSize: "0.85rem",
