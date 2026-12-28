@@ -17,7 +17,33 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-<style>* {box-sizing:border-box;} body {margin:0;padding:0;overflow-x:hidden;-webkit-tap-highlight-color:transparent;} input,textarea {font-size:16px!important;}</style>
+<style>* {box-sizing:border-box;} body {margin:0;padding:0;overflow-x:hidden;-webkit-tap-highlight-color:transparent;} input,textarea {font-size:16px!important;}
+.ol-hatter{position:fixed;inset:0;z-index:5000;background:#e8ece9;overflow:auto;-webkit-overflow-scrolling:touch;font-family:'DM Sans',Arial,sans-serif;color:#1a2e1f}
+body.ol-nyitva{overflow:hidden}
+.ol-sav{position:sticky;top:0;z-index:1;background:white;border-bottom:1px solid #d1d5db;padding:12px 16px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.ol-sav p{margin:0;font-size:.76rem;color:#4b5563;text-align:center;max-width:640px}
+.ol-sor{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:.85rem}
+.ol-sav button{font:inherit;font-size:.82rem;padding:9px 14px;border-radius:100px;border:1px solid #9ca3af;background:white;color:#1a3d2b;cursor:pointer}
+.ol-sav button.ol-aktiv{background:#d8f3dc;border-color:#2d6a4f;font-weight:600}
+.ol-sav button.ol-fo{background:#1a3d2b;color:white;border-color:#1a3d2b;font-weight:600}
+.ol-sav button:disabled{opacity:.5;cursor:default}
+.ol-sav input:not([type=checkbox]){font-family:inherit;padding:6px 10px;border:1px solid #9ca3af;border-radius:8px;width:170px}
+.ol-lap{background:white;max-width:760px;margin:16px auto 40px;padding:28px 32px;font-size:.86rem;line-height:1.45}
+.ol-lap h1{font-size:1.35rem;margin:0 0 4px;color:#1a3d2b}.ol-lap h2{font-size:1.05rem;margin:0 0 8px}.ol-lap h3{font-size:.88rem;margin:12px 0 3px;color:#1a3d2b}
+.ol-lap p{margin:0 0 4px;overflow-wrap:anywhere}.ol-lap ul{margin:0;padding-left:18px}.ol-lap li{overflow-wrap:anywhere}
+.ol-fej{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #1a3d2b;padding-bottom:8px;margin-bottom:12px}
+.ol-marka{text-align:right;font-weight:700;color:#2d6a4f}.ol-marka small{font-weight:400}
+.ol-adatok{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ol-adat{border:1px solid #cfd8d2;border-radius:8px;padding:7px 10px}.ol-adat span,.ol-adat small{display:block;font-size:.72rem;color:#4b5563}.ol-adat b{font-size:1.1rem}
+.ol-graf svg{display:block;width:100%;height:auto}
+.ol-jel{font-size:.74rem}.ol-jel i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#b91c1c}
+.ol-lab{margin-top:12px!important;padding-top:6px;border-top:1px solid #cfd8d2;font-size:.7rem;color:#4b5563}
+.ol-ures{padding:30px 0;text-align:center}
+.ol-reszlet{margin-top:24px;overflow-x:auto}.ol-reszlet table{border-collapse:collapse;width:100%;font-size:.72rem}.ol-reszlet th,.ol-reszlet td{border:1px solid #cfd8d2;padding:3px 5px;text-align:left;vertical-align:top}.ol-reszlet td:first-child{white-space:nowrap}.ol-reszlet td:last-child{overflow-wrap:anywhere;min-width:140px}
+@media (max-width:600px){.ol-lap{padding:18px 14px;margin-top:8px}.ol-adatok{grid-template-columns:1fr 1fr}.ol-sav{position:static}}
+@page{size:A4;margin:12mm}
+@media print{body.ol-nyitva{overflow:visible}body.ol-nyitva #root,.ol-sav{display:none!important}.ol-hatter{position:static;overflow:visible;background:white}.ol-lap{max-width:none;margin:0;padding:0 1px;font-size:10pt}.ol-adatok{grid-template-columns:repeat(3,1fr)}.ol-adat,.ol-graf,.ol-lap li,.ol-reszlet tr{break-inside:avoid}.ol-reszlet{break-before:page;overflow:visible;margin:0}.ol-jel i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -121,7 +147,7 @@ const RECIPES = [
   price: "~480 Ft",
   priceNote: "2 adagra · Spar/Lidl",
   tags: ["Laktózmentes", "Gluténmentes", "Alacsony rost"],
-  desc: "Gyulladáscsökkentő gyömbér, pépes alma és főtt rizs – tökéletes kíméletes reggeli.",
+  desc: "Gyömbér, pépes alma és főtt rizs – kíméletes reggeli.",
   ingredients: [["Fehér rizs", "100 g"], ["Víz vagy rizstej", "500 ml"], ["Friss gyömbér (reszelve)", "1 tk"], ["Alma (hámozva, aprítva)", "1 közepes"], ["Fahéj", "½ tk"], ["Méz (opcionális)", "1 tk"]],
   steps: ["A rizst öblítsd le 2-3x, tedd lábasba a vízzel.", "Forrald fel, majd legkisebb lángon főzd 15-18 percig fedő alatt, krémes állagig.", "Az almát vágd kockákra, párold puhára 3-4 perc alatt kevés vízzel.", "Keverd bele a gyömbért, fahéjt, almát és mézet.", "Tálald melegen."],
   tip: "Fellángoláskor maradj a fehér rizs alap verziónál, méz nélkül. Remisszióban gazdagíthatod chia maggal vagy áfonyával."
@@ -138,7 +164,7 @@ const RECIPES = [
   price: "~2 100 Ft",
   priceNote: "2 adagra · Lidl lazac",
   tags: ["Magas fehérje", "Omega-3"],
-  desc: "Omega-3 gazdag gyulladáscsökkentő lazac, egyszerűen gőzölve fehér rizzsel.",
+  desc: "Omega-3-ban gazdag lazac, egyszerűen gőzölve, fehér rizzsel.",
   ingredients: [["Lazacfilé", "2 szelet (~300g)"], ["Fehér rizs", "160 g száraz"], ["Citromlé", "½ citrom"], ["Friss kapor", "kis csokor"], ["Só", "ízlés szerint"], ["Főtt sárgarépa (köret)", "2 db"]],
   steps: ["A rizst főzd meg (1:2 arány vízzel, 18 perc fedő alatt).", "A lazacot sózd meg, csepegtess rá citromlevet.", "Gőzölő kosárban forrásban lévő víz felett gőzöld 10-12 percig.", "Alternatíva: 180°C sütőben alufóliával lefedve 15 perc.", "Tálald a rizzsel és főtt sárgarépával, díszítsd kaporral."],
   tip: "A lazac j\u00f3 omega-3- \u00e9s feh\u00e9rjeforr\u00e1s. Heti 1-2 hal\u00e9tel j\u00f3l beilleszthet\u0151 az \u00e9trendbe."
@@ -160,7 +186,7 @@ const RECIPES = [
   desc: "Kolagénben gazdag, bélfalat támogató. Fellángolás idején az egyik legjobb választás.",
   ingredients: [["Csirkecombcsont (vagy marhacsont)", "1 kg"], ["Víz", "2,5 liter"], ["Sárgarépa", "2 db"], ["Zellergumó", "¼ db"], ["Petrezselyem", "kis csokor"], ["Só", "1 tk"], ["Tojás (főtt, tálaláshoz)", "2 db"]],
   steps: ["A csontokat forrald le egyszer, öntsd le a vizet, öblítsd le.", "Tedd vissza friss hideg vízbe. Forrald fel, szedd le a habját.", "Legkisebb lángon főzd 3-4 óráig fedő alatt.", "Az utolsó 30 percben add hozzá az egész megtisztított zöldségeket.", "Szűrd le, sózd. A főtt sárgarépát tedd vissza, tegyél mellé félbe vágott keménytojást."],
-  tip: "A csontleves kolagénje és glutaminjai közvetlenül támogatják a bélhám regenerációját. Nagyobb adagot készítve 3-4 napig eláll, a levét tea helyett is ihatod."
+  tip: "Meleg, sós leves, amely a folyadékpótlásban is segíthet. Hűtőben 3-4 napig eláll."
 }, {
   id: "csirke",
   phase: "flare",
@@ -174,10 +200,10 @@ const RECIPES = [
   price: "~920 Ft",
   priceNote: "2 adagra · ~460 Ft/adag",
   tags: ["BRAT-diéta", "Magas fehérje"],
-  desc: "BRAT-diéta elvére épített kíméletes alap főétel. Egyszerű, biztonságos, tápláló.",
+  desc: "Egyszerű, kíméletes, tápláló főétel rizzsel.",
   ingredients: [["Csirkemellfilé", "300 g"], ["Fehér rizs", "160 g száraz"], ["Víz", "600 ml"], ["Só", "ízlés szerint"], ["Babérlevél", "1 db"]],
   steps: ["A csirkét tedd hideg vízbe babérlevéllel és sóval. Forrald fel.", "Közepes lángon főzd 20 percig amíg teljesen megfő.", "Közben főzd meg a rizst (1:2 arány, 18 perc).", "A csirkét vedd ki, hagyd kissé kihűlni, villával tépd szét rostjaira.", "Tálald a rizzsel. A főzőlevet szósz gyanánt is öntözheted rá."],
-  tip: "Egy igazi BRAT-étel. Fellángolás idején az egyik legbiztonságosabb választás. A főzőlevet ne dobd ki – másnap alaplének vagy italleves alapnak is jó."
+  tip: "Sokan jól tolerálják fellángolás idején is. A főzőlevet ne dobd ki – másnap jó alaplének."
 }, {
   id: "zabkasa",
   phase: "flare",
@@ -208,7 +234,7 @@ const RECIPES = [
   price: "~360 Ft",
   priceNote: "4 adagra · ~90 Ft/adag",
   tags: ["BRAT-diéta", "3 összetevő"],
-  desc: "Pektinben gazdag oldható rost, gyulladáscsökkentő fahéjjal. 3 összetevő, 15 perc.",
+  desc: "Oldható rostban gazdag, fahéjas almaszósz. 3 összetevő, 15 perc.",
   ingredients: [["Alma (édes fajta, pl. Golden)", "4 db közepes"], ["Víz", "3 ek"], ["Fahéj", "½ tk"]],
   steps: ["Az almát hámozd meg, magozd ki, vágd kockákra.", "Tedd lábasba a vízzel és fahéjjal. Fedő alatt 10-12 percig főzd puhára.", "Villával törd péppé (vagy botmixerrel pürésítsd simára).", "3-4 napig eláll a hűtőben."],
   tip: "Az alma pektinje oldhat\u00f3 rost, amely seg\u00edt lass\u00edtani a hasmen\u00e9st. Egyszer\u0171, k\u00edm\u00e9letes nassolnival\u00f3."
@@ -225,10 +251,10 @@ const RECIPES = [
   price: "~280 Ft",
   priceNote: "1 adagra · szuper budget",
   tags: ["Alacsony rost", "Magas fehérje", "Olcsó"],
-  desc: "Rizs + tojás + főtt répa: az IBD-s konyha 3 legbiztonságosabb alapanyaga egy tálban.",
+  desc: "Rizs, tojás és főtt répa: három kíméletes alapanyag egy tálban.",
   ingredients: [["Fehér rizs (előre főzve)", "150 g"], ["Tojás", "2 db"], ["Sárgarépa", "1 db közepes"], ["Olívaolaj", "1 tk"], ["Só", "ízlés szerint"]],
   steps: ["A sárgarépát vágd kockákra, főzd puhára sós vízben (10-12 perc).", "Serpenyőben melegítsd fel az olívaolajat, add hozzá a főtt rizst, pirítsd 2 percig.", "Üsd rá a tojásokat, keverd össze a rizzsel és sózd meg.", "Kevergesd amíg a tojás teljesen megszilárdul.", "Keverd hozzá a főtt répa kockákat, tálald."],
-  tip: "Az egyik legolcsóbb és legbiztonságosabb fellángolás idején készíthető étel. Maradék rizst is felhasználhatsz – így még gyorsabb."
+  tip: "Olcsó és gyors. Maradék rizst csak akkor használj, ha gyorsan hűtőbe került, legfeljebb egynapos, és forróra melegíted."
 }, {
   id: "zellersleves",
   phase: "flare",
@@ -242,10 +268,10 @@ const RECIPES = [
   price: "~960 Ft",
   priceNote: "4 adagra · ~240 Ft/adag",
   tags: ["Alacsony rost", "Gluténmentes"],
-  desc: "Klasszikus gyógyító leves sárgarépával, zellergumóval, csirkemellel.",
+  desc: "Klasszikus leves sárgarépával, zellergumóval, csirkemellel.",
   ingredients: [["Csirkemellfilé", "300 g"], ["Sárgarépa", "2 db"], ["Zellergumó", "¼ db"], ["Petrezselyem", "kis csokor"], ["Víz", "1,5 liter"], ["Só", "1 tk"], ["Fehér rizs (opcionális)", "60 g"]],
   steps: ["A csirkét tedd hideg vízbe az egész megtisztított zöldségekkel.", "Forrald fel, szedd le a habját, fedő alatt 30 percig főzd.", "Vedd ki a csirkét, tépd szét villával. Vágd a zöldségeket kisebb darabokra.", "Ha rizst teszel bele, add hozzá az utolsó 15 percben.", "Sózd, adj hozzá friss petrezselymet."],
-  tip: "A csirkeleves lecsökkenti a bélgyulladás markereit. Csinálj belőle nagyobb adagot – a levét tea helyett is ihatod."
+  tip: "Könnyű, meleg étel, amely a folyadékpótlásban is segíthet. Érdemes nagyobb adagot készíteni."
 },
 // REMISSION
 {
@@ -264,7 +290,7 @@ const RECIPES = [
   desc: "Béta-karotinban gazdag, selyemfinomságú krémleves kurkumával és kókusztejjel.",
   ingredients: [["Édesburgonya", "600 g"], ["Zöldségalaplé", "700 ml"], ["Vöröshagyma", "1 közepes"], ["Kurkuma", "1 tk"], ["Friss gyömbér", "1 cm"], ["Kókusztej", "100 ml"], ["Olívaolaj", "1 ek"], ["Só, fekete bors", "ízlés szerint"]],
   steps: ["Az édesburgonyát hámozd meg, vágd kockákra. A hagymát apróra aprítsd.", "Olívaolajon pirítsd üvegesre a hagymát (5 perc), add hozzá a kurkumát és gyömbért.", "Add hozzá az édesburgonyát és az alaplevet. Forrald fel, 20 percig főzd.", "Botmixerrel pürésítsd simára, keverd hozzá a kókusztejet.", "Sózd, borsozd. Kókusztejjel díszítheted."],
-  tip: "Kurkuma + fekete bors kombináció kötelező – a piperin 20-szorosára emeli a kurkumin felszívódását! Fellángoláskor is fogyasztható, de hagyd ki a kókusztejet."
+  tip: "A kurkuma ízt és színt ad, de elhagyható. Kurkumakivonatot vagy -kapszulát csak orvosi egyeztetéssel szedj. Fellángoláskor hagyd ki a kókusztejet."
 }, {
   id: "mediterran",
   phase: "remission",
@@ -281,7 +307,7 @@ const RECIPES = [
   desc: "Lazac, quinoa, főtt zöldségek, olívaolaj – a mediterrán anti-inflammatorikus étrend tökéletes példája.",
   ingredients: [["Lazacfilé", "250 g"], ["Quinoa", "100 g száraz"], ["Főtt sárgarépa", "2 db"], ["Zucchini (grillezve)", "1 db"], ["Olívaolaj", "2 ek"], ["Citromlé", "½ citrom"], ["Friss kapor, só", "ízlés szerint"]],
   steps: ["A quinoát főzd meg (1:2 arány vízzel, 15 perc).", "A lazacot olívaolajon, közepes lángon süsd 3-3 percig mindkét oldalán.", "A zucchini szeleteket grillezd szárazon egy serpenyőben.", "Tálba rendezd: quinoa alap, mellé a zöldségek és a lazac.", "Citromlével és olívaolajjal öntözd meg."],
-  tip: "A mediterrán étrend anti-inflammatorikus hatása tudományosan bizonyított IBD-ben. Ez a tál tartalmazza a legfontosabb elemeket: omega-3, növényi fehérje, főtt zöldség, egészséges zsír."
+  tip: "A mediterrán étrend elemei egy tálban: hal, növényi fehérje, főtt zöldség és olívaolaj."
 }, {
   id: "smoothie",
   phase: "remission",
@@ -295,10 +321,10 @@ const RECIPES = [
   price: "~420 Ft",
   priceNote: "1 adagra · fagyasztott áfonya",
   tags: ["Vegán", "5 perc", "Antioxidáns"],
-  desc: "Antioxidáns-gazdag reggeli – az áfonya polifenoljai védik a bélhámot.",
+  desc: "Gyümölcsös reggeli áfonyával és banánnal, remisszióban.",
   ingredients: [["Fagyasztott áfonya", "100 g"], ["Érett banán (fagyasztott)", "1 db"], ["Rizstej vagy mandulatej", "80 ml"], ["Chia mag (topping)", "1 ek"], ["Granola (opcionális)", "2 ek"]],
   steps: ["A fagyasztott gyümölcsöket tedd turmixba a tejjel.", "Turmixold sűrű, fagylaltszerű állagúra (45-60 mp).", "Öntsd tálba, díszítsd chia maggal és granolával."],
-  tip: "Az áfonya antioxidáns polifenoljai védik a bélhámot. Fellángolás idején maradj a sima banán-rizstej verziónál, topping nélkül."
+  tip: "Fellángolás idején maradj a sima banán-rizstej változatnál, feltét nélkül."
 }, {
   id: "tofu",
   phase: "remission",
@@ -346,10 +372,10 @@ const RECIPES = [
   price: "~1 600 Ft",
   priceNote: "2 adagra · ~800 Ft/adag",
   tags: ["D-vitamin", "Gluténmentes", "Omega-3"],
-  desc: "D-vitamin és omega-3 egyszerre – IBD-ben a D-vitamin hiány 60-70%-ban előfordul.",
+  desc: "D-vitamint és omega-3-at is tartalmazó hal, főtt sárgarépával.",
   ingredients: [["Pisztrángfilé", "2 szelet"], ["Sárgarépa", "3 db"], ["Olívaolaj", "1 ek"], ["Citromlé", "½ citrom"], ["Friss kakukkfű", "néhány szál"], ["Só", "ízlés szerint"]],
   steps: ["A sárgarépát hámozd, vágd félbe. Sós vízben főzd puhára (15 perc).", "A pisztrángot sózd meg, citromozd meg.", "Olívaolajos serpenyőben süsd 3-4 percig bőrös oldalán, majd 2 percig a másikon.", "Tálald a főtt sárgarépával és kakukkfűvel."],
-  tip: "A pisztráng kiváló D-vitamin és omega-3 forrás. Az IBD-s betegek 60-70%-ánál D-vitamin hiány figyelhető meg – a halak rendszeres fogyasztása segít pótolni."
+  tip: "IBD-ben gyakori a D-vitamin-hiány. Az étel önmagában sokszor nem elég, a pótlásról kérdezd meg az orvosodat."
 }, {
   id: "lencse",
   phase: "remission",
@@ -363,10 +389,10 @@ const RECIPES = [
   price: "~680 Ft",
   priceNote: "4 adagra · ~170 Ft/adag",
   tags: ["Vegán", "Kurkuma", "Magas fehérje"],
-  desc: "Növényi fehérje + kurkumin: erős gyulladáscsökkentő kombináció remisszióban.",
+  desc: "Növényi fehérje és kurkuma egy krémes levesben, remisszióban.",
   ingredients: [["Vörös lencse", "200 g"], ["Zöldségalaplé", "800 ml"], ["Vöröshagyma", "1 db"], ["Kurkuma", "1 tk"], ["Kömény (őrölt)", "½ tk"], ["Fekete bors", "csipet (kötelező!)"], ["Olívaolaj", "1 ek"], ["Só", "ízlés szerint"]],
   steps: ["A hagymát apróra vágd, olívaolajon párold 5 percig.", "Add hozzá a kurkumát, köményt, fekete borsot – pirítsd 1 percig.", "Öblítsd le a lencsét, add hozzá az alaplével. Forrald fel, 20 percig főzd.", "Botmixerrel pürésítsd simára, sózd.", "Tálald citromszelettel."],
-  tip: "Vörös lencsét használj (nem zöldet) – könnyebben emészthető. A kurkuma+bors kombináció kötelező!"
+  tip: "Vörös lencsét használj, mert gyorsabban szétfő. Kis adaggal kezdd, mert puffaszthat."
 }, {
   id: "sutotokrizotto",
   phase: "remission",
@@ -405,7 +431,7 @@ const RECIPES = [
   id: "zoldsmoothie",
   phase: "remission",
   cat: "breakfast",
-  name: "Zöld gyógyító smoothie",
+  name: "Zöld smoothie",
   emoji: "🥬",
   bg: "#dcfce7,#86efac",
   time: "5 perc",
@@ -448,10 +474,10 @@ const RECIPES = [
   price: "~620 Ft",
   priceNote: "4 adagra · ~155 Ft/adag",
   tags: ["Vegán", "Béta-karotin", "Gluténmentes"],
-  desc: "Gyömbérrel és kókusztejjel krémesített gyulladáscsökkentő sárgarépa leves.",
+  desc: "Gyömbérrel és kókusztejjel krémesített sárgarépaleves.",
   ingredients: [["Sárgarépa", "500 g (~6 db)"], ["Friss gyömbér", "2 cm darab"], ["Vöröshagyma", "1 db"], ["Kókusztej (light)", "150 ml"], ["Zöldségalaplé", "600 ml"], ["Olívaolaj", "1 ek"], ["Só, fehér bors", "ízlés szerint"]],
   steps: ["A hagymát és gyömbért apróra vágd, olívaolajon párold 3 percig.", "Add hozzá a karikára vágott sárgarépát és alaplevet. 20 perc alatt főzd puhára.", "Botmixerrel pürésítsd simára, keverd hozzá a kókusztejet.", "Sózd, borsozd. Kókusztejjel díszítheted."],
-  tip: "A sárgarépa IBD-s diéta alappillére – mind fellángoláskor, mind remisszióban biztonságos. Fellángoláskor is fogyasztható: hagyd ki a kókusztejet és csökkentsd az olajat."
+  tip: "A főtt sárgarépát sokan jól tolerálják. Fellángoláskor hagyd ki a kókusztejet, és csökkentsd az olajat."
 }, {
   id: "lazactoast",
   phase: "remission",
@@ -468,7 +494,7 @@ const RECIPES = [
   desc: "Füstölt lazac + avokádó + pirítós: gyors, tápláló reggeli ha remisszióban vagy.",
   ingredients: [["Füstölt lazac szelet", "80 g"], ["Érett avokádó", "½ db"], ["Pirítós (fehér vagy gluténmentes)", "2 szelet"], ["Citromlé", "néhány csepp"], ["Só, fekete bors", "ízlés szerint"]],
   steps: ["Az avokádót törd villával krémesre, citromozd meg, sózd.", "Pirítsd meg a kenyeret.", "Kend meg az avokádókrémmel, helyezd rá a füstölt lazac szeleteket.", "Szórd meg frissen őrölt borssal."],
-  tip: "A füstölt lazac kiváló omega-3 forrás és már hőkezelve kapható. Az avokádó ⚠️ magas zsírtartalma remisszióban jól tolerálható, de fellángoláskor kerülendő."
+  tip: "A hidegen füstölt lazac nincs átsütve. Ha immunrendszert gyengítő gyógyszert szedsz vagy várandós vagy, inkább átsütött lazaccal készítsd. Fellángoláskor az avokádót hagyd ki."
 }, {
   id: "edesburgonyacurry",
   phase: "remission",
@@ -499,7 +525,7 @@ const RECIPES = [
   price: "~1 350 Ft",
   priceNote: "2 adagra · ~675 Ft/adag",
   tags: ["Vegetáriánus", "Magas fehérje", "Avokádó ⚠️"],
-  desc: "Quinoa, sült édesburgonya, avokádó, főtt tojás – tápanyagsűrű és gyulladáscsökkentő.",
+  desc: "Quinoa, sült édesburgonya, avokádó, főtt tojás – tápanyagokban gazdag tál.",
   ingredients: [["Quinoa", "100 g száraz"], ["Édesburgonya", "250 g"], ["Érett avokádó", "1 db"], ["Tojás (keményre főzve)", "2 db"], ["Olívaolaj", "2 ek"], ["Citromlé", "½ citrom"], ["Só, fekete bors", "ízlés szerint"]],
   steps: ["A quinoát főzd meg (1:2 arány, 15 perc).", "Az édesburgonyát kockázd, olívaolajon sütőben süsd 200°C-on 20 percig.", "A tojásokat főzd keményre (10 perc), hűtsd le, hámozd meg és felezd.", "Az avokádót szeleteld fel, citromozd meg azonnal.", "Tálba rendezd: quinoa alap, mellé sütőtök, avokádó, félbe vágott tojás. Olívaolajjal locsold meg."],
   tip: "Az avokádó ⚠️ remisszióban általában tolerálható, de fellángoláskor kerülendő. A quinoa teljes értékű fehérje – az összes esszenciális aminosavat tartalmazza."
@@ -519,7 +545,7 @@ const RECIPES = [
   desc: "Egészséges zsír + fehérje – remisszióban megkívánható, tápláló reggeli.",
   ingredients: [["Tojás", "2 db"], ["Érett avokádó", "½ db"], ["Pirítós (fehér vagy gluténmentes)", "1-2 szelet"], ["Citromlé", "néhány csepp"], ["Só, bors", "ízlés szerint"]],
   steps: ["Az avokádót törd villával krémesre, citromozd meg, sózd. Kend a pirítósra.", "Forralj vizet egy kevés ecettel egy lábasban. Keverj egy forgót, óvatosan csúsztass bele egy tojást.", "3-4 percig főzd, amíg a fehérje megszilárdul de a sárgája folyós.", "Szűrőkanállal vedd ki, helyezd a pirítósra. Borsozd."],
-  tip: "Remisszióban tápláló, teljes reggeli. Gluténérzékenyeknek rizslisztes kenyérrel is tökéletes. Az avokádó egészséges zsírsavai remisszióban általában jól tolerálhatók."
+  tip: "Ha immunrendszert gyengítő gyógyszert szedsz vagy várandós vagy, a tojást főzd keményre. Fellángoláskor az avokádót hagyd ki."
 }, {
   id: "rizspuffancs",
   phase: "remission",
@@ -553,10 +579,10 @@ const RECIPES = [
   price: "~380 Ft",
   priceNote: "2 adagra · Spar árak",
   tags: ["Gluténmentes", "Laktózmentes", "Alacsony rost"],
-  desc: "Rizslisztes, tojásos palacsinta – gluténmentes, könnyen emészthető. Fellángoláskor is biztonságos reggeli.",
+  desc: "Rizslisztes, tojásos palacsinta – gluténmentes és kíméletes reggeli.",
   ingredients: [["Rizsliszt", "100 g"], ["Tojás", "2 db"], ["Rizstej", "200 ml"], ["Banán", "1 db"], ["Olívaolaj", "1 tk"], ["Csipet só", "ízlés szerint"]],
   steps: ["A rizslisztet, tojásokat, rizstejet és sót simára keverd.", "Kis olívaolajon, közepes lángon süsd ki a palacsintákat.", "Banánszeletekkel tálald, mézzel édesítheted."],
-  tip: "Rizsliszt+rizstej kombináció az egyik legemészhetőbb reggeli IBD-ben. Glutén- és laktózmentes, alacsony rosttartalmú – fellángoláskor is biztonságos."
+  tip: "Rizsliszttel és rizstejjel glutén- és laktózmentes, alacsony rosttartalmú."
 }, {
   id: "krumpli_leves",
   phase: "flare",
@@ -643,7 +669,7 @@ const RECIPES = [
   desc: "Lágy gombamártás kevés főzőtejszínnel, fehér vagy gluténmentes tésztán. Remisszióban kényelmes fogás.",
   ingredients: [["Csiperkegomba", "300 g"], ["Főzőtejszín (laktózmentes)", "100 ml"], ["Fokhagyma", "1 gerezd"], ["Fehér tészta (vagy gluténmentes)", "160 g száraz"], ["Olívaolaj", "1 ek"], ["Só, bors, petrezselyem", "ízlés szerint"]],
   steps: ["A tésztát főzd meg a csomagoláson lévő utasítás szerint.", "A gombát szeleteld fel. Olívaolajon párold 5 percig.", "Add hozzá az áttört fokhagymát, pirítsd 1 percig.", "Öntsd hozzá a tejszínt, 3-4 percig forrald össze, sózd, borsozd.", "Tálald a tésztával, friss petrezselyemmel."],
-  tip: "A gomba jól emészthető és immunrendszer-erősítő béta-glukánokat tartalmaz. Laktózmentes tejszínnel a mártás is tolerálható IBD-ben. Fokhagyma csak remisszióban – fellángoláskor gázképző lehet."
+  tip: "A gomba egyeseknél puffadást okoz, ezért kis adaggal kezdd. A fokhagymát hagyd ki, ha gázosít."
 }, {
   id: "zoldbab_salata",
   phase: "remission",
@@ -694,7 +720,7 @@ const RECIPES = [
   desc: "Sárgarépa, tojás, rizsliszt alapú fasírt – könnyű, ízletes, remisszióban kiváló vegetáriánus főétel.",
   ingredients: [["Sárgarépa", "400 g"], ["Tojás", "2 db"], ["Rizsliszt", "4 ek"], ["Fokhagyma", "1 gerezd"], ["Só, bors", "ízlés szerint"], ["Olívaolaj (sütéshez)", "2 ek"], ["Görög joghurt (laktózmentes)", "100 g"], ["Citromlé", "1 tk"]],
   steps: ["A sárgarépát lereszeld, sózd, 10 percig hagyd állni, majd nyomd ki a levét.", "Keverd össze a tojással, rizsliszttel és fokhagymával.", "Formázz kis korongokat, olívaolajon süsd aranyszínűre mindkét oldalán.", "A joghurtot citromlével és sóval keverd össze mártásnak.", "Tálald a joghurtos mártással."],
-  tip: "A sárgarépa az IBD egyik legbiztonságosabb zöldségei közé tartozik. Rizsliszt alapú változatban gluténmentes is. A joghurt (laktózmentes!) probiotikus hatású remisszióban."
+  tip: "Rizsliszttel gluténmentes. A mártáshoz laktózmentes joghurtot is használhatsz."
 }, {
   id: "quinoa_salagrekken",
   phase: "remission",
@@ -708,10 +734,10 @@ const RECIPES = [
   price: "~950 Ft",
   priceNote: "2 adagra · ~475 Ft/adag",
   tags: ["Vegán", "Teljes fehérje", "Antioxidáns"],
-  desc: "Főtt quinoa, gránátalma, főtt sárgarépa, friss petrezselyem – könnyed, antioxidáns gazdag saláta remisszióban.",
+  desc: "Főtt quinoa, gránátalma, főtt sárgarépa és petrezselyem – könnyű saláta remisszióban.",
   ingredients: [["Quinoa", "100 g száraz"], ["Gránátalma magok", "½ gránátalma"], ["Főtt sárgarépa", "2 db"], ["Petrezselyem", "kis csokor"], ["Olívaolaj", "2 ek"], ["Citromlé", "1 ek"], ["Só", "ízlés szerint"]],
   steps: ["A quinoát főzd meg (1:2 arány vízzel, 15 perc), hagyd kihűlni.", "A főtt sárgarépát kockázd fel.", "Keverd össze a quinoát, sárgarépát, gránátalma magokat és petrezselymet.", "Olívaolaj+citromlé öntettel locsold meg, sózd."],
-  tip: "A gránátalma antioxidáns polifenolokban gazdag, gyulladáscsökkentő hatású. A quinoa teljes értékű növényi fehérje. Csak remisszióban – a gránátalma mag nyers formában fellángoláskor kerülendő."
+  tip: "Csak remisszióban – a gránátalma magja fellángoláskor és bélszűkület esetén kerülendő."
 }, {
   id: "joghurtos_parfait",
   phase: "remission",
@@ -728,7 +754,7 @@ const RECIPES = [
   desc: "Rétegzett görög joghurt, granola és friss bogyósgyümölcs – gyors, tápláló snack remisszióban.",
   ingredients: [["Görög joghurt (laktózmentes)", "150 g"], ["Granola (gluténmentes)", "30 g"], ["Friss áfonya vagy eper", "50 g"], ["Méz", "1 tk"]],
   steps: ["Egy pohárba rétegezd: joghurt, granola, gyümölcs.", "Ismételd meg a rétegeket, a tetejére csepegtesd a mézet.", "Azonnal tálald (ne várd meg amíg megpuhul a granola)."],
-  tip: "A görög joghurt probiotikus baktériumokat tartalmaz, amelyek segíthetik a bélflóra egyensúlyát remisszióban. Laktózmentes változatban IBD-s betegeknél is tolerálható. Fellángoláskor kerülendő."
+  tip: "Laktózmentes joghurttal is készíthető. A granola rostos, ezért fellángoláskor és bélszűkület esetén kerülendő."
 }, {
   id: "bananios_zabmuffin",
   phase: "both",
@@ -742,10 +768,10 @@ const RECIPES = [
   price: "~580 Ft",
   priceNote: "6 db-ra · ~97 Ft/db",
   tags: ["Gluténmentes", "Laktózmentes", "Előre elkészíthető"],
-  desc: "Puha, nedves zabmuffin érett banánnal – sem cukor, sem liszt. Fellángoláskor és remisszióban is biztonságos snack.",
+  desc: "Puha zabmuffin érett banánnal, hozzáadott cukor és liszt nélkül.",
   ingredients: [["Érett banán", "2 db nagy"], ["Zab (hagyományos)", "150 g"], ["Tojás", "2 db"], ["Fahéj", "1 tk"], ["Sütőpor", "1 tk"], ["Csipet só", "1 csipet"], ["Dióvaj (opcionális)", "2 ek"]],
   steps: ["Melegítsd elő a sütőt 180°C-ra.", "A banánt villával törd péppé.", "Keverd össze az összes hozzávalót simára.", "Muffin formába töltsd (kb. ¾-ig), süsd 18-20 percig amíg fogvájóval szúrva száraz marad.", "Hagyd kihűlni mielőtt kiveszed."],
-  tip: "Fehér cukor nélkül – a banán ad természetes édes ízt. Zab alapon gluténmentes. Előre elkészítve 3-4 napig eláll hűtőben. Mindkét fázisban biztonságos – fellángoláskor dióvaj nélkül készítsd."
+  tip: "Csak gluténmentes jelölésű zabbal gluténmentes. Hűtőben 3-4 napig eláll. Fellángoláskor dióvaj nélkül készítsd."
 }, {
   id: "kremsajtos_teszta",
   phase: "remission",
@@ -779,7 +805,7 @@ const RECIPES = [
   desc: "Könnyű, átlátszó halleves fehér húsú hallal és főtt zöldségekkel. Csontleves helyett is kiváló – és omega-3-ban gazdag.",
   ingredients: [["Fehér húsú halfilé (pl. tőkehal, pangasius)", "400 g"], ["Sárgarépa", "2 db"], ["Zellergumó", "¼ db kis"], ["Petrezselyem", "csokor"], ["Víz", "1,5 liter"], ["Só", "1 tk"], ["Babérlevél", "1 db"]],
   steps: ["A zöldségeket tisztítsd meg, hagyd egészben.", "Tedd hideg vízbe a babérlevéllel és sóval, forrald fel.", "Add hozzá a halfilé darabokat, 15 percig főzd közepes lángon.", "A halat szedd ki és tépd szét, a zöldségeket szeleteld fel.", "Tálald a hallal és zöldségekkel, friss petrezselyemmel."],
-  tip: "A fehér húsú hal (tőkehal, pangasius) az egyik legjobban tolerálható fehérje IBD-ben – alacsony zsírtartalmú, könnyen emészthető. Mindkét fázisban ajánlott."
+  tip: "A fehér húsú hal kevés zsírt tartalmaz, és sokan jól tolerálják. Figyelj a szálkákra."
 }, {
   id: "mandulamuslicesalata",
   phase: "remission",
@@ -796,7 +822,7 @@ const RECIPES = [
   desc: "Alacsony cukortartalmú müzli, laktózmentes tejjel, banánszeletekkel. Gyors remissziós reggeli tele energiával.",
   ingredients: [["Müzli (cukor nélküli, gluténmentes opció)", "60 g"], ["Laktózmentes tej (vagy rizstej)", "200 ml"], ["Banán", "½ db"], ["Fahéj", "csipet"]],
   steps: ["Tedd a müzlit a tálba, öntsd rá a tejet.", "Szeleteld rá a banánt, szórd meg fahéjjal.", "3-4 percig hagyd állni hogy a müzli megpuhuljon."],
-  tip: "Remisszióban a müzli kiváló reggeli. Válassz alacsony cukortartalmú, lehetőleg gluténmentes változatot. Laktózmentes tej vagy növényi tej IBD-ben jól tolerálható. Fellángoláskor a magas rosttartalom miatt kerülendő."
+  tip: "Válassz kevés cukrot tartalmazó müzlit. Magas rosttartalma miatt fellángoláskor és bélszűkület esetén kerülendő."
 },
 // -- MAGYAROS FOGASOK --
 {
@@ -832,7 +858,7 @@ const RECIPES = [
   desc: "A töltött káposzta IBD-barát változata – sovány darált hússal, kevés zsírral, jól főzve. Remisszióban fogyasztható ünnepi fogás.",
   ingredients: [["Savanyú káposzta (leveles)", "500 g"], ["Darált sertés (sovány)", "400 g"], ["Fehér rizs", "100 g"], ["Tojás", "1 db"], ["Hagyma", "1 kis"], ["Olívaolaj", "1 ek"], ["Só, bors, pirospaprika", "ízlés szerint"], ["Laktózmentes tejföl (tálaláshoz)", "100 g"]],
   steps: ["A darált húst összekeverd a félig főtt rizzsel, tojással, hagymával, fűszerekkel.", "A káposztalevelekre tedd a tölteléket és tekerd be.", "Mély fazékba rakd, öntsd fel vízzel, lefedve 75-80 percig főzd.", "Laktózmentes tejföllel tálald."],
-  tip: "A savanyú káposzta probiotikus hatású, de nagyobb mennyiségben irritálhatja a belet. Kis adagban, jól megfőzve remisszióban tolerálható. Fellángoláskor kerülendő!"
+  tip: "A káposzta puffaszthat, ezért csak remisszióban, kis adagban, jól megfőzve próbáld. Fellángoláskor és bélszűkület esetén kerülendő!"
 }, {
   id: "gulyasleves_ibd",
   phase: "remission",
@@ -933,10 +959,10 @@ const RECIPES = [
   price: "~420 Ft",
   priceNote: "4 adagra · ~105 Ft/adag",
   tags: ["Desszert", "Laktózmentes", "Mindkét fázis"],
-  desc: "Krémes, vaníliás rizspuding rizstejjel – az egyik legemészhetőbb desszert IBD-ben. Fellángoláskor és remisszióban egyaránt biztonságos.",
+  desc: "Krémes, vaníliás rizspuding rizstejjel – kíméletes, laktózmentes desszert.",
   ingredients: [["Fehér rizs", "100 g"], ["Rizstej", "600 ml"], ["Méz", "2 ek"], ["Vanília kivonat", "1 tk"], ["Fahéj", "csipet"]],
   steps: ["A rizst rizstejjel, alacsony lángon, kevergetve 25-30 percig főzd.", "Mézt, vaníliát és fahéjat adj hozzá.", "Melegen vagy hidegen tálald."],
-  tip: "A rizspuding az egyik legkíméletesebb desszert IBD-ben – fehér rizs, rizstej, nincs laktóz, nincs glicerin. Fellángoláskor is biztonságos édes fogás."
+  tip: "Fehér rizzsel és rizstejjel alacsony rosttartalmú. Fellángoláskor kevesebb cukorral készítsd."
 }, {
   id: "sutialma_fahejjal",
   phase: "both",
@@ -950,7 +976,7 @@ const RECIPES = [
   price: "~280 Ft",
   priceNote: "2 adagra · ~140 Ft/adag",
   tags: ["Desszert", "5 hozzávaló", "Mindkét fázis"],
-  desc: "Sütőben sült alma mézzel és fahéjjal – az egyik legegyszerűbb és legbiztonságosabb desszert IBD-ben. Tökéletes édes befejező fogás.",
+  desc: "Sütőben sült alma mézzel és fahéjjal – egyszerű, kíméletes desszert.",
   ingredients: [["Alma", "2 db nagy"], ["Méz", "2 ek"], ["Fahéj", "1 tk"], ["Vaj (vagy kókuszolaj)", "1 tk"]],
   steps: ["Az almát félbevágd, magházát kivájd.", "Mézel, fahéjjal és vajjal töltsd meg.", "180 fokos sütőben 20 percig süsd.", "Melegen tálald."],
   tip: "A sült alma sokkal könnyebben emészthető mint a nyers – a hő lebontja a pektint. Remisszióban és enyhe fellángoláskor is kiváló. Méz helyett barna cukor is használható."
@@ -987,7 +1013,7 @@ const RECIPES = [
   desc: "Fagyasztott banánból készített krémes 'fagylalt' – 1 hozzávaló, nincs hozzáadott cukor, laktózmentes. Tökéletes nyári IBD-barát desszert.",
   ingredients: [["Érett banán", "3 db nagy"]],
   steps: ["A banánokat hámozd meg, szeleteld fel és tedd fagyasztóba 4 órára.", "A fagyott banánszeleteket tedd turmixgépbe és pürésítsd krémes állagúra.", "Azonnal tálald vagy tedd vissza fagyasztóba."],
-  tip: "A banán az IBD egyik legbiztonságosabb gyümölcse – könnyen emészthető, káliumban gazdag (ami hasmenés után fontos), és természetesen édes. Fagyasztva valódi fagylalt-élményt ad."
+  tip: "A banán káliumot tartalmaz, és sokan jól tolerálják. Fagyasztva fagylaltszerű lesz."
 },
 // -- ITALOK --
 {
@@ -1002,8 +1028,8 @@ const RECIPES = [
   kcal: "15 kcal",
   price: "~120 Ft",
   priceNote: "2 pohárra · ~60 Ft/pohár",
-  tags: ["Ital", "Gyulladáscsökkentő", "Mindkét fázis"],
-  desc: "Friss gyömbérből főzött tea citrommal és mézzel – gyulladáscsökkentő, hányingercsökkentő, emésztést segítő. Az IBD-sek egyik kedvenc itala.",
+  tags: ["Ital", "Koffeinmentes", "Mindkét fázis"],
+  desc: "Friss gyömbérből főzött tea citrommal és mézzel. Enyhítheti a hányingert.",
   ingredients: [["Friss gyömbér", "3-4 cm"], ["Víz", "500 ml"], ["Citromlé", "1 ek"], ["Méz", "1 tk"]],
   steps: ["A gyömbért hámozd meg és szeleteld vékonyra.", "Forrásban lévő vízbe tedd, 8-10 percig lefedve főzd.", "Szűrd le, add hozzá a citromlevet és mézet.", "Melegen vagy hűtve fogyasztható."],
   tip: "A gy\u00f6mb\u00e9r enyh\u00edtheti a h\u00e1nyingert. Nagyobb mennyis\u00e9g egyesekn\u00e9l gyomor\u00e9g\u00e9st okozhat; ha v\u00e9ralvad\u00e1sg\u00e1tl\u00f3t szedsz, k\u00e9rdezd meg az orvosodat."
@@ -1037,10 +1063,10 @@ const RECIPES = [
   price: "~320 Ft",
   priceNote: "1 pohárra · Lidl kefir",
   tags: ["Ital", "Probiotikus", "Remisszió"],
-  desc: "Laktózmentes kefir, banán és méz – egyszerű probiotikus ital a bélflóra támogatására remisszióban.",
+  desc: "Laktózmentes kefir, banán és méz – egyszerű ital remisszióban.",
   ingredients: [["Laktózmentes kefir", "200 ml"], ["Banán", "½ db"], ["Méz", "1 tk"], ["Fahéj", "csipet"]],
   steps: ["Mindent tedd turmixba és simára turmixold.", "Azonnal fogyaszd."],
-  tip: "A kefir az egyik legjobb probiotikus élelmiszer – segíti a bélflóra egyensúlyát. Laktózmentes változatban IBD-sek is fogyaszthatják remisszióban. Fellángoláskor kerülendő."
+  tip: "Laktózmentes kefirrel is készíthető. Erősen legyengült immunrendszernél élőflórás termék előtt kérdezd meg az orvosodat."
 }, {
   id: "kamillatea_mez",
   phase: "both",
@@ -1054,10 +1080,10 @@ const RECIPES = [
   price: "~80 Ft",
   priceNote: "1 csészére · filter tea",
   tags: ["Ital", "Megnyugtató", "Mindkét fázis"],
-  desc: "A klasszikus IBD-s tea – kamilla gyulladáscsökkentő, görcsoldó és megnyugtató hatású. Fellángoláskor és remisszióban egyaránt ajánlott.",
+  desc: "Klasszikus, meleg kamillatea mézzel. Sokaknak jólesik, és segít a folyadékpótlásban.",
   ingredients: [["Kamilla filteres tea", "1 filter"], ["Forró víz", "250 ml"], ["Méz", "1 tk"]],
   steps: ["A teát 5-8 percig áztasd forró vízben.", "Vedd ki a filtert, add hozzá a mézet.", "Lassan, melegen fogyaszd."],
-  tip: "A kamilla az IBD-s betegek egyik legfontosabb gyógynövénye – görcsoldó, gyulladáscsökkentő és megnyugtató. Napi 2-3 csésze biztonságos és jótékony."
+  tip: "Ha véralvadásgátlót szedsz, vagy allergiás vagy a fészkesvirágzatúakra (pl. parlagfű), előbb kérdezd meg az orvosodat."
 },
 // -- UJ FOETELEK --
 {
@@ -1076,7 +1102,7 @@ const RECIPES = [
   desc: "Sovány párolt csirkemell főtt zöldbabbal és rizzsel – egyszerű, tápláló, mindkét fázisban fogyasztható fogás.",
   ingredients: [["Csirkemell", "250 g"], ["Zöldbab (fagyasztott)", "200 g"], ["Fehér rizs", "120 g száraz"], ["Olívaolaj", "1 ek"], ["Só, bors", "ízlés szerint"]],
   steps: ["A rizst főzd meg (18 perc, fedő alatt).", "A zöldbabot sós vízben főzd puhára (8 perc).", "A csirkemellet olívaolajon, fedő alatt párold 12-15 percig.", "Szeleteld fel, tálald a rizzsel és zöldbabbal."],
-  tip: "Ez az egyik legegyszerűbb és legbiztonságosabb IBD-s fogás. Fehér rizs + sovány hús + főtt zöldség – az alapkombináció ami mindkét fázisban működik."
+  tip: "Egyszerű alapétel: fehér rizs, sovány hús, puhára főtt zöldség. Fellángoláskor a zöldbab helyett használj sárgarépát."
 }, {
   id: "sargarepa_ingverleves",
   phase: "flare",
@@ -1089,11 +1115,11 @@ const RECIPES = [
   kcal: "140 kcal",
   price: "~520 Ft",
   priceNote: "4 adagra · ~130 Ft/adag",
-  tags: ["Fellángolás", "Gyulladáscsökkentő", "Vegán"],
-  desc: "Sárgarépa és gyömbér alapú krémleves – gyulladáscsökkentő, könnyen emészthető, fellángoláskor is biztonságos.",
+  tags: ["Fellángolás", "Kíméletes", "Vegán"],
+  desc: "Kíméletes krémleves sárgarépából és gyömbérből.",
   ingredients: [["Sárgarépa", "500 g"], ["Friss gyömbér", "2 cm"], ["Zöldségalaplé", "800 ml"], ["Kókusztej", "100 ml"], ["Olívaolaj", "1 ek"], ["Só", "ízlés szerint"]],
   steps: ["A sárgarépát hámozd meg, kockázd fel.", "Olívaolajon párold 3 percig, add hozzá a reszelt gyömbért.", "Öntsd fel alaplével, 20 percig főzd.", "Kókusztejjel pürésítsd simára, sózd."],
-  tip: "A sárgarépa az IBD egyik legkíméletesebb zöldségi – béta-karotin tartalmú, könnyen emészthető. A gyömbér gyulladáscsökkentő. Fellángoláskor az egyik legjobb levesopcio."
+  tip: "A pürésített, főtt sárgarépát fellángoláskor is sokan jól tolerálják."
 }, {
   id: "tofus_rizs_zoldseg",
   phase: "both",
@@ -1110,7 +1136,7 @@ const RECIPES = [
   desc: "Sült tofu, fehér rizs, párolt sárgarépa és cukkini – tápláló és könnyen emészthető vegán tál.",
   ingredients: [["Kemény tofu", "200 g"], ["Fehér rizs", "120 g száraz"], ["Sárgarépa", "1 db"], ["Cukkini", "½ db"], ["Szójaszósz (gluténmentes)", "1 ek"], ["Olívaolaj", "1 ek"]],
   steps: ["A rizst főzd meg.", "A tofut szárítsd le, kockázd, szójaszószban pácold 5 percig.", "Serpenyőben olívaolajon pirítsd a tofut 4-5 percig.", "A zöldségeket párold külön 5 percig.", "Tálald együtt a rizzsel."],
-  tip: "A tofu az egyik legjobb növényi fehérjeforrás IBD-ben – könnyen emészthető, laktózmentes, és semleges ízű. Mindkét fázisban fogyasztható mértékkel."
+  tip: "A tofu laktózmentes növényi fehérje, semleges ízzel. Kis adaggal kezdd."
 }, {
   id: "lazac_burgonya",
   phase: "remission",
@@ -1127,7 +1153,7 @@ const RECIPES = [
   desc: "Fóliában sült lazacfilé főtt burgonyával és citrommal – az omega-3 és kalóriapótlás ideális kombinációja remisszióban.",
   ingredients: [["Lazacfilé", "2 szelet (á 150g)"], ["Burgonya", "3 db közepes"], ["Citrom", "½ db"], ["Olívaolaj", "1 ek"], ["Só, kapor", "ízlés szerint"]],
   steps: ["A burgonyát főzd meg héjában (20 perc), hámozd meg.", "A lazacot fóliába csomagold olívaolajon, citromszeletekkel.", "200 fokos sütőben 15-18 percig süsd.", "Burgonyával és friss kapros mártással tálald."],
-  tip: "A lazac az IBD-s \u00e9trend egyik legfontosabb alapanyaga \u2013 j\u00f3 omega-3- \u00e9s feh\u00e9rjeforr\u00e1s. F\u00f3li\u00e1ban s\u00fctve megmarad minden t\u00e1panyag \u00e9s nem kell extra zs\u00edr."
+  tip: "A lazac jó omega-3- és fehérjeforrás. Fóliában sütve kevés zsír is elég hozzá."
 }, {
   id: "zoldseg_frites",
   phase: "remission",
@@ -1180,7 +1206,7 @@ const RECIPES = [
   desc: "Főtt zabpehely rizstejjel, mézzel és friss bogyókkal – az IBD-sek egyik legnépszerűbb reggelije. Tele oldható rosttal és energiával.",
   ingredients: [["Zabpehely (hagyományos)", "60 g"], ["Rizstej", "200 ml"], ["Méz", "1 ek"], ["Friss áfonya vagy eper", "40 g"], ["Fahéj", "csipet"]],
   steps: ["A zabot rizstejjel alacsony lángon, kevergetve 5-7 percig főzd.", "Mézt és fahéjt adj hozzá.", "Bogyókkal díszítve tálald."],
-  tip: "A zab oldható rostja (béta-glükán) gyulladáscsökkentő és bélflóra-támogató. Az egyik legajánlottabb reggeli IBD-ben – mindkét fázisban. Rizstejjel laktózmentes."
+  tip: "A zab oldható rostot tartalmaz. Rizstejjel laktózmentes. Fellángoláskor a bogyókat hagyd ki."
 }, {
   id: "rizes_pudingos_reggeli",
   phase: "flare",
@@ -1197,7 +1223,7 @@ const RECIPES = [
   desc: "Fehér rizsből főzött édes nyákleves mézzel és fahéjjal – a BRAT diéta édes változata. Fellángoláskor az egyik legkíméletesebb reggeli.",
   ingredients: [["Fehér rizs", "50 g"], ["Víz", "400 ml"], ["Méz", "1 ek"], ["Fahéj", "csipet"], ["Csipet só", "1 csipet"]],
   steps: ["A rizst bő vízben, fedő nélkül, alacsony lángon 20 percig főzd – nyákos állagúra.", "Mézt és fahéjt adj hozzá.", "Melegen fogyaszd."],
-  tip: "A rizsnyákleves a BRAT diéta alapja – az egyik legkíméletesebb étel amit fellángolás alatt fogyasztani lehet. A hosszú főzés teljesen lebontja a keményítőt, szinte semmi emésztőmunkát nem igényel."
+  tip: "Alacsony rosttartalmú, kíméletes étel fellángolás idejére. Önmagában kevés tápanyagot ad, ezért hosszabb ideig ne csak ezt edd."
 }];
 const PHASE_LABELS = {
   both: "⭐ Mindkét fázis",
@@ -2473,7 +2499,7 @@ function ReceptekPage({
       letterSpacing: "0.5px",
       marginBottom: 8
     }
-  }, "\u2705 Aj\xE1nlott"), ["Zsíros hal 2-3x/hét (lazac, makréla)", "Főtt/párolt zöldségek (bővebb választék)", "Gyümölcsök (hámozva, mag nélkül)", "Sovány szárnyashús, tojás", "Olívaolaj (főzéshez és salátához)", "Kefir, joghurt (laktózmentes)", "Zab, fehér rizs, quinoa (fokozatosan)", "Gyömbér tea (gyulladáscsökkentő)", "Lencse, csicseriborsó (kis adagban, főzve)"].map(e => /*#__PURE__*/React.createElement("div", {
+  }, "\u2705 Aj\xE1nlott"), ["Zsíros hal 2-3x/hét (lazac, makréla)", "Főtt/párolt zöldségek (bővebb választék)", "Gyümölcsök (hámozva, mag nélkül)", "Sovány szárnyashús, tojás", "Olívaolaj (főzéshez és salátához)", "Kefir, joghurt (laktózmentes)", "Zab, fehér rizs, quinoa (fokozatosan)", "Gyömbértea", "Lencse, csicseriborsó (kis adagban, főzve)"].map(e => /*#__PURE__*/React.createElement("div", {
     key: e,
     style: {
       fontSize: "0.8rem",
@@ -2848,7 +2874,7 @@ function ReceptekPage({
     leiras: "A szteroidkezelés csontritkulást okozhat. Savanyított tejtermékek (kefir, joghurt), kemény sajtok, brokkolikonzerv, narancslé (erősített) jó források."
   }, {
     vitamin: "☀️ D-vitamin + omega-3",
-    leiras: "Gyulladáscsökkentő hatás. Lazac, makréla, hering hetente 2-3x. D-vitamin pótlás általában szükséges, különösen télen."
+    leiras: "IBD-ben gyakori a D-vitamin-hiány; a pótlás adagját az orvosod mondja meg. Omega-3-at a lazac, a makréla és a hering is tartalmaz."
   }, {
     vitamin: "🌿 Folsav",
     leiras: "Szulfaszalazin (gyógyszer) gátolja a felszívódást. Sötétzöld levélzöldségek, narancs – és általában folsav kiegészítés is ajánlott."
@@ -7751,6 +7777,187 @@ const naploTisztit = lista => {
     weight: szam(e.weight, 0, 500) || null
   }));
 };
+// Nyomtatható / PDF-ként menthető összefoglaló az orvosnak. Csak a böngészőben készül, nem küld adatot sehova.
+function naploStat(entries, napok, ma) {
+  const nap = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000;
+  const vege = nap(ma);
+  const lista = entries.filter(e => nap(e.date) <= vege && (!napok || nap(e.date) > vege - napok)).sort((a, b) => a.date.localeCompare(b.date));
+  const kezdet = napok ? vege - napok + 1 : lista.length ? nap(lista[0].date) : vege;
+  const atlag = k => {
+    const v = lista.map(e => e[k]).filter(x => typeof x === "number" && isFinite(x));
+    return v.length ? {
+      atlag: v.reduce((a, b) => a + b, 0) / v.length,
+      max: Math.max(...v)
+    } : null;
+  };
+  const szer = {};
+  lista.forEach(e => [...new Set(e.meds || [])].forEach(g => {
+    szer[g] = {
+      nev: g,
+      db: (szer[g] ? szer[g].db : 0) + 1,
+      utolso: e.date
+    };
+  }));
+  const suly = lista.filter(e => typeof e.weight === "number" && e.weight > 0);
+  return {
+    lista,
+    nap,
+    kezdet,
+    vege,
+    osszNap: vege - kezdet + 1,
+    fajdalom: atlag("pain"),
+    wc: atlag("wc"),
+    hangulat: atlag("mood"),
+    veres: lista.filter(e => e.blood),
+    fellangolas: lista.filter(e => e.phase === "flare").length,
+    remisszio: lista.filter(e => e.phase === "remission").length,
+    szerek: Object.values(szer).sort((a, b) => b.db - a.db),
+    suly,
+    jegyzet: lista.filter(e => (e.notes || "").trim()).reverse()
+  };
+}
+function OrvosiOsszefoglalo({
+  entries,
+  nev: kezdoNev,
+  ma,
+  onClose,
+  onSzoveg
+}) {
+  const h = React.createElement;
+  const [napok, setNapok] = useState(30);
+  const [nev, setNev] = useState(kezdoNev || "");
+  const [tabla, setTabla] = useState(false);
+  const S = naploStat(entries, napok, ma);
+  const dt = d => d.slice(0, 4) + ". " + d.slice(5, 7) + ". " + d.slice(8, 10) + ".";
+  const napbol = n => new Date(n * 86400000).toISOString().slice(0, 10);
+  const sz = x => x.toFixed(1).replace(".", ",");
+  React.useEffect(() => {
+    const cim = document.title;
+    const esc = e => e.key === "Escape" && onClose();
+    document.title = "IBDwell-tunetnaplo-" + ma;
+    document.body.classList.add("ol-nyitva");
+    window.addEventListener("keydown", esc);
+    return () => {
+      document.title = cim;
+      document.body.classList.remove("ol-nyitva");
+      window.removeEventListener("keydown", esc);
+    };
+  }, []);
+  const grafikon = (kulcs, cim, szin, max) => {
+    const W = 680, H = 128, bal = 30, also = 104, felso = 12;
+    const x = d => bal + 10 + (S.osszNap > 1 ? (S.nap(d) - S.kezdet) / (S.osszNap - 1) : 0.5) * (W - bal - 20);
+    const y = v => also - v / max * (also - felso);
+    const pont = S.lista.filter(e => typeof e[kulcs] === "number");
+    return h("div", {
+      className: "ol-graf"
+    }, h("h3", null, cim), h("svg", {
+      viewBox: `0 0 ${W} ${H}`,
+      role: "img",
+      "aria-label": cim
+    }, [0, max / 2, max].map(v => h("g", {
+      key: v
+    }, h("line", {
+      x1: bal,
+      x2: W,
+      y1: y(v),
+      y2: y(v),
+      stroke: "#d9ddd9",
+      strokeWidth: 1
+    }), h("text", {
+      x: bal - 6,
+      y: y(v) + 4,
+      textAnchor: "end",
+      fontSize: 11,
+      fill: "#4b5563"
+    }, v))), pont.length > 1 && h("polyline", {
+      points: pont.map(e => x(e.date) + "," + y(e[kulcs])).join(" "),
+      fill: "none",
+      stroke: szin,
+      strokeWidth: 2
+    }), pont.map(e => h("circle", {
+      key: e.date,
+      cx: x(e.date),
+      cy: y(e[kulcs]),
+      r: e.blood ? 4.5 : S.lista.length > 60 ? 1.8 : 3,
+      fill: e.blood ? "#b91c1c" : szin,
+      stroke: e.blood ? "white" : "none"
+    })), h("text", {
+      x: bal,
+      y: H - 6,
+      fontSize: 11,
+      fill: "#4b5563"
+    }, dt(napbol(S.kezdet))), h("text", {
+      x: W,
+      y: H - 6,
+      fontSize: 11,
+      textAnchor: "end",
+      fill: "#4b5563"
+    }, dt(ma))));
+  };
+  const adat = (cim, ertek, also) => h("div", {
+    className: "ol-adat"
+  }, h("span", null, cim), h("b", null, ertek), h("small", null, also));
+  const JEGYZET = 6, SZER = 10;
+  const wcMax = Math.max(10, Math.ceil((S.wc ? S.wc.max : 0) / 2) * 2);
+  return ReactDOM.createPortal(h("div", {
+    className: "ol-hatter",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Összefoglaló az orvosnak"
+  }, h("div", {
+    className: "ol-sav"
+  }, h("div", {
+    className: "ol-sor"
+  }, [[7, "7 nap"], [30, "30 nap"], [90, "90 nap"], [0, "Teljes napló"]].map(([n, t]) => h("button", {
+    key: n,
+    "aria-pressed": napok === n,
+    className: napok === n ? "ol-aktiv" : "",
+    onClick: () => setNapok(n)
+  }, t))), h("div", {
+    className: "ol-sor"
+  }, h("label", null, "Név: ", h("input", {
+    value: nev,
+    maxLength: 80,
+    placeholder: "nem kötelező",
+    onChange: e => setNev(e.target.value)
+  })), h("label", null, h("input", {
+    type: "checkbox",
+    checked: tabla,
+    onChange: e => setTabla(e.target.checked)
+  }), " Napi táblázat is")), h("div", {
+    className: "ol-sor"
+  }, h("button", {
+    className: "ol-fo",
+    disabled: !S.lista.length,
+    onClick: () => window.print()
+  }, "🖨️ Nyomtatás / mentés PDF-be"), h("button", {
+    onClick: onSzoveg
+  }, "Szövegfájl (.txt)"), h("button", {
+    onClick: onClose
+  }, "Bezárás")), h("p", null, "Mentéshez a nyomtatási ablakban válaszd a „Mentés PDF-ként” lehetőséget. iPhone-on a nyomtatási képen a Megosztás gombbal mentheted a Fájlok közé.")), h("div", {
+    className: "ol-lap"
+  }, h("div", {
+    className: "ol-fej"
+  }, h("div", null, h("h1", null, "Tünetnapló – összefoglaló"), nev.trim() && h("p", null, h("b", null, nev.trim())), h("p", null, dt(napbol(S.kezdet)), " – ", dt(ma), " · ", S.osszNap, " napból ", S.lista.length, " nap kitöltve")), h("div", {
+    className: "ol-marka"
+  }, "IBDwell", h("br"), h("small", null, "ibdwell.hu"))), !S.lista.length ? h("p", {
+    className: "ol-ures"
+  }, "Ebben az időszakban nincs bejegyzés. Válassz hosszabb időszakot!") : h(React.Fragment, null, h("div", {
+    className: "ol-adatok"
+  }, S.fajdalom && adat("Hasi fájdalom, átlag", sz(S.fajdalom.atlag) + " / 10", "legnagyobb: " + S.fajdalom.max), S.wc && adat("WC naponta, átlag", sz(S.wc.atlag), "legtöbb: " + S.wc.max), adat("Véres széklet", S.veres.length + " nap", S.veres.length ? "utoljára: " + dt(S.veres[S.veres.length - 1].date) : "nem jelölt"), adat("Fellángolásnak jelölt", S.fellangolas + " nap", "remissziónak: " + S.remisszio + " nap"), S.hangulat && adat("Hangulat, átlag", sz(S.hangulat.atlag) + " / 10", "10 = nagyon jó"), S.suly.length > 0 && adat("Testsúly", String(S.suly[S.suly.length - 1].weight).replace(".", ",") + " kg", S.suly.length > 1 ? "időszak elején: " + String(S.suly[0].weight).replace(".", ",") + " kg" : dt(S.suly[0].date))), grafikon("pain", "Hasi fájdalom (1–10)", "#2d6a4f", 10), grafikon("wc", "WC-használat naponta", "#1d4ed8", wcMax), S.veres.length > 0 && h("p", {
+    className: "ol-jel"
+  }, h("i", null), " Véres székletet jelölt nap"), h("h3", null, "Beírt gyógyszerek"), S.szerek.length ? h("p", null, S.szerek.slice(0, SZER).map(g => `${g.nev} (${g.db} napon, utoljára: ${dt(g.utolso)})`).join("; ") + (S.szerek.length > SZER ? `; és még ${S.szerek.length - SZER} további` : "")) : h("p", null, "Nem írt be gyógyszert."), S.jegyzet.length > 0 && h(React.Fragment, null, h("h3", null, S.jegyzet.length > JEGYZET ? `Legutóbbi megjegyzések (összesen ${S.jegyzet.length}, itt ${JEGYZET})` : "Megjegyzések"), h("ul", null, S.jegyzet.slice(0, JEGYZET).map(e => h("li", {
+    key: e.date
+  }, h("b", null, dt(e.date)), " ", e.notes.trim().length > 220 && !tabla ? e.notes.trim().slice(0, 220) + "…" : e.notes.trim())))), h("p", {
+    className: "ol-lab"
+  }, "A napló vezetőjének saját bejegyzéseiből készült, nem orvosi lelet. Az átlagok csak a kitöltött napokból számolnak. Készült: ", dt(ma)), tabla && h("div", {
+    className: "ol-reszlet"
+  }, h("h2", null, "Napi bejegyzések"), h("table", null, h("thead", null, h("tr", null, ["Nap", "Fájd.", "WC", "Vér", "Puff.", "Hang.", "Energia", "Állapot", "Gyógyszer, étel, megjegyzés"].map(t => h("th", {
+    key: t
+  }, t)))), h("tbody", null, S.lista.map(e => h("tr", {
+    key: e.date
+  }, h("td", null, dt(e.date)), h("td", null, e.pain), h("td", null, e.wc), h("td", null, e.blood ? "igen" : "–"), h("td", null, e.bloating || "–"), h("td", null, e.mood), h("td", null, e.energy || "–"), h("td", null, e.phase === "remission" ? "Remisszió" : e.phase === "flare" ? "Fellángolás" : "Átmeneti"), h("td", null, [(e.meds || []).length ? "Gyógyszer: " + e.meds.join(", ") : "", (e.foods || []).length ? "Étel: " + e.foods.join(", ") : "", (e.notes || "").trim()].filter(Boolean).join(" · ")))))))))), document.body);
+}
 function TunetNaploPage({
   isMobile,
   user,
@@ -7996,6 +8203,7 @@ function TunetNaploPage({
   const [medInput, setMedInput] = useState("");
   const [saved, setSaved] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState(null);
+  const [osszefoglalo, setOsszefoglalo] = useState(false);
   const latestEntry = entries[entries.length - 1];
   const avgPain7 = (entries.slice(-7).reduce((s, e) => s + e.pain, 0) / Math.min(entries.length, 7)).toFixed(1);
   const avgWC7 = (entries.slice(-7).reduce((s, e) => s + e.wc, 0) / Math.min(entries.length, 7)).toFixed(1);
@@ -8293,7 +8501,7 @@ function TunetNaploPage({
       cursor: "pointer"
     }
   })), entries.length > 0 && /*#__PURE__*/React.createElement("button", {
-    onClick: letolt,
+    onClick: () => setOsszefoglalo(true),
     style: {
       background: "white",
       border: "1px solid #d1d5db",
@@ -8304,7 +8512,13 @@ function TunetNaploPage({
       fontFamily: "inherit",
       color: "#2d6a4f"
     }
-  }, "⬇️ Letöltés az orvosnak"), entries.length > 0 && /*#__PURE__*/React.createElement("button", {
+  }, "🩺 Összefoglaló az orvosnak"), osszefoglalo && /*#__PURE__*/React.createElement(OrvosiOsszefoglalo, {
+    entries: entries,
+    nev: user && user.name,
+    ma: today,
+    onClose: () => setOsszefoglalo(false),
+    onSzoveg: letolt
+  }), entries.length > 0 && /*#__PURE__*/React.createElement("button", {
     onClick: torolMind,
     style: {
       background: "white",
@@ -9742,7 +9956,7 @@ function TunetNaploPage({
       lineHeight: 1.6,
       margin: 0
     }
-  }, "Utols\xF3 ", entries.length, " bejegyz\xE9s alapj\xE1n: \xE1tlagos f\xE1jdalom ", /*#__PURE__*/React.createElement("strong", {
+  }, "Utols\xF3 ", Math.min(entries.length, 7), " bejegyz\xE9s alapj\xE1n: \xE1tlagos f\xE1jdalom ", /*#__PURE__*/React.createElement("strong", {
     style: {
       color: "#b7e4c7"
     }
@@ -9759,7 +9973,7 @@ function TunetNaploPage({
       color: "#b7e4c7"
     }
   }, remissionDays), ".")), /*#__PURE__*/React.createElement("button", {
-    onClick: letolt,
+    onClick: () => setOsszefoglalo(true),
     style: {
       background: "white",
       color: "#1a3d2b",
@@ -9772,7 +9986,7 @@ function TunetNaploPage({
       whiteSpace: "nowrap",
       fontFamily: "inherit"
     }
-  }, "\u2B07\uFE0F Let\xF6lt\xE9s (.txt)")))));
+  }, "Megnyitás (PDF)")))));
 }
 function IBDwell() {
   const [page, setPage] = useState("landing");
