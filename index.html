@@ -18,6 +18,34 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <style>* {box-sizing:border-box;} body {margin:0;padding:0;overflow-x:hidden;-webkit-tap-highlight-color:transparent;} input,textarea {font-size:16px!important;}
+.sg{min-height:100vh;background:#f8f5ef;color:#1a2e1f}
+.sg-fej{background:linear-gradient(160deg,#1a3d2b 0%,#2d6a4f 60%,#3d8b67 100%);color:white;padding:72px 60px 36px}
+.sg-fej h1{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,3.5vw,2.8rem);margin:0 0 10px}.sg-fej p{margin:0;max-width:560px;line-height:1.6;color:rgba(255,255,255,.85);font-size:.95rem}
+.sg-fulek{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.sg-fulek button{font:inherit;font-size:.88rem;padding:11px 18px;border-radius:100px;border:2px solid rgba(255,255,255,.4);background:transparent;color:white;cursor:pointer}.sg-fulek button.sg-aktiv{background:white;border-color:white;color:#1a3d2b;font-weight:600}
+.sg-test{max-width:860px;margin:0 auto;padding:28px 24px 60px}
+.sg-bev{margin:0 0 18px;line-height:1.6}
+.sg-fok{background:white;border:1px solid #e2ddd0;border-left:6px solid #9ca3af;border-radius:12px;padding:20px 22px;margin-bottom:18px;line-height:1.6;font-size:.93rem}
+.sg-fok h2{margin:0 0 8px;font-size:1.2rem;color:#1a3d2b}.sg-fok p{margin:0 0 10px}.sg-fok ul{margin:0 0 12px;padding-left:20px}.sg-fok li{margin-bottom:6px}
+.sg-piros{border-left-color:#b91c1c;background:#fff6f6}.sg-piros h2{color:#991b1b}
+.sg-narancs{border-left-color:#d97706;background:#fffaf0}.sg-narancs h2{color:#92400e}
+.sg-fok>a.sg-tel:not(:last-child){margin:4px 0 12px}
+.sg-zold{border-left-color:#2d6a4f}
+.sg-tel{display:inline-block;font:inherit;font-size:.92rem;font-weight:600;background:#1a3d2b;color:white;text-decoration:none;border:0;border-radius:100px;padding:12px 20px;cursor:pointer}.sg-piros .sg-tel{background:#b91c1c}.sg-narancs .sg-tel{background:#92400e}.sg-tel:disabled{opacity:.45;cursor:default}
+.sg-forras{font-size:.78rem;color:#4b5563;line-height:1.6}.sg-forras a{color:#1d5c3f}
+.sg-keres{width:100%;font-family:inherit;padding:13px 16px;border:1px solid #9ca3af;border-radius:12px;margin-bottom:16px}
+.sg-szavak{margin:0 0 16px}.sg-szavak div{background:white;border:1px solid #e2ddd0;border-radius:10px;padding:12px 16px;margin-bottom:8px}.sg-szavak dt{font-weight:600;color:#1a3d2b}.sg-szavak dd{margin:3px 0 0;font-size:.9rem;line-height:1.55}
+.vz-sor{display:flex;gap:8px;margin-bottom:12px}.vz-sor input{flex:1;min-width:0}
+.vz input:not([type=checkbox]),.vz select{font-family:inherit;font-size:16px;padding:11px 12px;border:1px solid #9ca3af;border-radius:10px;background:white;color:inherit;max-width:100%}
+.vz .vz-lista{list-style:none;padding:0}.vz-lista li{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid #ece7da;padding:8px 0;margin:0}.vz-lista label{overflow-wrap:anywhere;min-width:0;cursor:pointer}.vz-lista input{width:18px;height:18px;vertical-align:-3px}.vz-lista button{border:0;background:none;font-size:1rem;color:#6b7280;cursor:pointer;padding:4px 10px}
+.vz-kesz{text-decoration:line-through;color:#6b7280}
+.vz .vz-otlet{margin:0 0 6px;font-size:.82rem;color:#4b5563}.vz-otletek{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.vz-otletek button{font:inherit;font-size:.82rem;text-align:left;background:#f0f7f2;border:1px solid #b7d8c4;border-radius:14px;padding:8px 12px;color:#1a3d2b;cursor:pointer}
+.vz-urlap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.vz-urlap label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;min-width:0}.vz-urlap input,.vz-urlap select{width:100%;min-height:46px}.vz-urlap input{-webkit-appearance:none;appearance:none}
+.vz .vz-uzenet{margin:12px 0 0;font-weight:600}
+.mk-hatter{position:fixed;inset:0;z-index:5000;background:white;color:#111;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;font-family:'DM Sans',Arial,sans-serif}
+.mk-lap{max-width:640px;margin:auto;padding:28px 24px;text-align:center}.mk-jel{font-size:3.4rem}.mk-lap h1{font-size:clamp(1.9rem,8vw,3rem);line-height:1.15;margin:8px 0 18px}.mk-lap p{font-size:clamp(1.15rem,5vw,1.5rem);line-height:1.4;margin:0 0 14px}
+.mk-gomb{display:flex;gap:10px;justify-content:center;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}.mk-gomb button{font:inherit;padding:12px 24px;border-radius:100px;border:1px solid #6b7280;background:white;color:#111;cursor:pointer}
+@media (max-width:700px){.sg-fej{padding:40px 16px 26px}.sg-test{padding:18px 16px 44px}.sg-fok{padding:16px}.vz-sor{flex-direction:column}.vz-urlap{grid-template-columns:1fr}}
 .ol-hatter{position:fixed;inset:0;z-index:5000;background:#e8ece9;overflow:auto;-webkit-overflow-scrolling:touch;font-family:'DM Sans',Arial,sans-serif;color:#1a2e1f}
 body.ol-nyitva{overflow:hidden}
 .ol-sav{position:sticky;top:0;z-index:1;background:white;border-bottom:1px solid #d1d5db;padding:12px 16px;display:flex;flex-direction:column;gap:8px;align-items:center}
@@ -119,10 +147,10 @@ function LogoText({
 }
 
 // -- RESPONSIVE HOOK --
-function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(typeof window !== "undefined" ? window.innerWidth < 768 : false);
+function useIsMobile(hatar = 768) {
+  const [isMobile, setIsMobile] = useState(typeof window !== "undefined" ? window.innerWidth < hatar : false);
   React.useEffect(() => {
-    const handler = () => setIsMobile(window.innerWidth < 768);
+    const handler = () => setIsMobile(window.innerWidth < hatar);
     window.addEventListener("resize", handler);
     return () => window.removeEventListener("resize", handler);
   }, []);
@@ -3913,7 +3941,7 @@ function LandingPage({
     }
   }, "Adatb\u00e1zis az EU-ban")), [{
     t: "Oldalak",
-    ls: [["Receptek", "receptek"], ["Mozgás", "mozgas"], ["Orvosi infók", "orvosi"], ["Közösség", "kozosseg"], ["Tünetnapló", "naplo"]]
+    ls: [["Receptek", "receptek"], ["Mozgás", "mozgas"], ["Orvosi infók", "orvosi"], ["Közösség", "kozosseg"], ["Tünetnapló", "naplo"], ["Segítség", "segitseg"]]
   }, {
     t: "Platform",
     ls: [["Regisztráció", null], ["Támogatás", "tamogatas"], ["Rólunk", "rolunk"]]
@@ -7777,6 +7805,326 @@ const naploTisztit = lista => {
     weight: szam(e.weight, 0, 500) || null
   }));
 };
+// =======================================
+// SEGÍTSÉG: mikor kérj segítséget, fogalomtár, mosdókártya
+// =======================================
+const SEGITSEG_FOKOK = [{
+  szin: "piros",
+  cim: "Hívd a 112-t most",
+  tel: "112",
+  gomb: "📞 112 hívása",
+  be: "Életveszélyre utalhat. Ne vezess: kérj mentőt, vagy vitesd be magad a sürgősségire. Vidd magaddal a gyógyszereidet vagy a listájukat.",
+  ls: ["Erős hasi fájdalom, amely nem múlik", "Folyamatosan vérzel a végbeledből", "Sok vér vagy nagy vérrög van a székletedben", "Vért hánysz, vagy a hányás kávézaccra hasonlít", "Hirtelen nehezen kapsz levegőt, vagy feldagad az ajkad, a nyelved vagy a torkod (súlyos allergia is lehet, például gyógyszertől)", "Zavart vagy, alig lehet felébreszteni, elájultál, vagy a bőröd hideg, szürkés, foltos", "Erős mellkasi fájdalom", "Vörös a szemed, és romlik a látásod, vagy fáj a fénybe nézni"]
+}, {
+  szin: "narancs",
+  cim: "Még ma beszélj orvossal",
+  tel: "1830",
+  gomb: "📞 1830 (ügyelet) hívása",
+  be: "Először a gondozó szakrendelésedet vagy a háziorvosodat hívd. Ha nem éred el őket, az ügyelet száma 1830: hétköznap 16 és 8 óra között, hétvégén és ünnepnapon egész nap hívható. Ha napközben senkit nem érsz el, és romlik az állapotod, menj a sürgősségire.",
+  ls: ["Véres hasmenésed van, vagy nagyon erős a hasmenésed", "Napi 6 vagy több véres székleted van: ez súlyos fellángolás jele lehet", "Lázas vagy, vagy ráz a hideg, főleg ha immunrendszert gyengítő gyógyszert vagy szteroidot szedsz", "Szokatlanul gyors a szívverésed", "Nem tudsz székelni, és a szelek sem mennek", "Fekete vagy sötétvörös a székleted", "Fájdalmas, duzzadt vagy gennyes terület van a végbélnyílásod körül, különösen lázzal", "Felálláskor szédülsz, keveset vizelsz, vagy sötét a vizeleted (kiszáradás)", "Nagyon fáj és vörös a szemed"]
+}, {
+  szin: "zold",
+  cim: "Kérj időpontot a következő napokban",
+  be: "Ne várd meg a következő kontrollt: hívd a gondozó szakrendelésedet vagy a háziorvosodat.",
+  ls: ["Úgy érzed, fellángolás kezdődik: gyakoribb vagy sürgetőbb széklet, éjszakai székelés, több hasi fájdalom", "A gyógyszered mintha kevésbé hatna, vagy mellékhatást tapasztalsz", "Akaratlanul fogysz, vagy nincs étvágyad", "Szokatlanul fáradt vagy", "Új ízületi fájdalmad, bőrkiütésed vagy szájfekélyed van"]
+}];
+const SEGITSEG_FORRASOK = [["Országos Mentőszolgálat: ügyelet", "https://www.mentok.hu/ugyelet/"], ["NHS: colitis ulcerosa", "https://www.nhs.uk/conditions/ulcerative-colitis/"], ["NHS: Crohn-betegség", "https://www.nhs.uk/conditions/crohns-disease/"], ["NHS: kiszáradás", "https://www.nhs.uk/conditions/dehydration/"], ["NHS: súlyos allergiás reakció", "https://www.nhs.uk/conditions/anaphylaxis/"], ["NHS: vörös szem", "https://www.nhs.uk/conditions/red-eye/"], ["Crohn's & Colitis UK: fellángolás", "https://crohnsandcolitis.org.uk/info-support/information-about-crohns-and-colitis/all-information-about-crohns-and-colitis/symptoms/flare-ups"]];
+const FOGALMAK = [["Aminoszalicilát (5-ASA)", "A bélnyálkahártya gyulladását helyben csökkentő gyógyszer, például a mezalazin. Főleg colitis ulcerosában használják."], ["Anti-TNF", "Biológiai gyógyszerek egyik csoportja (például infliximab, adalimumab). Egy gyulladást keltő fehérjét, a TNF-alfát kötik meg."], ["Biologikum", "Élő sejtekkel előállított, célzott gyógyszer. Infúzióban vagy bőr alá adott injekcióban kapható."], ["Biosimilár", "Egy már ismert biologikumhoz nagyon hasonló, azzal egyenértékű hatású gyógyszer."], ["Biopszia", "Apró szövetminta vétele, amelyet mikroszkóppal vizsgálnak. Kolonoszkópia közben általában nem fáj."], ["CRP", "Vérből mért gyulladásjelző. Fertőzés vagy más betegség is megemelheti, és nem mindenkinél jelzi a bél gyulladását."], ["Enterális táplálás", "Speciális tápszer, amelyet meg lehet inni, vagy szondán át adnak."], ["Extraintesztinális tünet", "A bélen kívüli tünet, például ízületi fájdalom, szemgyulladás vagy bőrelváltozás."], ["Fellángolás (relapszus)", "Az az időszak, amikor a gyulladás újra aktív, és a tünetek visszatérnek vagy erősödnek."], ["Fenntartó kezelés", "Gyógyszer, amelyet tünetmentesen is szedni kell, hogy a betegség nyugalomban maradjon."], ["Ferritin", "A szervezet vasraktárát mutató vérvizsgálat. Gyulladás idején magasabb lehet, mint amit a vasraktár indokolna."], ["Fisztula (sipoly)", "Kóros járat a bél és egy másik szerv vagy a bőr között. Főleg Crohn-betegségben fordul elő."], ["Hemoglobin", "A vörösvértestek oxigént szállító fehérjéje. Ha alacsony, vérszegénységről beszélünk."], ["Ileum", "A vékonybél utolsó szakasza. Crohn-betegségben gyakran ez érintett."], ["Immunszuppresszív szer", "Az immunrendszer működését mérséklő gyógyszer. Szedése mellett könnyebben alakulhat ki fertőzés."], ["JAK-gátló", "Tabletta, amely a sejten belül gátolja a gyulladás egyik jelátviteli útját."], ["Kalprotektin", "Székletből mért érték, amely a bél gyulladását jelzi. Az eredményt az orvosod a tüneteiddel együtt értékeli."], ["Kolonoszkópia", "A vastagbél tükrözése vékony, kamerás csővel. Előtte ki kell üríteni a beleket."], ["MR-enterográfia", "Sugárterhelés nélküli képalkotó vizsgálat, amely a vékonybelet mutatja meg."], ["Perianális", "A végbélnyílás körüli. Például a perianális tályog a végbélnyílás körül kialakuló gennygyülem."], ["Proktitisz", "A végbél gyulladása. Colitis ulcerosában előfordul, hogy csak ez a szakasz érintett."], ["Reszekció", "Műtét, amelynél eltávolítják a bél egy beteg szakaszát."], ["Remisszió", "Nyugalmi időszak: nincs vagy alig van tünet. Jó esetben a gyulladás is megszűnik."], ["Szteroid", "Gyors hatású gyulladáscsökkentő, rövid ideig, fellángolásra. Soha ne hagyd abba hirtelen, mert veszélyes lehet."], ["Szűkület (striktúra)", "A bél beszűkült szakasza. Görcsöt, puffadást, hányást okozhat, súlyos esetben elzáródást."], ["Stóma", "Műtéttel kialakított nyílás a hasfalon, amelyen át a széklet egy zsákba ürül. Lehet átmeneti vagy végleges."], ["Tályog", "Gennygyülem. Fájdalommal, lázzal járhat, és orvosi ellátást igényel."], ["Tenezmus", "Kínzó székelési inger akkor is, amikor a végbél már üres."], ["Treat-to-target", "Kezelési elv: előre kitűzött célt követnek, például a nyálkahártya gyógyulását, és ha kell, módosítják a kezelést."]].sort((a, b) => a[0].localeCompare(b[0], "hu"));
+const ekezetNelkul = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function MosdoKartya({
+  onClose
+}) {
+  const h = React.createElement;
+  const [ny, setNy] = useState("hu");
+  React.useEffect(() => {
+    const esc = e => e.key === "Escape" && onClose();
+    document.body.classList.add("ol-nyitva");
+    window.addEventListener("keydown", esc);
+    return () => {
+      document.body.classList.remove("ol-nyitva");
+      window.removeEventListener("keydown", esc);
+    };
+  }, []);
+  const T = {
+    hu: ["Sürgősen mosdóra van szükségem.", "Krónikus bélbetegségem van, amely nem fertőző, és nem tudok várni.", "Kérem, engedje meg, hogy használjam a mosdót.", "Köszönöm a segítségét!"],
+    en: ["I urgently need a toilet.", "I have a chronic bowel condition. It is not contagious, and I cannot wait.", "Please let me use your toilet.", "Thank you for your help!"]
+  }[ny];
+  return ReactDOM.createPortal(h("div", {
+    className: "mk-hatter",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Mosdókártya",
+    lang: ny
+  }, h("div", {
+    className: "mk-lap"
+  }, h("div", {
+    className: "mk-jel",
+    "aria-hidden": "true"
+  }, "🚻"), h("h1", null, T[0]), h("p", null, T[1]), h("p", null, h("b", null, T[2])), h("p", null, T[3])), h("div", {
+    className: "mk-gomb"
+  }, h("button", {
+    onClick: () => setNy(ny === "hu" ? "en" : "hu")
+  }, ny === "hu" ? "English" : "Magyar"), h("button", {
+    autoFocus: true,
+    onClick: onClose
+  }, ny === "hu" ? "Bezárás" : "Close"))), document.body);
+}
+function SegitsegPage({
+  isMobile
+}) {
+  const h = React.createElement;
+  const [ful, setFul] = useState("mikor");
+  const [keres, setKeres] = useState("");
+  const [kartya, setKartya] = useState(false);
+  const k = ekezetNelkul(keres.trim());
+  const talalat = FOGALMAK.filter(f => !k || ekezetNelkul(f[0] + " " + f[1]).includes(k));
+  return h("div", {
+    className: "sg"
+  }, h("div", {
+    className: "sg-fej"
+  }, h("h1", null, "Segítség"), h("p", null, "Mikor hívj orvost, mit jelentenek a leleteken szereplő szavak, és egy kártya, amelyet sürgős esetben felmutathatsz."), h("div", {
+    className: "sg-fulek"
+  }, [["mikor", "🚨 Mikor kérj segítséget?"], ["szavak", "📖 Fogalomtár"], ["mosdo", "🚻 Mosdókártya"]].map(([v, t]) => h("button", {
+    key: v,
+    "aria-pressed": ful === v,
+    className: ful === v ? "sg-aktiv" : "",
+    onClick: () => setFul(v)
+  }, t)))), h("div", {
+    className: "sg-test"
+  }, ful === "mikor" && h(React.Fragment, null, h("p", {
+    className: "sg-bev"
+  }, h("b", null, "Ha bizonytalan vagy, inkább telefonálj."), " Ez a lista nem teljes, és nem helyettesíti az orvost. Ha az orvosod mást mondott neked, azt kövesd."), SEGITSEG_FOKOK.map(f => h("section", {
+    key: f.szin,
+    className: "sg-fok sg-" + f.szin
+  }, h("h2", null, f.cim), f.tel && h("a", {
+    href: "tel:" + f.tel,
+    className: "sg-tel"
+  }, f.gomb), h("p", null, f.be), h("ul", null, f.ls.map(x => h("li", {
+    key: x
+  }, x))))), h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "Két fontos dolog"), h("ul", null, h("li", null, "A gyógyszeredet, különösen a szteroidot, ne hagyd abba magadtól. Előbb beszélj az orvosoddal."), h("li", null, "Telefonáláskor mondd el, hogy gyulladásos bélbetegséged van, és sorold fel, milyen gyógyszereket kapsz."))), h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "Ha lelkileg nehéz"), h("p", null, "A Lelki Elsősegély száma 116-123. Éjjel-nappal, minden belföldi hálózatról ingyen hívható. Ha úgy érzed, kárt tennél magadban, hívd a 112-t."), h("a", {
+    href: "tel:116123",
+    className: "sg-tel"
+  }, "📞 116-123 hívása")), h("p", {
+    className: "sg-forras"
+  }, "Az alábbi források alapján állítottuk össze 2026 decemberében. Orvos még nem nézte át. Források: ", SEGITSEG_FORRASOK.map(([t, u], i) => h(React.Fragment, {
+    key: u
+  }, i > 0 && ", ", h("a", {
+    href: u,
+    target: "_blank",
+    rel: "noopener noreferrer"
+  }, t))), ".")), ful === "szavak" && h(React.Fragment, null, h("input", {
+    className: "sg-keres",
+    type: "search",
+    value: keres,
+    placeholder: "Keresés, például: kalprotektin",
+    "aria-label": "Keresés a fogalomtárban",
+    onChange: e => setKeres(e.target.value)
+  }), talalat.length ? h("dl", {
+    className: "sg-szavak"
+  }, talalat.map(([a, b]) => h("div", {
+    key: a
+  }, h("dt", null, a), h("dd", null, b)))) : h("p", {
+    className: "sg-bev"
+  }, "Nincs ilyen szó a fogalomtárban. Írd meg nekünk az info@ibdwell.hu címre, és felvesszük."), h("p", {
+    className: "sg-forras"
+  }, "Egyszerűsített magyarázatok, orvos még nem nézte át őket. A saját leletedről az orvosodat kérdezd.")), ful === "mosdo" && h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "Mosdókártya"), h("p", null, "Üzletben, étteremben vagy hivatalban nem kell magyarázkodnod: nyisd meg a kártyát, és mutasd fel a telefonodon. Angolul is elérhető."), h("p", null, "Ez udvarias kérés, nem hivatalos igazolvány, ezért senkit nem kötelez arra, hogy beengedjen."), h("p", null, "Tipp: nyisd meg most, és készíts róla képernyőképet, így internet nélkül is kéznél lesz."), h("button", {
+    className: "sg-tel",
+    onClick: () => setKartya(true)
+  }, "🚻 Kártya megnyitása"))), kartya && h(MosdoKartya, {
+    onClose: () => setKartya(false)
+  }));
+}
+
+// =======================================
+// VIZIT: kérdéslista és naptári emlékeztető (csak ezen az eszközön)
+// =======================================
+const KERDES_OTLETEK = ["Mikor esedékes a következő vérvételem?", "Milyen oltásokat kaphatok a kezelésem mellett?", "Kell-e vasat, D-vitamint vagy B12-vitamint pótolnom?", "Kit hívhatok, ha fellángolás kezdődik?", "Mikor legyen a következő kolonoszkópiám?"];
+function kerdesTisztit(l) {
+  const id = new Set();
+  return (Array.isArray(l) ? l : []).filter(k => k && typeof k.szoveg === "string" && k.szoveg.trim() && k.id != null && !id.has(String(k.id)) && id.add(String(k.id))).slice(0, 200).map(k => ({
+    id: String(k.id),
+    szoveg: k.szoveg.trim().slice(0, 300),
+    kesz: !!k.kesz
+  }));
+}
+function naptarFajl({
+  cim,
+  datum,
+  ido,
+  hetente,
+  alkalom
+}) {
+  const p = n => String(n).padStart(2, "0");
+  const [ev, ho, nap] = datum.split("-").map(Number);
+  const [ora, perc] = ido.split(":").map(Number);
+  const v = new Date(Date.UTC(ev, ho - 1, nap, ora, perc + 30));
+  const vege = `${v.getUTCFullYear()}${p(v.getUTCMonth() + 1)}${p(v.getUTCDate())}T${p(v.getUTCHours())}${p(v.getUTCMinutes())}00`;
+  const tiszta = t => t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\s+/g, " ").trim();
+  const hajt = sor => {
+    const ki = [];
+    let akt = "",
+      db = 0;
+    for (const c of sor) {
+      const b = new TextEncoder().encode(c).length;
+      if (db + b > 73) {
+        ki.push(akt);
+        akt = " ";
+        db = 1;
+      }
+      akt += c;
+      db += b;
+    }
+    return [...ki, akt].join("\r\n");
+  };
+  const c = tiszta(cim) || "Emlékeztető";
+  const riaszt = t => ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + c, "TRIGGER:" + t, "END:VALARM"];
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//IBDwell//Emlekezteto//HU", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", `UID:${Date.now()}-${Math.random().toString(36).slice(2, 10)}@ibdwell.hu`, "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), `DTSTART:${datum.replace(/-/g, "")}T${p(ora)}${p(perc)}00`, "DTEND:" + vege, "SUMMARY:" + c, ...(hetente ? [`RRULE:FREQ=WEEKLY;INTERVAL=${hetente};COUNT=${alkalom}`] : []), ...riaszt("-P1D"), ...riaszt("-PT2H"), "END:VEVENT", "END:VCALENDAR"].map(hajt).join("\r\n") + "\r\n";
+}
+function VizitNezet({
+  kerdesek,
+  onKerdesek,
+  onOsszefoglalo,
+  ma
+}) {
+  const h = React.createElement;
+  const [uj, setUj] = useState("");
+  const [e, setE] = useState({
+    cim: "Kezelés",
+    datum: "",
+    ido: "09:00",
+    hetente: 0
+  });
+  const [kesz, setKesz] = useState("");
+  const ALKALOM = 6;
+  const felvesz = t => {
+    const s = t.trim();
+    if (!s) return;
+    if (onKerdesek(l => l.some(k => k.szoveg === s && !k.kesz) ? l : [...l, {
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      szoveg: s,
+      kesz: false
+    }])) setUj("");
+  };
+  const nyitott = kerdesek.filter(k => !k.kesz);
+  const jo = /^\d{4}-\d{2}-\d{2}$/.test(e.datum) && e.datum >= ma && /^\d{2}:\d{2}/.test(e.ido);
+  const allit = x => {
+    setE({
+      ...e,
+      ...x
+    });
+    setKesz("");
+  };
+  const letoltNaptar = () => {
+    const a = document.createElement("a");
+    const u = URL.createObjectURL(new Blob([naptarFajl({
+      ...e,
+      alkalom: ALKALOM
+    })], {
+      type: "text/calendar;charset=utf-8"
+    }));
+    a.href = u;
+    a.download = `emlekezteto-${e.datum}.ics`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    setKesz("Elkészült a naptárfájl. Nyisd meg, és a naptárad felajánlja a mentést. Nézd meg, hogy jó napra került-e.");
+  };
+  return h("div", {
+    className: "vz"
+  }, h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "❓ Kérdéseim az orvoshoz"), h("p", null, "Írd fel, amikor eszedbe jut. A nyitott kérdések az orvosi összefoglalóra is rákerülnek. A lista csak ezen az eszközön van meg; a biztonsági mentésbe bekerül."), h("form", {
+    className: "vz-sor",
+    onSubmit: ev => {
+      ev.preventDefault();
+      felvesz(uj);
+    }
+  }, h("input", {
+    value: uj,
+    maxLength: 300,
+    placeholder: "Mit szeretnél megkérdezni?",
+    "aria-label": "Új kérdés",
+    onChange: ev => setUj(ev.target.value)
+  }), h("button", {
+    className: "sg-tel",
+    disabled: !uj.trim()
+  }, "Hozzáadás")), kerdesek.length > 0 && h("ul", {
+    className: "vz-lista"
+  }, kerdesek.map(k => h("li", {
+    key: k.id
+  }, h("label", {
+    className: k.kesz ? "vz-kesz" : ""
+  }, h("input", {
+    type: "checkbox",
+    checked: k.kesz,
+    "aria-label": "Megkérdeztem: " + k.szoveg,
+    onChange: () => onKerdesek(l => l.map(x => x.id === k.id ? {
+      ...x,
+      kesz: !x.kesz
+    } : x))
+  }), " ", k.szoveg), h("button", {
+    "aria-label": "Kérdés törlése: " + k.szoveg,
+    onClick: () => onKerdesek(l => l.filter(x => x.id !== k.id))
+  }, "✕")))), h("p", {
+    className: "vz-otlet"
+  }, "Ötletek:"), h("div", {
+    className: "vz-otletek"
+  }, KERDES_OTLETEK.filter(o => !kerdesek.some(k => k.szoveg === o)).map(o => h("button", {
+    key: o,
+    onClick: () => felvesz(o)
+  }, "+ ", o))), h("button", {
+    className: "sg-tel",
+    onClick: onOsszefoglalo
+  }, "🩺 Összefoglaló az orvosnak", nyitott.length ? ` (${nyitott.length} kérdéssel)` : "")), h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "⏰ Emlékeztető a naptáradba"), h("p", null, "Infúzióhoz, injekcióhoz, vérvételhez vagy kontrollhoz. A naptárad egy nappal és két órával előtte szól. Az időpontot mindig az orvosoddal egyeztesd."), h("div", {
+    className: "vz-urlap"
+  }, h("label", null, "Mi legyen a neve?", h("input", {
+    value: e.cim,
+    maxLength: 80,
+    onChange: ev => allit({
+      cim: ev.target.value
+    })
+  })), h("label", null, "Nap", h("input", {
+    type: "date",
+    min: ma,
+    value: e.datum,
+    onChange: ev => allit({
+      datum: ev.target.value
+    })
+  })), h("label", null, "Időpont", h("input", {
+    type: "time",
+    value: e.ido,
+    onChange: ev => allit({
+      ido: ev.target.value
+    })
+  })), h("label", null, "Ismétlődés", h("select", {
+    value: e.hetente,
+    onChange: ev => allit({
+      hetente: +ev.target.value
+    })
+  }, h("option", {
+    value: 0
+  }, "Nem ismétlődik"), [1, 2, 4, 6, 8, 12].map(n => h("option", {
+    key: n,
+    value: n
+  }, (n === 1 ? "Hetente" : n + " hetente") + `, ${ALKALOM} alkalom`))))), h("p", {
+    className: "sg-forras"
+  }, "A nevet mások is láthatják, ha a naptáradat megosztod vagy a zárolt képernyőn megjelenik, ezért érdemes semleges nevet adni. Az emlékeztetőt nem tároljuk; módosítani és törölni a saját naptáradban tudod."), h("button", {
+    className: "sg-tel",
+    disabled: !jo,
+    onClick: letoltNaptar
+  }, "📅 Naptárba teszem"), kesz && h("p", {
+    role: "status",
+    className: "vz-uzenet"
+  }, kesz)));
+}
+
 // Nyomtatható / PDF-ként menthető összefoglaló az orvosnak. Csak a böngészőben készül, nem küld adatot sehova.
 function naploStat(entries, napok, ma) {
   const nap = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000;
@@ -7818,6 +8166,7 @@ function naploStat(entries, napok, ma) {
 }
 function OrvosiOsszefoglalo({
   entries,
+  kerdesek = [],
   nev: kezdoNev,
   ma,
   onClose,
@@ -7898,6 +8247,9 @@ function OrvosiOsszefoglalo({
     className: "ol-adat"
   }, h("span", null, cim), h("b", null, ertek), h("small", null, also));
   const JEGYZET = 6, SZER = 10;
+  const kerdesBlokk = kerdesek.length > 0 && h(React.Fragment, null, h("h3", null, "Kérdéseim az orvoshoz"), h("ul", null, kerdesek.map(k => h("li", {
+    key: k.id
+  }, k.szoveg))));
   const wcMax = Math.max(10, Math.ceil((S.wc ? S.wc.max : 0) / 2) * 2);
   return ReactDOM.createPortal(h("div", {
     className: "ol-hatter",
@@ -7928,9 +8280,9 @@ function OrvosiOsszefoglalo({
     className: "ol-sor"
   }, h("button", {
     className: "ol-fo",
-    disabled: !S.lista.length,
+    disabled: !S.lista.length && !kerdesek.length,
     onClick: () => window.print()
-  }, "🖨️ Nyomtatás / mentés PDF-be"), h("button", {
+  }, "🖨️ Nyomtatás / mentés PDF-be"), entries.length > 0 && h("button", {
     onClick: onSzoveg
   }, "Szövegfájl (.txt)"), h("button", {
     onClick: onClose
@@ -7940,15 +8292,15 @@ function OrvosiOsszefoglalo({
     className: "ol-fej"
   }, h("div", null, h("h1", null, "Tünetnapló – összefoglaló"), nev.trim() && h("p", null, h("b", null, nev.trim())), h("p", null, dt(napbol(S.kezdet)), " – ", dt(ma), " · ", S.osszNap, " napból ", S.lista.length, " nap kitöltve")), h("div", {
     className: "ol-marka"
-  }, "IBDwell", h("br"), h("small", null, "ibdwell.hu"))), !S.lista.length ? h("p", {
+  }, "IBDwell", h("br"), h("small", null, "ibdwell.hu"))), !S.lista.length ? h(React.Fragment, null, h("p", {
     className: "ol-ures"
-  }, "Ebben az időszakban nincs bejegyzés. Válassz hosszabb időszakot!") : h(React.Fragment, null, h("div", {
+  }, entries.length ? "Ebben az időszakban nincs bejegyzés. Válassz hosszabb időszakot!" : "Még nincs bejegyzés a naplóban."), kerdesBlokk) : h(React.Fragment, null, h("div", {
     className: "ol-adatok"
   }, S.fajdalom && adat("Hasi fájdalom, átlag", sz(S.fajdalom.atlag) + " / 10", "legnagyobb: " + S.fajdalom.max), S.wc && adat("WC naponta, átlag", sz(S.wc.atlag), "legtöbb: " + S.wc.max), adat("Véres széklet", S.veres.length + " nap", S.veres.length ? "utoljára: " + dt(S.veres[S.veres.length - 1].date) : "nem jelölt"), adat("Fellángolásnak jelölt", S.fellangolas + " nap", "remissziónak: " + S.remisszio + " nap"), S.hangulat && adat("Hangulat, átlag", sz(S.hangulat.atlag) + " / 10", "10 = nagyon jó"), S.suly.length > 0 && adat("Testsúly", String(S.suly[S.suly.length - 1].weight).replace(".", ",") + " kg", S.suly.length > 1 ? "időszak elején: " + String(S.suly[0].weight).replace(".", ",") + " kg" : dt(S.suly[0].date))), grafikon("pain", "Hasi fájdalom (1–10)", "#2d6a4f", 10), grafikon("wc", "WC-használat naponta", "#1d4ed8", wcMax), S.veres.length > 0 && h("p", {
     className: "ol-jel"
   }, h("i", null), " Véres székletet jelölt nap"), h("h3", null, "Beírt gyógyszerek"), S.szerek.length ? h("p", null, S.szerek.slice(0, SZER).map(g => `${g.nev} (${g.db} napon, utoljára: ${dt(g.utolso)})`).join("; ") + (S.szerek.length > SZER ? `; és még ${S.szerek.length - SZER} további` : "")) : h("p", null, "Nem írt be gyógyszert."), S.jegyzet.length > 0 && h(React.Fragment, null, h("h3", null, S.jegyzet.length > JEGYZET ? `Legutóbbi megjegyzések (összesen ${S.jegyzet.length}, itt ${JEGYZET})` : "Megjegyzések"), h("ul", null, S.jegyzet.slice(0, JEGYZET).map(e => h("li", {
     key: e.date
-  }, h("b", null, dt(e.date)), " ", e.notes.trim().length > 220 && !tabla ? e.notes.trim().slice(0, 220) + "…" : e.notes.trim())))), h("p", {
+  }, h("b", null, dt(e.date)), " ", e.notes.trim().length > 220 && !tabla ? e.notes.trim().slice(0, 220) + "…" : e.notes.trim())))), kerdesBlokk, h("p", {
     className: "ol-lab"
   }, "A napló vezetőjének saját bejegyzéseiből készült, nem orvosi lelet. Az átlagok csak a kitöltött napokból számolnak. Készült: ", dt(ma)), tabla && h("div", {
     className: "ol-reszlet"
@@ -8000,6 +8352,27 @@ function TunetNaploPage({
     }
   });
   const [uzenet, setUzenet] = useState("");
+  const kerdesKulcs = kulcs.replace("naplo_", "kerdesek_");
+  const kerdesBetolt = () => {
+    try {
+      return kerdesTisztit(JSON.parse(localStorage.getItem(kerdesKulcs) || "[]"));
+    } catch (e) {
+      return [];
+    }
+  };
+  const [kerdesek, setKerdesek] = useState(kerdesBetolt);
+  const kerdesValtoztat = fn => {
+    const l = kerdesTisztit(fn(kerdesBetolt()));
+    try {
+      if (l.length) localStorage.setItem(kerdesKulcs, JSON.stringify(l));else localStorage.removeItem(kerdesKulcs);
+      setMentesHiba(false);
+    } catch (e) {
+      setMentesHiba(true);
+      return false;
+    }
+    setKerdesek(l);
+    return true;
+  };
   // --- fiókhoz kötött tárolás ---
   const engedve = React.useRef(NAPLO_NYILVANOS);
   const szerver = !!(user && user.id && user.token);
@@ -8134,7 +8507,8 @@ function TunetNaploPage({
     const blob = new Blob([JSON.stringify({
       tipus: "ibdwell-naplo",
       verzio: 1,
-      bejegyzesek: betolt()
+      bejegyzesek: betolt(),
+      kerdesek: kerdesBetolt()
     }, null, 1)], {
       type: "application/json"
     });
@@ -8152,11 +8526,12 @@ function TunetNaploPage({
     const f = ev.target.files && ev.target.files[0];
     ev.target.value = "";
     if (!f) return;
-    let uj;
+    let uj, ujKerdes;
     try {
       const adat = JSON.parse(await f.text());
       if (adat.tipus !== "ibdwell-naplo") throw new Error("tipus");
       uj = naploTisztit(adat.bejegyzesek);
+      ujKerdes = kerdesTisztit(adat.kerdesek);
     } catch (e) {
       setUzenet("Ezt a fájlt nem tudom visszatölteni. A „Biztonsági mentés” gombbal készült .json fájlt válaszd ki.");
       return;
@@ -8170,9 +8545,12 @@ function TunetNaploPage({
     }));
     const lista = [...megvan, ...hianyzo].sort((a, b) => a.date.localeCompare(b.date));
     if (hianyzo.length && !tarol(lista)) return;
+    const vanKerdes = new Set(kerdesBetolt().map(k => k.id));
+    const plusz = ujKerdes.filter(k => !vanKerdes.has(k.id));
+    if (plusz.length && !kerdesValtoztat(l => [...l, ...plusz])) return;
     setForm(formNapra(today, lista));
     egyeztet();
-    setUzenet(hianyzo.length ? `${hianyzo.length} bejegyzést visszatöltöttem. Ami már megvolt, ahhoz nem nyúltam.` : "Ebben a fájlban nincs olyan nap, ami hiányzott volna a naplódból.");
+    setUzenet(hianyzo.length || plusz.length ? `Visszatöltöttem ${[hianyzo.length && hianyzo.length + " bejegyzést", plusz.length && plusz.length + " kérdést"].filter(Boolean).join(" és ")}. Ami már megvolt, ahhoz nem nyúltam.` : "Ebben a fájlban nincs olyan bejegyzés vagy kérdés, ami hiányzott volna.");
   };
   const uresForm = date => ({
     date,
@@ -8196,7 +8574,7 @@ function TunetNaploPage({
       weight: van.weight || ""
     } : uresForm(date);
   };
-  const [view, setView] = useState("dashboard"); // dashboard | add | history | trends
+  const [view, setView] = useState("dashboard"); // dashboard | add | history | trends | vizit
   nezet.current = view;
   const [form, setForm] = useState(() => formNapra(today, entries));
   const [foodInput, setFoodInput] = useState("");
@@ -8240,9 +8618,10 @@ function TunetNaploPage({
     setForm(formNapra(today, lista));
   };
   const torolMind = () => {
-    if (!window.confirm(szAllapot === "be" || szAllapot === "hiba" ? "Biztosan törlöd a teljes tünetnaplót a fiókodból és az összes eszközödről? Nem lehet visszahozni." : "Biztosan törlöd a teljes tünetnaplót erről az eszközről? Nem lehet visszahozni.")) return;
+    if (!window.confirm(szAllapot === "be" || szAllapot === "hiba" ? "Biztosan törlöd a teljes tünetnaplót a fiókodból és az összes eszközödről, a kérdéslistáddal együtt? Nem lehet visszahozni." : "Biztosan törlöd a teljes tünetnaplót erről az eszközről, a kérdéslistáddal együtt? Nem lehet visszahozni.")) return;
     const napok = betolt().map(e => e.date);
     if (!tarol([])) return;
+    kerdesValtoztat(() => []);
     toroltJelol(napok);
     egyeztet();
     try {
@@ -8255,7 +8634,7 @@ function TunetNaploPage({
   };
   const letolt = () => {
     const sor = e => [`${e.date}: Fájdalom ${e.pain}/10`, `WC ${e.wc}x`, `Hangulat ${e.mood}/10`, e.energy ? `Energia ${e.energy}/10` : "", e.bloating ? `Puffadás ${e.bloating}/10` : "", e.blood ? "VÉRES SZÉKLET" : "", phaseText(e.phase).replace(/^\S+\s/, ""), e.weight ? `Súly ${e.weight} kg` : "", e.foods.length ? `Ételek: ${e.foods.join(", ")}` : "", e.meds.length ? `Gyógyszerek: ${e.meds.join(", ")}` : "", e.notes ? `Megjegyzés: ${e.notes}` : ""].filter(Boolean).join(" | ");
-    const text = `IBDwell Tünetnapló összefoglaló\n${new Date().toLocaleDateString("hu-HU")}\n\nÁtlagok az utolsó ${Math.min(entries.length, 7)} bejegyzésből:\nFájdalom: ${avgPain7.replace(".", ",")}/10\nNapi WC: ${avgWC7.replace(".", ",")}x\nHangulat: ${avgMood7.replace(".", ",")}/10\nRemissziós napok: ${remissionDays}/${entries.length}\n\nÖsszes bejegyzés:\n${entries.map(sor).join("\n")}`;
+    const text = `IBDwell Tünetnapló összefoglaló\n${new Date().toLocaleDateString("hu-HU")}\n\nÁtlagok az utolsó ${Math.min(entries.length, 7)} bejegyzésből:\nFájdalom: ${avgPain7.replace(".", ",")}/10\nNapi WC: ${avgWC7.replace(".", ",")}x\nHangulat: ${avgMood7.replace(".", ",")}/10\nRemissziós napok: ${remissionDays}/${entries.length}\n\nÖsszes bejegyzés:\n${entries.map(sor).join("\n")}${kerdesek.some(k => !k.kesz) ? "\n\nKérdéseim az orvoshoz:\n" + kerdesek.filter(k => !k.kesz).map(k => "- " + k.szoveg).join("\n") : ""}`;
     const blob = new Blob([text], {
       type: "text/plain;charset=utf-8"
     });
@@ -8425,6 +8804,9 @@ function TunetNaploPage({
   }, {
     l: "📈 Trendek",
     v: "trends"
+  }, {
+    l: "🗓️ Vizit",
+    v: "vizit"
   }].map(t => /*#__PURE__*/React.createElement("button", {
     key: t.v,
     onClick: () => setView(t.v),
@@ -8464,7 +8846,7 @@ function TunetNaploPage({
       flexWrap: "wrap",
       marginTop: 10
     }
-  }, entries.length > 0 && /*#__PURE__*/React.createElement("button", {
+  }, (entries.length > 0 || kerdesek.length > 0) && /*#__PURE__*/React.createElement("button", {
     onClick: biztonsagiMentes,
     style: {
       background: "white",
@@ -8514,11 +8896,12 @@ function TunetNaploPage({
     }
   }, "🩺 Összefoglaló az orvosnak"), osszefoglalo && /*#__PURE__*/React.createElement(OrvosiOsszefoglalo, {
     entries: entries,
+    kerdesek: kerdesek.filter(k => !k.kesz),
     nev: user && user.name,
     ma: today,
     onClose: () => setOsszefoglalo(false),
     onSzoveg: letolt
-  }), entries.length > 0 && /*#__PURE__*/React.createElement("button", {
+  }), (entries.length > 0 || kerdesek.length > 0) && /*#__PURE__*/React.createElement("button", {
     onClick: torolMind,
     style: {
       background: "white",
@@ -8637,7 +9020,12 @@ function TunetNaploPage({
       fontSize: "0.84rem",
       color: "#991b1b"
     }
-  }, "Nem sikerült a mentés, mert a böngésző nem engedi az adattárolást, vagy megtelt a tárhely. Próbáld meg nem privát ablakban."), view !== "add" && entries.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }, "Nem sikerült a mentés, mert a böngésző nem engedi az adattárolást, vagy megtelt a tárhely. Próbáld meg nem privát ablakban."), view === "vizit" && /*#__PURE__*/React.createElement(VizitNezet, {
+    kerdesek: kerdesek,
+    onKerdesek: kerdesValtoztat,
+    onOsszefoglalo: () => setOsszefoglalo(true),
+    ma: today
+  }), view !== "add" && view !== "vizit" && entries.length === 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       background: "white",
       borderRadius: 18,
@@ -9027,7 +9415,7 @@ function TunetNaploPage({
       color: "#991b1b",
       fontWeight: 500
     }
-  }, "⚠️ Véres székletet jelöltél: szólj róla a kezelőorvosodnak. Ha sok a vér, szédülsz vagy erős fájdalmad van, hívd a 112-t.")), /*#__PURE__*/React.createElement("div", {
+  }, "⚠️ Véres székletet jelöltél: szólj róla a kezelőorvosodnak. Ha sok a vér, szédülsz vagy erős fájdalmad van, hívd a 112-t. Részletek a menüben, a Segítség oldalon.")), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "linear-gradient(135deg,#d8f3dc,#b7e4c7)",
       borderRadius: 16,
@@ -10013,6 +10401,7 @@ function IBDwell() {
   }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const isMobile = useIsMobile();
+  const keskenyMenu = useIsMobile(1080);
   const handleLogin = u => {
     setUser(u);
     setShowAuth(null);
@@ -10037,6 +10426,7 @@ function IBDwell() {
   const navigate = p => {
     setPage(p);
     setMenuOpen(false);
+    window.scrollTo(0, 0);
   };
   const NAV_ITEMS = [{
     l: "Receptek",
@@ -10047,6 +10437,9 @@ function IBDwell() {
   }, {
     l: "Orvosi infók",
     p: "orvosi"
+  }, {
+    l: "Segítség",
+    p: "segitseg"
   }, {
     l: "Adókedvezmény",
     p: "adokedvezmeny"
@@ -10088,7 +10481,7 @@ function IBDwell() {
       display: "flex",
       alignItems: "center",
       justifyContent: "space-between",
-      padding: isMobile ? "14px 20px" : "14px 48px"
+      padding: keskenyMenu ? "14px 20px" : "14px 48px"
     }
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => navigate("landing"),
@@ -10100,8 +10493,8 @@ function IBDwell() {
     }
   }, /*#__PURE__*/React.createElement(LogoText, {
     dark: false,
-    size: isMobile ? "1.2rem" : "1.4rem"
-  })), !isMobile && /*#__PURE__*/React.createElement("div", {
+    size: keskenyMenu ? "1.2rem" : "1.4rem"
+  })), !keskenyMenu && /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 20,
@@ -10188,7 +10581,7 @@ function IBDwell() {
       cursor: "pointer",
       fontFamily: "inherit"
     }
-  }, "Regisztr\xE1ci\xF3"))), isMobile && /*#__PURE__*/React.createElement("div", {
+  }, "Regisztr\xE1ci\xF3"))), keskenyMenu && /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       alignItems: "center",
@@ -10246,7 +10639,7 @@ function IBDwell() {
       opacity: menuOpen && i === 1 ? 0 : 1,
       width: i === 1 ? "70%" : "100%"
     }
-  }))))), isMobile && menuOpen && /*#__PURE__*/React.createElement("div", {
+  }))))), keskenyMenu && menuOpen && /*#__PURE__*/React.createElement("div", {
     style: {
       borderTop: "1px solid #f3f4f6",
       padding: "8px 0 16px",
@@ -10311,7 +10704,7 @@ function IBDwell() {
     }
   }, "Regisztr\xE1ci\xF3")))), /*#__PURE__*/React.createElement("div", {
     style: {
-      paddingTop: isMobile ? 58 : 62
+      paddingTop: keskenyMenu ? 58 : 62
     }
   }, page === "landing" && /*#__PURE__*/React.createElement(LandingPage, {
     onNavigate: navigate,
@@ -10333,6 +10726,8 @@ function IBDwell() {
       const most = getSavedUser();
       if (most && most.id === u.id) handleUserUpdate(u);
     },
+    isMobile: isMobile
+  }), page === "segitseg" && /*#__PURE__*/React.createElement(SegitsegPage, {
     isMobile: isMobile
   }), page === "adokedvezmeny" && /*#__PURE__*/React.createElement(AdokedvezmenyPage, {
     isMobile: isMobile
@@ -12148,6 +12543,11 @@ function AdatvedelemPage({
   }, {
     tipus: "Tünetnapló",
     cel: NAPLO_NYILVANOS ? "A bejegyzéseid megőrzése a saját eszközödön; a szerverre csak külön hozzájárulással kerülnek" : "A bejegyzéseid megőrzése a saját eszközödön; nekünk nem küldjük el",
+    idotartam: "Amíg te vagy a böngésződ nem törli",
+    kotelezo: "Csak ha használod"
+  }, {
+    tipus: "Kérdéslista az orvosi vizithez",
+    cel: "A felírt kérdéseid megőrzése a saját eszközödön; nekünk nem küldjük el",
     idotartam: "Amíg te vagy a böngésződ nem törli",
     kotelezo: "Csak ha használod"
   }].map(s => /*#__PURE__*/React.createElement("div", {
