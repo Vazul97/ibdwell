@@ -11460,6 +11460,11 @@ function AdatvedelemPage({
     hely: "EU (Írország)",
     gdpr: "DPA kötve"
   }, {
+    nev: "Brevo",
+    cel: "Rendszerlevelek küldése (regisztráció megerősítése, jelszó-visszaállítás)",
+    hely: "EU",
+    gdpr: "E-mail-címed és a levél adatai; a megnyitást és a kattintást névtelenül méri"
+  }, {
     nev: "Google Fonts",
     cel: "Betűtípusok betöltése",
     hely: "USA (SCCs alapján)",
@@ -11473,7 +11478,7 @@ function AdatvedelemPage({
     key: f.nev,
     style: {
       display: "grid",
-      gridTemplateColumns: "auto 1fr 1fr 1fr",
+      gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
       gap: 10,
       padding: "8px 0",
       borderBottom: "1px solid #e5e7eb",
