@@ -6556,7 +6556,6 @@ const authUser = (u, token) => {
     id: u.id,
     email: u.email,
     name: nev,
-    diagnosisType: meta.diagnosisType || "",
     plan: meta.plan || "free",
     avatar: nev.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase(),
     token
@@ -6585,8 +6584,6 @@ function AuthModal({
     email: "",
     password: "",
     password2: "",
-    diagnosisType: "crohn",
-    diagnosisYear: "",
     consent: false,
     gdpr: false
   });
@@ -6627,8 +6624,6 @@ function AuthModal({
           password: form.password,
           data: {
             name: form.name.trim(),
-            diagnosisType: form.diagnosisType,
-            diagnosisYear: form.diagnosisYear,
             plan: "free"
           }
         });
@@ -6963,56 +6958,6 @@ function AuthModal({
     style: inputStyle
   })), /*#__PURE__*/React.createElement("div", {
     style: {
-      marginBottom: 16
-    }
-  }, /*#__PURE__*/React.createElement("label", {
-    style: {
-      fontSize: "0.78rem",
-      fontWeight: 600,
-      color: "#3a5a42",
-      display: "block",
-      marginBottom: 6
-    }
-  }, "IBD t\xEDpusa (opcion\xE1lis)"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 6
-    }
-  }, [["crohn", "Crohn"], ["uc", "Colitis ulcerosa"], ["other", "Egyéb"]].map(([v, l]) => /*#__PURE__*/React.createElement("button", {
-    key: v,
-    onClick: () => setForm({
-      ...form,
-      diagnosisType: v
-    }),
-    style: {
-      flex: 1,
-      padding: "8px 4px",
-      borderRadius: 8,
-      border: `1.5px solid ${form.diagnosisType === v ? "#52b788" : "#ede8de"}`,
-      background: form.diagnosisType === v ? "#d8f3dc" : "white",
-      color: form.diagnosisType === v ? "#065f46" : "#6b8f71",
-      fontSize: "0.75rem",
-      fontWeight: 500,
-      cursor: "pointer",
-      fontFamily: "inherit"
-    }
-  }, l)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginBottom: 16
-    }
-  }, /*#__PURE__*/React.createElement("label", {
-    style: labelStyle
-  }, "Diagn\xF3zis \xE9ve (opcion\xE1lis)"), /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    value: form.diagnosisYear,
-    onChange: e => setForm({
-      ...form,
-      diagnosisYear: e.target.value
-    }),
-    placeholder: "pl. 2020",
-    style: inputStyle
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
       background: "#f8f5ef",
       borderRadius: 12,
       padding: "14px 16px",
@@ -7078,7 +7023,7 @@ function AuthModal({
       lineHeight: 1.5,
       cursor: "pointer"
     }
-  }, "Hozz\xE1j\xE1rulok eg\xE9szs\xE9g\xFCgyi adataim kezel\xE9s\xE9hez az ", /*#__PURE__*/React.createElement("strong", null, "Adatkezel\xE9si T\xE1j\xE9koztat\xF3"), " szerint (GDPR 9. cikk). Az adatokat kiz\xE1r\xF3lag a szolg\xE1ltat\xE1s ny\xFAjt\xE1s\xE1hoz haszn\xE1ljuk, harmadik f\xE9lnek nem adjuk \xE1t. ", /*#__PURE__*/React.createElement("span", {
+  }, "Elolvastam az ", /*#__PURE__*/React.createElement("strong", null, "Adatkezel\xE9si T\xE1j\xE9koztat\xF3t"), ", \xE9s tudom\xE1sul veszem, hogyan kezelitek a nevemet \xE9s az e-mail c\xEDmemet. ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: "#ef4444"
     }
@@ -7093,7 +7038,7 @@ function AuthModal({
       marginBottom: 16,
       border: "1px solid #bfdbfe"
     }
-  }, "\uD83D\uDD12 ", /*#__PURE__*/React.createElement("strong", null, "Adatv\xE9delem:"), " Az IBDwell GDPR-kompatibilis, EU-s szervereken t\xE1rolja adataidat. Eg\xE9szs\xE9g\xFCgyi adataidat titkos\xEDtva t\xE1roljuk, b\xE1rmikor k\xE9rheted t\xF6rl\xE9s\xFCket. Adataidat soha nem \xE9rt\xE9kes\xEDtj\xFCk.")), error && /*#__PURE__*/React.createElement("div", {
+  }, "\uD83D\uDD12 ", /*#__PURE__*/React.createElement("strong", null, "Adatv\xE9delem:"), " A fi\xF3kodhoz csak a nevedet, az e-mail c\xEDmedet \xE9s egy jelsz\xF3t k\xE9r\xFCnk, a diagn\xF3zisodat nem. Az adatokat EU-s szerveren t\xE1roljuk, b\xE1rmikor k\xE9rheted a t\xF6rl\xE9s\xFCket, \xE9s soha nem \xE9rt\xE9kes\xEDtj\xFCk \u0151ket.")), error && /*#__PURE__*/React.createElement("div", {
     style: {
       background: "#fee2e2",
       border: "1px solid #fca5a5",
@@ -7164,11 +7109,6 @@ function ProfilPage({
   const px = m ? "16px" : "60px";
   const [editMode, setEditMode] = useState(false);
   const [userData, setUserData] = useState(user);
-  const diagnosisLabels = {
-    crohn: "Crohn-betegség",
-    uc: "Colitis ulcerosa",
-    other: "Egyéb IBD"
-  };
   const planColors = {
     free: ["#d8f3dc", "#065f46", "🌿 Ingyenes"]
   };
@@ -7370,13 +7310,6 @@ function ProfilPage({
   }, {
     l: "E-mail",
     k: "email"
-  }, {
-    l: "IBD típusa",
-    k: "diagnosisType",
-    display: diagnosisLabels
-  }, {
-    l: "Diagnózis éve",
-    k: "diagnosisYear"
   }].map(f => /*#__PURE__*/React.createElement("div", {
     key: f.k
   }, /*#__PURE__*/React.createElement("div", {
@@ -7412,7 +7345,7 @@ function ProfilPage({
       color: "#1a2e1f",
       fontWeight: 500
     }
-  }, f.display ? f.display[userData === null || userData === void 0 ? void 0 : userData[f.k]] : (userData === null || userData === void 0 ? void 0 : userData[f.k]) || "—"))))), /*#__PURE__*/React.createElement("div", {
+  }, (userData === null || userData === void 0 ? void 0 : userData[f.k]) || "—"))))), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "white",
       borderRadius: 20,
@@ -7579,7 +7512,7 @@ function ProfilPage({
       color: "#1e3a5f",
       lineHeight: 1.6
     }
-  }, "\uD83D\uDD10 ", /*#__PURE__*/React.createElement("strong", null, "Adatt\xE1rol\xE1s:"), " Az IBDwell eg\xE9szs\xE9g\xFCgyi adataidat titkos\xEDtva, EU-s szervereken t\xE1rolja. Adataidat soha nem \xE9rt\xE9kes\xEDtj\xFCk, hirdet\xE9si c\xE9lokra nem haszn\xE1ljuk. R\xE9szletek: ", /*#__PURE__*/React.createElement("strong", null, "adatkezelesi@ibdwell.hu"))))));
+  }, "\uD83D\uDD10 ", /*#__PURE__*/React.createElement("strong", null, "Adatt\xE1rol\xE1s:"), " A fi\xF3kodhoz tartoz\xF3 nevet \xE9s e-mail c\xEDmet EU-s szerveren t\xE1roljuk, a diagn\xF3zisodat nem k\xE9rj\xFCk. Adataidat soha nem \xE9rt\xE9kes\xEDtj\xFCk, hirdet\xE9si c\xE9lokra nem haszn\xE1ljuk. R\xE9szletek: ", /*#__PURE__*/React.createElement("strong", null, "adatkezelesi@ibdwell.hu"))))));
 }
 function TunetNaploPage({
   isMobile
@@ -9197,7 +9130,14 @@ function IBDwell() {
   const getSavedUser = () => {
     try {
       const s = localStorage.getItem("ibdwell_user");
-      return s ? JSON.parse(s) : null;
+      if (!s) return null;
+      const u = JSON.parse(s);
+      if (u && ("diagnosisType" in u || "diagnosisYear" in u)) {
+        delete u.diagnosisType;
+        delete u.diagnosisYear;
+        localStorage.setItem("ibdwell_user", JSON.stringify(u));
+      }
+      return u;
     } catch (e) {
       return null;
     }
@@ -11153,7 +11093,7 @@ function AdatvedelemPage({
       marginTop: 6,
       paddingLeft: 20
     }
-  }, ["Tünetnapló bejegyzések (fájdalom, WC-szám, hangulat, energia)", "Betegség típusa (Crohn / colitis ulcerosa)", "Gyógyszerek, kezelések (ha megadod)"].map(i => /*#__PURE__*/React.createElement("li", {
+  }, ["Tünetnapló bejegyzések (fájdalom, WC-szám, hangulat, energia)", "Gyógyszerek, kezelések (ha megadod)"].map(i => /*#__PURE__*/React.createElement("li", {
     key: i,
     style: {
       marginBottom: 4
