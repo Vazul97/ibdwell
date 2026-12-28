@@ -6506,12 +6506,80 @@ function OrvosiPage({
 // AUTH SYSTEM + REGISZTRÁCIÓ
 // =======================================
 
+// Supabase (belépés) – új projekt esetén csak ezt a két sort kell átírni
+const SUPABASE_URL = "https://tmgbfituchsilqfmspvn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KcsELYDUXK349esOEYCBLA_vCMzT__c";
+const authHiba = (status, data) => {
+  const kod = data && (data.error_code || data.code || data.error) || "";
+  const uzenetek = {
+    invalid_credentials: "Hibás e-mail vagy jelszó.",
+    invalid_grant: "Hibás e-mail vagy jelszó.",
+    email_not_confirmed: "Előbb erősítsd meg az e-mail címed a neked küldött levélben.",
+    user_already_exists: "Ezzel az e-mail címmel már van fiók. Jelentkezz be!",
+    email_exists: "Ezzel az e-mail címmel már van fiók. Jelentkezz be!",
+    weak_password: "Ez a jelszó túl gyenge. Válassz hosszabbat vagy összetettebbet!",
+    same_password: "Az új jelszó nem egyezhet meg a régivel.",
+    email_address_invalid: "Ez az e-mail cím nem érvényes.",
+    signup_disabled: "A regisztráció most nem elérhető.",
+    over_email_send_rate_limit: "Túl sok kérés érkezett. Próbáld újra később!",
+    over_request_rate_limit: "Túl sok kérés érkezett. Próbáld újra később!"
+  };
+  if (uzenetek[kod]) return uzenetek[kod];
+  if (status === 429) return uzenetek.over_request_rate_limit;
+  if (status === 401 || status === 403) return "A hivatkozás lejárt vagy érvénytelen. Kérj újat!";
+  return "Valami hiba történt. Próbáld újra később!";
+};
+const supabaseAuth = async (endpoint, body, token, method) => {
+  let res;
+  try {
+    res = await fetch(`${SUPABASE_URL}/auth/v1/${endpoint}`, {
+      method: method || "POST",
+      headers: Object.assign({
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY
+      }, token ? {
+        "Authorization": "Bearer " + token
+      } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (e) {
+    throw new Error("A belépési szolgáltatás most nem elérhető. Próbáld újra később!");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(authHiba(res.status, data));
+  return data;
+};
+const authUser = (u, token) => {
+  const meta = u.user_metadata || {};
+  const nev = (meta.name || u.email || "?").trim();
+  return {
+    id: u.id,
+    email: u.email,
+    name: nev,
+    diagnosisType: meta.diagnosisType || "",
+    plan: meta.plan || "free",
+    avatar: nev.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase(),
+    token
+  };
+};
+// Az e-mailben kapott megerősítő / jelszó-visszaállító hivatkozás adatai
+const authLink = (() => {
+  const h = new URLSearchParams(window.location.hash.slice(1));
+  const link = {
+    token: h.get("access_token"),
+    type: h.get("type"),
+    error: h.get("error_code") || h.get("error")
+  };
+  if (!link.token && !link.error) return null;
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  return link;
+})();
 function AuthModal({
   mode,
   onClose,
   onLogin
 }) {
-  const [tab, setTab] = useState(mode || "login");
+  const [tab, setTab] = useState(mode === "linkhiba" ? "login" : mode || "login");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -6522,24 +6590,9 @@ function AuthModal({
     consent: false,
     gdpr: false
   });
-  const [error, setError] = useState("");
+  const [error, setError] = useState(mode === "linkhiba" ? "A hivatkozás lejárt vagy érvénytelen. Kérj újat az „Elfelejtett jelszó?” gombbal, vagy jelentkezz be!" : "");
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-
-  // Supabase config
-  const SUPABASE_URL = "https://tmgbfituchsilqfmspvn.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_KcsELYDUXK349esOEYCBLA_vCMzT__c";
-  const supabaseCall = async (endpoint, body) => {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/${endpoint}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY
-      },
-      body: JSON.stringify(body)
-    });
-    return res.json();
-  };
+  const [success, setSuccess] = useState(null);
   const validate = () => {
     if (tab === "register") {
       if (!form.name.trim()) return "A neved megadása kötelező.";
@@ -6548,6 +6601,11 @@ function AuthModal({
       if (form.password !== form.password2) return "A két jelszó nem egyezik.";
       if (!form.consent) return "Az általános feltételek elfogadása kötelező.";
       if (!form.gdpr) return "Az adatkezelési tájékoztató elfogadása kötelező.";
+    } else if (tab === "forgot") {
+      if (!form.email.includes("@")) return "Érvényes e-mail cím szükséges.";
+    } else if (tab === "reset") {
+      if (form.password.length < 8) return "A jelszó legalább 8 karakter legyen.";
+      if (form.password !== form.password2) return "A két jelszó nem egyezik.";
     } else {
       if (!form.email || !form.password) return "Töltsd ki az összes mezőt.";
     }
@@ -6562,64 +6620,52 @@ function AuthModal({
     setError("");
     setLoading(true);
     try {
+      const email = form.email.trim();
       if (tab === "register") {
-        const data = await supabaseCall("signup", {
-          email: form.email,
+        const data = await supabaseAuth("signup", {
+          email,
           password: form.password,
           data: {
-            name: form.name,
+            name: form.name.trim(),
             diagnosisType: form.diagnosisType,
             diagnosisYear: form.diagnosisYear,
             plan: "free"
           }
         });
-        if (data.error) {
-          setError(data.error.message || "Regisztrációs hiba. Próbáld újra!");
-          setLoading(false);
+        if (data.access_token) {
+          onLogin(authUser(data.user, data.access_token));
           return;
         }
-        setSuccess(true);
-        setLoading(false);
-        setTimeout(() => {
-          var _data$user;
-          const newUser = {
-            id: (_data$user = data.user) === null || _data$user === void 0 ? void 0 : _data$user.id,
-            email: form.email,
-            name: form.name,
-            diagnosisType: form.diagnosisType,
-            plan: "free",
-            avatar: form.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()
-          };
-          onLogin(newUser);
-          onClose();
-        }, 1500);
+        setSuccess({
+          title: "Már csak egy lépés!",
+          text: "Ha ezzel a címmel még nincs fiókod, küldtünk egy levelet. Kattints a benne lévő hivatkozásra, és utána be tudsz jelentkezni. Nézd meg a spam mappát is!"
+        });
+      } else if (tab === "forgot") {
+        await supabaseAuth("recover", {
+          email
+        });
+        setSuccess({
+          title: "Nézd meg a leveleidet!",
+          text: "Ha van fiók ezzel a címmel, küldtünk egy hivatkozást, amellyel új jelszót adhatsz meg."
+        });
+      } else if (tab === "reset") {
+        const u = await supabaseAuth("user", {
+          password: form.password
+        }, authLink.token, "PUT");
+        onLogin(authUser(u, authLink.token));
+        return;
       } else {
-        var _data$user2, _data$user3, _data$user4, _data$user5, _data$user6, _data$user7, _data$user8, _data$user9;
-        const data = await supabaseCall("token?grant_type=password", {
-          email: form.email,
+        const data = await supabaseAuth("token?grant_type=password", {
+          email,
           password: form.password
         });
-        if (data.error) {
-          setError("Hibás e-mail vagy jelszó.");
-          setLoading(false);
-          return;
-        }
-        const user = {
-          id: (_data$user2 = data.user) === null || _data$user2 === void 0 ? void 0 : _data$user2.id,
-          email: (_data$user3 = data.user) === null || _data$user3 === void 0 ? void 0 : _data$user3.email,
-          name: ((_data$user4 = data.user) === null || _data$user4 === void 0 || (_data$user4 = _data$user4.user_metadata) === null || _data$user4 === void 0 ? void 0 : _data$user4.name) || ((_data$user5 = data.user) === null || _data$user5 === void 0 ? void 0 : _data$user5.email),
-          diagnosisType: ((_data$user6 = data.user) === null || _data$user6 === void 0 || (_data$user6 = _data$user6.user_metadata) === null || _data$user6 === void 0 ? void 0 : _data$user6.diagnosisType) || "crohn",
-          plan: ((_data$user7 = data.user) === null || _data$user7 === void 0 || (_data$user7 = _data$user7.user_metadata) === null || _data$user7 === void 0 ? void 0 : _data$user7.plan) || "free",
-          avatar: (((_data$user8 = data.user) === null || _data$user8 === void 0 || (_data$user8 = _data$user8.user_metadata) === null || _data$user8 === void 0 ? void 0 : _data$user8.name) || ((_data$user9 = data.user) === null || _data$user9 === void 0 ? void 0 : _data$user9.email) || "?").slice(0, 2).toUpperCase(),
-          token: data.access_token
-        };
-        onLogin(user);
-        onClose();
+        onLogin(authUser(data.user, data.access_token));
+        return;
       }
     } catch (e) {
-      setError("Kapcsolódási hiba. Ellenőrizd az internetkapcsolatod.");
-      setLoading(false);
+      setError(e.message);
     }
+    setLoading(false);
   };
   const inputStyle = {
     width: "100%",
@@ -6727,18 +6773,18 @@ function AuthModal({
       fontSize: "3rem",
       marginBottom: 12
     }
-  }, "\uD83C\uDF89"), /*#__PURE__*/React.createElement("h3", {
+  }, "\uD83D\uDCEC"), /*#__PURE__*/React.createElement("h3", {
     style: {
       fontFamily: "'Playfair Display',serif",
       color: "#1a3d2b",
       marginBottom: 8
     }
-  }, "Sikeres regisztr\xE1ci\xF3!"), /*#__PURE__*/React.createElement("p", {
+  }, success.title), /*#__PURE__*/React.createElement("p", {
     style: {
       color: "#6b8f71",
       fontSize: "0.88rem"
     }
-  }, "\xDCdv\xF6zl\xFCnk az IBDwell k\xF6z\xF6ss\xE9gben!")) : /*#__PURE__*/React.createElement(React.Fragment, null, tab === "login" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, success.text)) : /*#__PURE__*/React.createElement(React.Fragment, null, tab === "login" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 16
     }
@@ -6782,6 +6828,10 @@ function AuthModal({
       marginBottom: 16
     }
   }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => {
+      setTab("forgot");
+      setError("");
+    },
     style: {
       background: "none",
       border: "none",
@@ -6790,7 +6840,52 @@ function AuthModal({
       cursor: "pointer",
       fontFamily: "inherit"
     }
-  }, "Elfelejtett jelsz\xF3?"))), tab === "register" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "Elfelejtett jelsz\xF3?"))), tab === "forgot" && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: labelStyle
+  }, "Add meg az e-mail címed, és küldünk egy hivatkozást"), /*#__PURE__*/React.createElement("input", {
+    type: "email",
+    value: form.email,
+    onChange: e => setForm({
+      ...form,
+      email: e.target.value
+    }),
+    placeholder: "pelda@email.hu",
+    style: inputStyle
+  })), tab === "reset" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: labelStyle
+  }, "Új jelszó"), /*#__PURE__*/React.createElement("input", {
+    type: "password",
+    value: form.password,
+    onChange: e => setForm({
+      ...form,
+      password: e.target.value
+    }),
+    placeholder: "Min. 8 karakter",
+    style: inputStyle
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: labelStyle
+  }, "Új jelszó megerősítése"), /*#__PURE__*/React.createElement("input", {
+    type: "password",
+    value: form.password2,
+    onChange: e => setForm({
+      ...form,
+      password2: e.target.value
+    }),
+    placeholder: "••••••••",
+    style: inputStyle
+  }))), tab === "register" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 16
     }
@@ -7024,7 +7119,7 @@ function AuthModal({
       fontFamily: "inherit",
       transition: "background .2s"
     }
-  }, loading ? "⏳ Feldolgozás..." : tab === "login" ? "🔐 Bejelentkezés" : "🌿 Regisztráció"), /*#__PURE__*/React.createElement("div", {
+  }, loading ? "⏳ Feldolgozás..." : tab === "login" ? "🔐 Bejelentkezés" : tab === "forgot" ? "Hivatkozás küldése" : tab === "reset" ? "Új jelszó mentése" : "🌿 Regisztráció"), /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "center",
       marginTop: 14,
@@ -9108,7 +9203,11 @@ function IBDwell() {
     }
   };
   const [user, setUser] = useState(getSavedUser);
-  const [showAuth, setShowAuth] = useState(null);
+  const [showAuth, setShowAuth] = useState(!authLink ? null : authLink.error ? "linkhiba" : authLink.type === "recovery" ? "reset" : null);
+  React.useEffect(() => {
+    if (!authLink || !authLink.token || authLink.type === "recovery") return;
+    supabaseAuth("user", null, authLink.token, "GET").then(u => handleLogin(authUser(u, authLink.token))).catch(() => setShowAuth("linkhiba"));
+  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const isMobile = useIsMobile();
   const handleLogin = u => {
@@ -9448,14 +9547,11 @@ function SupportPage({
   const px = m ? "20px" : "60px";
   const [count, setCount] = useState(null);
   React.useEffect(() => {
-    const URL = "https://tmgbfituchsilqfmspvn.supabase.co";
-    const KEY = "sb_publishable_KcsELYDUXK349esOEYCBLA_vCMzT__c";
-    fetch(URL + "/rest/v1/rpc/member_count", {
+    fetch(SUPABASE_URL + "/rest/v1/rpc/member_count", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        apikey: KEY,
-        Authorization: "Bearer " + KEY
+        apikey: SUPABASE_KEY
       },
       body: "{}"
     }).then(r => r.ok ? r.json() : null).then(d => {
@@ -11310,7 +11406,7 @@ function AdatvedelemPage({
   }, "Az IBDwell az al\xE1bbi harmadik f\xE9l szolg\xE1ltat\xE1sokat veszi ig\xE9nybe:"), [{
     nev: "Supabase",
     cel: "Adatbázis és authentikáció",
-    hely: "EU (Frankfurt)",
+    hely: "EU (Írország)",
     gdpr: "DPA kötve"
   }, {
     nev: "Google Fonts",
