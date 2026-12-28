@@ -7232,7 +7232,7 @@ function ProfilPage({
       color: "rgba(255,255,255,0.7)",
       fontSize: "0.9rem"
     }
-  }, "Szem\xE9lyes adatok, be\xE1ll\xEDt\xE1sok \xE9s el\u0151fizet\xE9s kezel\xE9se"))), /*#__PURE__*/React.createElement("div", {
+  }, "Szem\xE9lyes adatok \xE9s be\xE1ll\xEDt\xE1sok kezel\xE9se"))), /*#__PURE__*/React.createElement("div", {
     style: {
       padding: m ? "16px 16px 40px" : "28px 60px 60px",
       maxWidth: 900,
@@ -11186,7 +11186,7 @@ function AdatvedelemPage({
     style: {
       marginBottom: 0
     }
-  }, /*#__PURE__*/React.createElement("strong", null, "Adatkezel\xE9si nyilv\xE1ntart\xE1si sz\xE1m:"), " NAIH bejelent\xE9s folyamatban")), /*#__PURE__*/React.createElement(Section, {
+  }, /*#__PURE__*/React.createElement("strong", null, "Nyilv\xE1ntart\xE1si sz\xE1m:"), " nincs, mert a GDPR \xF3ta (2018. m\xE1jus 25.) nem kell az adatkezel\xE9st a NAIH-n\xE1l nyilv\xE1ntart\xE1sba vetetni.")), /*#__PURE__*/React.createElement(Section, {
     id: "adatok",
     title: "2. Kezelt szem\xE9lyes adatok k\xF6re",
     emoji: "\uD83D\uDCCA"
@@ -11235,9 +11235,6 @@ function AdatvedelemPage({
     cel: "Regisztráció és fiók kezelés",
     jogalap: "Szerződés teljesítése (GDPR 6. cikk b)"
   }, {
-    cel: "Hírlevél küldés",
-    jogalap: "Hozzájárulás (GDPR 6. cikk a)"
-  }, {
     cel: "Biztonság és visszaélés-megelőzés",
     jogalap: "Jogos érdek (GDPR 6. cikk f)"
   }, {
@@ -11272,7 +11269,7 @@ function AdatvedelemPage({
       flexDirection: "column",
       gap: 8
     }
-  }, [["Felhasználói fiók adatai", "A fiók törlésétől számított 30 nap"], ["Számlázási adatok", "8 év (jogszabályi kötelezettség)"], ["Biztonsági naplók", "90 nap"], ["Hírlevél feliratkozás", "Leiratkozásig"]].map(([k, v]) => /*#__PURE__*/React.createElement("div", {
+  }, [["Felhasználói fiók adatai", "A fiók törlésétől számított 30 nap"], ["Biztonsági naplók", "90 nap"]].map(([k, v]) => /*#__PURE__*/React.createElement("div", {
     key: k,
     style: {
       display: "flex",
@@ -11462,17 +11459,22 @@ function AdatvedelemPage({
   }, {
     nev: "Brevo",
     cel: "Rendszerlevelek küldése (regisztráció megerősítése, jelszó-visszaállítás)",
-    hely: "EU",
-    gdpr: "E-mail-címed és a levél adatai; a megnyitást és a kattintást névtelenül méri"
+    hely: "Főként EU",
+    gdpr: "DPA kötve; a megnyitást és a kattintást névtelenül méri"
+  }, {
+    nev: "Cloudflare",
+    cel: "Domain, az oldal forgalmának továbbítása és védelme",
+    hely: "EU-n kívül is, pl. USA (SCCs alapján)",
+    gdpr: "DPA kötve"
   }, {
     nev: "Google Fonts",
     cel: "Betűtípusok betöltése",
     hely: "USA (SCCs alapján)",
     gdpr: "Minimális adatkezelés"
   }, {
-    nev: "Netlify/Vercel",
+    nev: "Netlify",
     cel: "Webtárhely és CDN",
-    hely: "EU",
+    hely: "EU-n kívül is, pl. USA (SCCs alapján)",
     gdpr: "DPA kötve"
   }].map(f => /*#__PURE__*/React.createElement("div", {
     key: f.nev,
