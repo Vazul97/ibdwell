@@ -7638,102 +7638,110 @@ function ProfilPage({
     }
   }, "\uD83D\uDD10 ", /*#__PURE__*/React.createElement("strong", null, "Adatt\xE1rol\xE1s:"), " A fi\xF3kodhoz tartoz\xF3 nevet \xE9s e-mail c\xEDmet EU-s szerveren t\xE1roljuk, a diagn\xF3zisodat nem k\xE9rj\xFCk. Adataidat soha nem \xE9rt\xE9kes\xEDtj\xFCk, hirdet\xE9si c\xE9lokra nem haszn\xE1ljuk. R\xE9szletek: ", /*#__PURE__*/React.createElement("strong", null, "info@ibdwell.hu"))))));
 }
+const naploNap = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const naploTisztit = lista => {
+  const szam = (v, min, max) => typeof v === "number" && isFinite(v) ? Math.min(max, Math.max(min, v)) : null;
+  const lst = v => Array.isArray(v) ? v.filter(x => typeof x === "string").map(x => x.slice(0, 200)).slice(0, 100) : [];
+  return (Array.isArray(lista) ? lista : []).filter(e => e && typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && !isNaN(new Date(e.date + "T12:00:00")) && szam(e.pain, 1, 10) && szam(e.wc, 0, 50) !== null && szam(e.mood, 1, 10)).map((e, i) => ({
+    id: szam(e.id, 1, Number.MAX_SAFE_INTEGER) || Date.now() + i,
+    date: e.date,
+    pain: szam(e.pain, 1, 10),
+    wc: szam(e.wc, 0, 50),
+    mood: szam(e.mood, 1, 10),
+    energy: szam(e.energy, 0, 10) || 0,
+    bloating: szam(e.bloating, 0, 10) || 0,
+    blood: e.blood === true,
+    notes: typeof e.notes === "string" ? e.notes.slice(0, 5000) : "",
+    foods: lst(e.foods),
+    meds: lst(e.meds),
+    phase: ["remission", "flare", "transition"].includes(e.phase) ? e.phase : "remission",
+    weight: szam(e.weight, 0, 500) || null
+  }));
+};
 function TunetNaploPage({
-  isMobile
+  isMobile,
+  user
 }) {
   const m = isMobile;
   const px = m ? "16px" : "60px";
-  const today = new Date().toISOString().split('T')[0];
-  const [entries, setEntries] = useState([{
-    id: 1,
-    date: "2026-04-28",
-    pain: 3,
-    wc: 4,
-    mood: 4,
-    energy: 3,
-    bloating: 2,
-    blood: false,
-    notes: "Ebéd után jobb lett. Csontlevest ettem.",
-    foods: ["csontleves", "fehér rizs", "banán"],
-    meds: ["mezalazin"],
-    phase: "remission",
-    weight: 72
-  }, {
-    id: 2,
-    date: "2026-04-29",
-    pain: 5,
-    wc: 7,
-    mood: 2,
-    energy: 2,
-    bloating: 4,
-    blood: false,
-    notes: "Reggel rosszabb, kávé után görcs. Kerülöm a kávét.",
-    foods: ["zabkása", "csirke rizzsel", "alma"],
-    meds: ["mezalazin"],
-    phase: "flare",
-    weight: 71.8
-  }, {
-    id: 3,
-    date: "2026-04-30",
-    pain: 4,
-    wc: 6,
-    mood: 3,
-    energy: 3,
-    bloating: 3,
-    blood: false,
-    notes: "Jobb mint tegnap. Jóga segített.",
-    foods: ["rizskása", "lazac rizzsel", "smoothie"],
-    meds: ["mezalazin"],
-    phase: "flare",
-    weight: 71.9
-  }, {
-    id: 4,
-    date: "2026-05-01",
-    pain: 2,
-    wc: 3,
-    mood: 5,
-    energy: 4,
-    bloating: 2,
-    blood: false,
-    notes: "Nagyszerű nap! Sétáltam 30 percet.",
-    foods: ["zabkása", "édesburgonya leves", "csirke"],
-    meds: ["mezalazin"],
-    phase: "remission",
-    weight: 72.1
-  }, {
-    id: 5,
-    date: "2026-05-02",
-    pain: 2,
-    wc: 3,
-    mood: 4,
-    energy: 4,
-    bloating: 1,
-    blood: false,
-    notes: "Stabil. Edzés után picit több görcs de eltűnt.",
-    foods: ["smoothie", "tonhal saláta", "lencse leves"],
-    meds: ["mezalazin"],
-    phase: "remission",
-    weight: 72.2
-  }, {
-    id: 6,
-    date: "2026-05-03",
-    pain: 1,
-    wc: 2,
-    mood: 5,
-    energy: 5,
-    bloating: 1,
-    blood: false,
-    notes: "Legjobb nap hetekben! Kerékpároztam 45 percet.",
-    foods: ["lazac toast", "buddha tál", "chia puding"],
-    meds: ["mezalazin"],
-    phase: "remission",
-    weight: 72.3
-  }]);
-  const [view, setView] = useState("dashboard"); // dashboard | add | history | trends
-  const [form, setForm] = useState({
-    date: today,
+  const today = naploNap(new Date());
+  const kulcs = "ibdwell_naplo_" + (user && user.id ? user.id : "vendeg");
+  const betolt = () => {
+    try {
+      const l = JSON.parse(localStorage.getItem(kulcs) || "[]");
+      return naploTisztit(l);
+    } catch (e) {
+      return [];
+    }
+  };
+  const [entries, setEntries] = useState(betolt);
+  const [mentesHiba, setMentesHiba] = useState(false);
+  const tarol = lista => {
+    try {
+      if (lista.length) localStorage.setItem(kulcs, JSON.stringify(lista));else localStorage.removeItem(kulcs);
+      setMentesHiba(false);
+    } catch (e) {
+      setMentesHiba(true);
+      return false;
+    }
+    setEntries(lista);
+    try {
+      if (lista.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    } catch (e) {}
+    return true;
+  };
+  const mentesKulcs = kulcs.replace("naplo_", "naplomentes_");
+  const [utolsoMentes, setUtolsoMentes] = useState(() => {
+    try {
+      return localStorage.getItem(mentesKulcs) || "";
+    } catch (e) {
+      return "";
+    }
+  });
+  const [uzenet, setUzenet] = useState("");
+  const biztonsagiMentes = () => {
+    const blob = new Blob([JSON.stringify({
+      tipus: "ibdwell-naplo",
+      verzio: 1,
+      bejegyzesek: betolt()
+    }, null, 1)], {
+      type: "application/json"
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ibdwell-naplo-mentes-${today}.json`;
+    a.click();
+    try {
+      localStorage.setItem(mentesKulcs, today);
+    } catch (e) {}
+    setUtolsoMentes(today);
+    setUzenet("A mentés elkészült. Tedd el biztos helyre: a fájlt bárki el tudja olvasni, aki hozzáfér.");
+  };
+  const visszatolt = async ev => {
+    const f = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!f) return;
+    let uj;
+    try {
+      const adat = JSON.parse(await f.text());
+      if (adat.tipus !== "ibdwell-naplo") throw new Error("tipus");
+      uj = naploTisztit(adat.bejegyzesek);
+    } catch (e) {
+      setUzenet("Ezt a fájlt nem tudom visszatölteni. A „Biztonsági mentés” gombbal készült .json fájlt válaszd ki.");
+      return;
+    }
+    const megvan = betolt();
+    const napok = new Set(megvan.map(e => e.date));
+    const hianyzo = uj.filter(e => !napok.has(e.date) && napok.add(e.date));
+    const lista = [...megvan, ...hianyzo].sort((a, b) => a.date.localeCompare(b.date));
+    if (hianyzo.length && !tarol(lista)) return;
+    setForm(formNapra(today, lista));
+    setUzenet(hianyzo.length ? `${hianyzo.length} bejegyzést visszatöltöttem. Ami már megvolt, ahhoz nem nyúltam.` : "Ebben a fájlban nincs olyan nap, ami hiányzott volna a naplódból.");
+  };
+  const uresForm = date => ({
+    date,
     pain: 0,
-    wc: 0,
+    wc: null,
     mood: 0,
     energy: 0,
     bloating: 0,
@@ -7744,6 +7752,16 @@ function TunetNaploPage({
     phase: "remission",
     weight: ""
   });
+  const formNapra = (date, lista) => {
+    const van = lista.find(e => e.date === date);
+    return van ? {
+      ...uresForm(date),
+      ...van,
+      weight: van.weight || ""
+    } : uresForm(date);
+  };
+  const [view, setView] = useState("dashboard"); // dashboard | add | history | trends
+  const [form, setForm] = useState(() => formNapra(today, entries));
   const [foodInput, setFoodInput] = useState("");
   const [medInput, setMedInput] = useState("");
   const [saved, setSaved] = useState(false);
@@ -7753,36 +7771,52 @@ function TunetNaploPage({
   const avgWC7 = (entries.slice(-7).reduce((s, e) => s + e.wc, 0) / Math.min(entries.length, 7)).toFixed(1);
   const avgMood7 = (entries.slice(-7).reduce((s, e) => s + e.mood, 0) / Math.min(entries.length, 7)).toFixed(1);
   const remissionDays = entries.filter(e => e.phase === "remission").length;
+  const kitoltve = !!(form.date && form.pain && form.wc !== null && form.mood);
   const saveEntry = () => {
-    if (!form.pain || !form.wc || !form.mood) return;
+    if (!kitoltve) return;
     const newEntry = {
       ...form,
-      id: Date.now(),
+      id: form.id || Date.now(),
       weight: form.weight ? parseFloat(form.weight) : null
     };
-    setEntries(prev => {
-      const filtered = prev.filter(e => e.date !== form.date);
-      return [...filtered, newEntry].sort((a, b) => a.date.localeCompare(b.date));
-    });
+    const lista = [...betolt().filter(e => e.date !== form.date), newEntry].sort((a, b) => a.date.localeCompare(b.date));
+    if (!tarol(lista)) return;
+    setSelectedEntry(null);
     setSaved(true);
     setTimeout(() => {
       setSaved(false);
       setView("dashboard");
     }, 1200);
-    setForm({
-      date: today,
-      pain: 0,
-      wc: 0,
-      mood: 0,
-      energy: 0,
-      bloating: 0,
-      blood: false,
-      notes: "",
-      foods: [],
-      meds: [],
-      phase: "remission",
-      weight: ""
+    setForm(formNapra(today, lista));
+  };
+  const torolEntry = e => {
+    if (!window.confirm(`Biztosan törlöd a(z) ${e.date} napi bejegyzést? Nem lehet visszahozni.`)) return;
+    const lista = betolt().filter(x => x.date !== e.date);
+    if (!tarol(lista)) return;
+    setSelectedEntry(null);
+    setForm(formNapra(today, lista));
+  };
+  const torolMind = () => {
+    if (!window.confirm("Biztosan törlöd a teljes tünetnaplót erről az eszközről? Nem lehet visszahozni.")) return;
+    if (!tarol([])) return;
+    try {
+      localStorage.removeItem(mentesKulcs);
+    } catch (e) {}
+    setUtolsoMentes("");
+    setUzenet("");
+    setSelectedEntry(null);
+    setForm(uresForm(today));
+  };
+  const letolt = () => {
+    const sor = e => [`${e.date}: Fájdalom ${e.pain}/10`, `WC ${e.wc}x`, `Hangulat ${e.mood}/10`, e.energy ? `Energia ${e.energy}/10` : "", e.bloating ? `Puffadás ${e.bloating}/10` : "", e.blood ? "VÉRES SZÉK" : "", phaseText(e.phase).replace(/^\S+\s/, ""), e.weight ? `Súly ${e.weight} kg` : "", e.foods.length ? `Ételek: ${e.foods.join(", ")}` : "", e.meds.length ? `Gyógyszerek: ${e.meds.join(", ")}` : "", e.notes ? `Megjegyzés: ${e.notes}` : ""].filter(Boolean).join(" | ");
+    const text = `IBDwell Tünetnapló összefoglaló\n${new Date().toLocaleDateString("hu-HU")}\n\nÁtlagok az utolsó ${Math.min(entries.length, 7)} bejegyzésből:\nFájdalom: ${avgPain7}/10\nNapi WC: ${avgWC7}x\nHangulat: ${avgMood7}/10\nRemissziós napok: ${remissionDays}/${entries.length}\n\nÖsszes bejegyzés:\n${entries.map(sor).join("\n")}`;
+    const blob = new Blob([text], {
+      type: "text/plain;charset=utf-8"
     });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ibdwell-naplo.txt";
+    a.click();
   };
   const ScoreBtn = ({
     val,
@@ -7927,7 +7961,7 @@ function TunetNaploPage({
       lineHeight: 1.6,
       maxWidth: 500
     }
-  }, "K\xF6vesd nyomon t\xFCneteidet, azonos\xEDtsd a triggereket \xE9s figyeld a fejl\u0151d\xE9st. Minden bejegyz\xE9s k\xF6zelebb visz a t\xF6k\xE9letes kezel\xE9si tervhez.")), /*#__PURE__*/React.createElement("div", {
+  }, "K\xF6vesd nyomon t\xFCneteidet, azonos\xEDtsd a triggereket \xE9s figyeld a fejl\u0151d\xE9st. \xCDgy az orvosodnak is pontosabban el tudod mondani, hogy vagy.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 10,
@@ -7966,7 +8000,146 @@ function TunetNaploPage({
       maxWidth: 1100,
       margin: "0 auto"
     }
-  }, view === "dashboard" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#eff6ff",
+      border: "1px solid #bfdbfe",
+      borderRadius: 12,
+      padding: "12px 16px",
+      marginBottom: 20,
+      fontSize: "0.82rem",
+      color: "#1e3a5f",
+      lineHeight: 1.6
+    }
+  }, "🔒 ", /*#__PURE__*/React.createElement("strong", null, "A naplód csak ezen az eszközön, ebben a böngészőben van."), " Mi nem látjuk, és más eszközön nem jelenik meg. Aki ezt a böngészőt használja, hozzáférhet. Ha törlöd a böngésző adatait, elvész; iPhone-on és Safariban akkor is, ha sokáig nem nyitod meg az oldalt. Ezért időnként készíts biztonsági mentést: a fájlt másik telefonon vagy gépen is visszatöltheted.", !(user && user.id) && " Most belépés nélkül írsz: ha belépsz, a fiókodnak külön naplója lesz.", /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      marginTop: 10
+    }
+  }, entries.length > 0 && /*#__PURE__*/React.createElement("button", {
+    onClick: biztonsagiMentes,
+    style: {
+      background: "white",
+      border: "1px solid #d1d5db",
+      borderRadius: 100,
+      padding: "8px 14px",
+      fontSize: "0.78rem",
+      cursor: "pointer",
+      fontFamily: "inherit",
+      color: "#2d6a4f"
+    }
+  }, "💾 Biztonsági mentés"), /*#__PURE__*/React.createElement("label", {
+    style: {
+      background: "white",
+      border: "1px solid #d1d5db",
+      borderRadius: 100,
+      padding: "8px 14px",
+      fontSize: "0.78rem",
+      cursor: "pointer",
+      fontFamily: "inherit",
+      color: "#2d6a4f",
+      position: "relative",
+      overflow: "hidden"
+    }
+  }, "📂 Visszatöltés", /*#__PURE__*/React.createElement("input", {
+    type: "file",
+    accept: ".json,application/json",
+    "aria-label": "Biztonsági mentés visszatöltése",
+    onChange: visszatolt,
+    style: {
+      position: "absolute",
+      inset: 0,
+      opacity: 0,
+      cursor: "pointer"
+    }
+  })), entries.length > 0 && /*#__PURE__*/React.createElement("button", {
+    onClick: letolt,
+    style: {
+      background: "white",
+      border: "1px solid #d1d5db",
+      borderRadius: 100,
+      padding: "8px 14px",
+      fontSize: "0.78rem",
+      cursor: "pointer",
+      fontFamily: "inherit",
+      color: "#2d6a4f"
+    }
+  }, "⬇️ Letöltés az orvosnak"), entries.length > 0 && /*#__PURE__*/React.createElement("button", {
+    onClick: torolMind,
+    style: {
+      background: "white",
+      border: "1px solid #d1d5db",
+      borderRadius: 100,
+      padding: "8px 14px",
+      fontSize: "0.78rem",
+      cursor: "pointer",
+      fontFamily: "inherit",
+      color: "#991b1b"
+    }
+  }, "Teljes napló törlése")), entries.length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8,
+      fontSize: "0.76rem"
+    }
+  }, utolsoMentes ? "Utolsó biztonsági mentés: " + utolsoMentes : "Még nem készült biztonsági mentés."), uzenet && /*#__PURE__*/React.createElement("div", {
+    role: "status",
+    style: {
+      marginTop: 8,
+      fontWeight: 600
+    }
+  }, uzenet)), mentesHiba && /*#__PURE__*/React.createElement("div", {
+    role: "alert",
+    style: {
+      background: "#fee2e2",
+      border: "1px solid #fca5a5",
+      borderRadius: 12,
+      padding: "12px 16px",
+      marginBottom: 20,
+      fontSize: "0.84rem",
+      color: "#991b1b"
+    }
+  }, "Nem sikerült a mentés, mert a böngésző nem engedi az adattárolást, vagy megtelt a tárhely. Próbáld meg nem privát ablakban."), view !== "add" && entries.length === 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "white",
+      borderRadius: 18,
+      padding: "40px 24px",
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: "2.4rem",
+      marginBottom: 10
+    }
+  }, "📓"), /*#__PURE__*/React.createElement("h3", {
+    style: {
+      fontFamily: "'Playfair Display',serif",
+      fontSize: "1.2rem",
+      color: "#1a3d2b",
+      marginBottom: 8
+    }
+  }, "Még nincs bejegyzésed"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: "0.88rem",
+      color: "#6b8f71",
+      lineHeight: 1.6,
+      marginBottom: 18
+    }
+  }, "Az első bejegyzés után itt látod az átlagaidat és a trendeket."), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setView("add"),
+    style: {
+      background: "#2d6a4f",
+      color: "white",
+      border: "none",
+      padding: "12px 24px",
+      borderRadius: 100,
+      fontWeight: 600,
+      fontSize: "0.9rem",
+      cursor: "pointer",
+      fontFamily: "inherit"
+    }
+  }, "+ Első bejegyzés")), view === "dashboard" && entries.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: m ? "repeat(2,1fr)" : "repeat(4,1fr)",
@@ -7976,15 +8149,15 @@ function TunetNaploPage({
   }, [{
     label: "Utolsó fájdalom",
     val: (latestEntry === null || latestEntry === void 0 ? void 0 : latestEntry.pain) + "/10",
-    sub: "tegnap",
+    sub: latestEntry ? latestEntry.date : "",
     color: "#fee2e2",
     icon: "😣",
     barColor: "#ef4444",
     barVal: (latestEntry === null || latestEntry === void 0 ? void 0 : latestEntry.pain) || 0
   }, {
-    label: "WC / nap (7 napos átlag)",
+    label: "WC / nap",
     val: avgWC7 + "x",
-    sub: "napi átlag",
+    sub: "utolsó 7 bejegyzés átlaga",
     color: "#fef3c7",
     icon: "🚽",
     barColor: "#f59e0b",
@@ -7993,7 +8166,7 @@ function TunetNaploPage({
   }, {
     label: "Hangulat átlag",
     val: avgMood7 + "/10",
-    sub: "7 napos",
+    sub: "utolsó 7 bejegyzés átlaga",
     color: "#d1fae5",
     icon: "😊",
     barColor: "#22c55e",
@@ -8104,7 +8277,7 @@ function TunetNaploPage({
   }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - 6 + i);
-    const ds = d.toISOString().split('T')[0];
+    const ds = naploNap(d);
     const entry = entries.find(e => e.date === ds);
     const dayName = d.toLocaleDateString("hu-HU", {
       weekday: "short"
@@ -8242,12 +8415,12 @@ function TunetNaploPage({
     c: "#22c55e"
   }, {
     l: "Energia",
-    v: selectedEntry.energy,
+    v: selectedEntry.energy || "–",
     max: 10,
     c: "#3b82f6"
   }, {
     l: "Puffadás",
-    v: selectedEntry.bloating,
+    v: selectedEntry.bloating || "–",
     max: 10,
     c: "#a78bfa"
   }].map(m => /*#__PURE__*/React.createElement("div", {
@@ -8317,7 +8490,7 @@ function TunetNaploPage({
       color: "#991b1b",
       fontWeight: 500
     }
-  }, "\u26A0\uFE0F V\xE9res sz\xE9k jelz\xE9se \u2013 k\xE9rj\xFCk fordulj orvoshoz ha ez folyamatos!")), /*#__PURE__*/React.createElement("div", {
+  }, "\u26A0\uFE0F V\xE9res sz\xE9ket jel\xF6lt\xE9l: sz\xF3lj r\xF3la a kezel\u0151orvosodnak. Ha sok a v\xE9r, sz\xE9d\xFClsz vagy er\u0151s f\xE1jdalmad van, h\xEDvd a 112-t.")), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "linear-gradient(135deg,#d8f3dc,#b7e4c7)",
       borderRadius: 16,
@@ -8338,19 +8511,19 @@ function TunetNaploPage({
     }
   }, [parseFloat(avgPain7) > 5 ? {
     t: "Magasabb fájdalomszint",
-    d: "Az átlagos fájdalomod 5 felett van – érdemes megemlíteni az orvosodon.",
+    d: "Az átlagos fájdalomod 5 felett van – érdemes megemlíteni az orvosodnak.",
     c: "#fee2e2"
   } : {
-    t: "Fájdalom kontroll",
-    d: "Az átlagos fájdalomszinted az elmúlt héten alacsony. Így tartsd!",
+    t: "Fájdalomszint",
+    d: "Az utolsó bejegyzéseid alapján az átlagos fájdalmad legfeljebb 5/10.",
     c: "#d1fae5"
   }, parseFloat(avgWC7) > 6 ? {
-    t: "Magas WC szám",
-    d: "Napi " + avgWC7 + " alkalom az átlag – ez magasabb a normálnál. Figyeld az étrendet.",
+    t: "Gyakori WC-használat",
+    d: "Napi " + avgWC7 + " alkalom az átlag – érdemes megemlíteni az orvosodnak.",
     c: "#fef3c7"
   } : {
-    t: "Stabil bélmozgás",
-    d: "A WC szám az elmúlt héten normál tartományban volt.",
+    t: "WC-használat",
+    d: "Napi " + avgWC7 + " alkalom az átlag. Ha ez neked több a megszokottnál, szólj az orvosodnak.",
     c: "#d1fae5"
   }].map(tip => /*#__PURE__*/React.createElement("div", {
     key: tip.t,
@@ -8397,7 +8570,7 @@ function TunetNaploPage({
     style: {
       color: "#6b8f71"
     }
-  }, "Visszanavig\xE1l\xE1s a dashboardra...")) : /*#__PURE__*/React.createElement("div", {
+  }, "Mindj\xE1rt visszaviszlek az \xF6sszegz\xE9shez.")) : /*#__PURE__*/React.createElement("div", {
     style: {
       background: "white",
       borderRadius: 20,
@@ -8411,7 +8584,7 @@ function TunetNaploPage({
       color: "#1a3d2b",
       marginBottom: 20
     }
-  }, "\u2795 Napi bejegyz\xE9s r\xF6gz\xEDt\xE9se"), /*#__PURE__*/React.createElement("div", {
+  }, form.id ? "\u270F\uFE0F Bejegyz\xE9s szerkeszt\xE9se" : "\u2795 Napi bejegyz\xE9s r\xF6gz\xEDt\xE9se"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "1fr 1fr",
@@ -8429,10 +8602,14 @@ function TunetNaploPage({
   }, "\uD83D\uDCC5 D\xE1tum"), /*#__PURE__*/React.createElement("input", {
     type: "date",
     value: form.date,
-    onChange: e => setForm({
-      ...form,
-      date: e.target.value
-    }),
+    max: today,
+    onChange: e => {
+      const d = e.target.value;
+      setForm(form.id || entries.some(x => x.date === d) ? formNapra(d, entries) : {
+        ...form,
+        date: d
+      });
+    },
     style: {
       width: "100%",
       padding: "10px 14px",
@@ -8524,8 +8701,8 @@ function TunetNaploPage({
       flexWrap: "wrap"
     }
   }, Array.from({
-    length: s.max || 10
-  }, (_, i) => i + 1).map(v => /*#__PURE__*/React.createElement(ScoreBtn, {
+    length: s.key === "wc" ? 16 : 10
+  }, (_, i) => s.key === "wc" ? i : i + 1).map(v => /*#__PURE__*/React.createElement(ScoreBtn, {
     key: v,
     val: v,
     current: form[s.key],
@@ -8865,28 +9042,28 @@ function TunetNaploPage({
     }
   })), /*#__PURE__*/React.createElement("button", {
     onClick: saveEntry,
-    disabled: !form.pain || !form.wc || !form.mood,
+    disabled: !kitoltve,
     style: {
       width: "100%",
       padding: "14px",
       borderRadius: 12,
-      background: form.pain && form.wc && form.mood ? "#2d6a4f" : "#d1d5db",
+      background: kitoltve ? "#2d6a4f" : "#d1d5db",
       color: "white",
       border: "none",
       fontWeight: 600,
       fontSize: "1rem",
-      cursor: form.pain && form.wc && form.mood ? "pointer" : "not-allowed",
+      cursor: kitoltve ? "pointer" : "not-allowed",
       fontFamily: "inherit",
       transition: "background .2s"
     }
-  }, "\uD83D\uDCBE Bejegyz\xE9s ment\xE9se"), (!form.pain || !form.wc || !form.mood) && /*#__PURE__*/React.createElement("p", {
+  }, "\uD83D\uDCBE Bejegyz\xE9s ment\xE9se"), (!kitoltve) && /*#__PURE__*/React.createElement("p", {
     style: {
       textAlign: "center",
       fontSize: "0.78rem",
       color: "#9ca3af",
       marginTop: 8
     }
-  }, "* F\xE1jdalom, WC sz\xE1m \xE9s hangulat k\xF6telez\u0151"))), view === "history" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "* F\xE1jdalom, WC sz\xE1m \xE9s hangulat k\xF6telez\u0151"))), view === "history" && entries.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       justifyContent: "space-between",
@@ -8965,7 +9142,7 @@ function TunetNaploPage({
       flexWrap: "wrap",
       marginBottom: 8
     }
-  }, [["😣 Fájdalom", e.pain + "/10", "#ef4444"], ["🚽 WC", e.wc + "x", "#f59e0b"], ["😊 Hangulat", e.mood + "/10", "#22c55e"], ["⚡ Energia", e.energy + "/10", "#3b82f6"], ["💨 Puffadás", e.bloating + "/10", "#a78bfa"]].map(([l, v, c]) => /*#__PURE__*/React.createElement("div", {
+  }, [["😣 Fájdalom", e.pain + "/10", "#ef4444"], ["🚽 WC", e.wc + "x", "#f59e0b"], ["😊 Hangulat", e.mood + "/10", "#22c55e"], ["⚡ Energia", e.energy ? e.energy + "/10" : "–", "#3b82f6"], ["💨 Puffadás", e.bloating ? e.bloating + "/10" : "–", "#a78bfa"]].map(([l, v, c]) => /*#__PURE__*/React.createElement("div", {
     key: l,
     style: {
       display: "flex",
@@ -9019,7 +9196,40 @@ function TunetNaploPage({
       fontStyle: "italic",
       lineHeight: 1.4
     }
-  }, "\u201E", e.notes.slice(0, 80), e.notes.length > 80 ? "..." : "", "\"")), e.weight && /*#__PURE__*/React.createElement("div", {
+  }, "\u201E", e.notes.slice(0, 80), e.notes.length > 80 ? "..." : "", "\""), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => {
+      setForm(formNapra(e.date, entries));
+      setView("add");
+    },
+    style: {
+      background: "white",
+      border: "1px solid #d1d5db",
+      borderRadius: 100,
+      padding: "6px 14px",
+      fontSize: "0.76rem",
+      cursor: "pointer",
+      fontFamily: "inherit",
+      color: "#2d6a4f"
+    }
+  }, "Szerkesztés"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => torolEntry(e),
+    style: {
+      background: "white",
+      border: "1px solid #d1d5db",
+      borderRadius: 100,
+      padding: "6px 14px",
+      fontSize: "0.76rem",
+      cursor: "pointer",
+      fontFamily: "inherit",
+      color: "#991b1b"
+    }
+  }, "Törlés"))), e.weight && /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "center",
       background: "#f8f5ef",
@@ -9037,7 +9247,7 @@ function TunetNaploPage({
       fontWeight: 700,
       color: "#1a3d2b"
     }
-  }, e.weight, " kg")))))), view === "trends" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+  }, e.weight, " kg")))))), view === "trends" && entries.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
     style: {
       fontFamily: "'Playfair Display',serif",
       fontSize: "1.2rem",
@@ -9077,9 +9287,10 @@ function TunetNaploPage({
     max: 10
   }].map(chart => {
     var _entries$Math$max;
-    const data = entries.slice(-14).map(e => e[chart.key]);
-    const avg = (data.reduce((s, v) => s + v, 0) / data.length).toFixed(1);
-    const trend = data.length > 1 ? data[data.length - 1] - data[0] : 0;
+    const data = entries.slice(-14).map(e => e[chart.key]).filter(v => chart.key === "wc" || v > 0);
+    const avg = data.length ? (data.reduce((s, v) => s + v, 0) / data.length).toFixed(1) : "–";
+    const valt = data.length > 1 ? data[data.length - 1] - data[0] : 0;
+    const trend = chart.key === "mood" || chart.key === "energy" ? -valt : valt;
     return /*#__PURE__*/React.createElement("div", {
       key: chart.label,
       style: {
@@ -9122,7 +9333,7 @@ function TunetNaploPage({
         fontSize: "0.7rem",
         color: trend < 0 ? "#22c55e" : trend > 0 ? "#ef4444" : "#9ca3af"
       }
-    }, trend < 0 ? "↓ Javul" : trend > 0 ? "↑ Romlik" : "→ Stabil"))), /*#__PURE__*/React.createElement(SparkLine, {
+    }, chart.key === "wc" ? valt < 0 ? "↓ Csökken" : valt > 0 ? "↑ Nő" : "→ Stabil" : (valt < 0 ? "↓ " : valt > 0 ? "↑ " : "→ ") + (trend < 0 ? "Javul" : trend > 0 ? "Romlik" : "Stabil")))), /*#__PURE__*/React.createElement(SparkLine, {
       data: data,
       color: chart.color,
       max: chart.max
@@ -9134,7 +9345,7 @@ function TunetNaploPage({
         color: "#9ca3af",
         marginTop: 4
       }
-    }, /*#__PURE__*/React.createElement("span", null, (_entries$Math$max = entries[Math.max(0, entries.length - 14)]) === null || _entries$Math$max === void 0 || (_entries$Math$max = _entries$Math$max.date) === null || _entries$Math$max === void 0 ? void 0 : _entries$Math$max.slice(5)), /*#__PURE__*/React.createElement("span", null, "Ma")));
+    }, /*#__PURE__*/React.createElement("span", null, (_entries$Math$max = entries[Math.max(0, entries.length - 14)]) === null || _entries$Math$max === void 0 || (_entries$Math$max = _entries$Math$max.date) === null || _entries$Math$max === void 0 ? void 0 : _entries$Math$max.slice(5)), /*#__PURE__*/React.createElement("span", null, latestEntry ? latestEntry.date.slice(5) : "")));
   })), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "white",
@@ -9225,16 +9436,7 @@ function TunetNaploPage({
       color: "#b7e4c7"
     }
   }, remissionDays), ".")), /*#__PURE__*/React.createElement("button", {
-    onClick: () => {
-      const text = `IBDwell Tünetnapló összefoglaló\n${new Date().toLocaleDateString("hu-HU")}\n\nÁtlagos fájdalom (7 nap): ${avgPain7}/10\nNapi WC átlag (7 nap): ${avgWC7}x\nHangulat átlag: ${avgMood7}/10\nRemissziós napok: ${remissionDays}/${entries.length}\n\nUtolsó 7 bejegyzés:\n${entries.slice(-7).map(e => `${e.date}: Fájdalom ${e.pain}/10, WC ${e.wc}x, Hangulat ${e.mood}/10${e.notes ? ", " + e.notes : ""}`).join("\n")}`;
-      const blob = new Blob([text], {
-        type: "text/plain"
-      });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "ibdwell-naplo.txt";
-      a.click();
-    },
+    onClick: letolt,
     style: {
       background: "white",
       color: "#1a3d2b",
@@ -9588,6 +9790,8 @@ function IBDwell() {
   }), page === "kozosseg" && /*#__PURE__*/React.createElement(KozossegPage, {
     isMobile: isMobile
   }), page === "naplo" && /*#__PURE__*/React.createElement(TunetNaploPage, {
+    key: user && user.id || "vendeg",
+    user: user,
     isMobile: isMobile
   }), page === "adokedvezmeny" && /*#__PURE__*/React.createElement(AdokedvezmenyPage, {
     isMobile: isMobile
@@ -11220,7 +11424,7 @@ function AdatvedelemPage({
       fontSize: "0.83rem",
       color: "#065f46"
     }
-  }, "Egészségügyi adatot nem kérünk: a regisztrációnál nem kell megadnod a diagnózisodat vagy a gyógyszereidet. A tünetnaplóba írt bejegyzések nem kerülnek a szerverünkre, és az oldal bezárásakor vagy újratöltésekor elvesznek.")), /*#__PURE__*/React.createElement(Section, {
+  }, "Egészségügyi adatot nem kérünk: a regisztrációnál nem kell megadnod a diagnózisodat vagy a gyógyszereidet. A tünetnaplóba írt bejegyzések nem kerülnek a szerverünkre: csak a saját eszközödön, a böngésződben tárolódnak, és ott bármikor törölheted őket.")), /*#__PURE__*/React.createElement(Section, {
     id: "celjog",
     title: "3. Az adatkezel\xE9s c\xE9lja \xE9s jogalapja",
     emoji: "\uD83C\uDFAF"
@@ -11386,27 +11590,22 @@ function AdatvedelemPage({
     style: {
       marginBottom: 12
     }
-  }, "Az IBDwell a k\xF6vetkez\u0151 s\xFCtiket haszn\xE1lja:"), /*#__PURE__*/React.createElement("div", {
+  }, "Az IBDwell nem haszn\xE1l rekl\xE1m- \xE9s statisztikai s\xFCtiket. A k\xF6vetkez\u0151ket t\xE1rolja a b\xF6ng\xE9sz\u0151dben:"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
       gap: 8
     }
   }, [{
-    tipus: "Munkamenet sütik",
-    cel: "A bejelentkezési állapot fenntartása",
-    idotartam: "Böngésző bezárásáig",
+    tipus: "Bejelentkezési adatok",
+    cel: "Hogy ne kelljen minden alkalommal újra belépned",
+    idotartam: "Kijelentkezésig",
     kotelezo: "Kötelező"
   }, {
-    tipus: "Preferencia sütik",
-    cel: "Nyelv és megjelenési beállítások tárolása",
-    idotartam: "1 év",
-    kotelezo: "Opcionális"
-  }, {
-    tipus: "Analitikai sütik",
-    cel: "Névtelen látogatási statisztikák (pl. Plausible)",
-    idotartam: "1 év",
-    kotelezo: "Opcionális"
+    tipus: "Tünetnapló",
+    cel: "A bejegyzéseid megőrzése a saját eszközödön; nekünk nem küldjük el",
+    idotartam: "Amíg te vagy a böngésződ nem törli",
+    kotelezo: "Csak ha használod"
   }].map(s => /*#__PURE__*/React.createElement("div", {
     key: s.tipus,
     style: {
