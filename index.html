@@ -17,6 +17,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<style>
+.ft-hatter{position:fixed;inset:0;z-index:2000;background:rgba(10,25,16,.6);overflow:auto;padding:16px;display:flex}
+.ft-doboz{font-family:'DM Sans',sans-serif;margin:auto;background:white;border-radius:18px;padding:24px;width:100%;max-width:480px;color:#1a2e1f;font-size:.92rem;line-height:1.55;outline:none}
+.ft-doboz h2{font-family:'Playfair Display',serif;color:#1a3d2b;margin:0 0 10px;font-size:1.4rem}.ft-doboz p{margin:0 0 10px}.ft-doboz ul{margin:0 0 14px;padding-left:20px}
+.ft-ment{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;margin-bottom:16px}.ft-ment p:last-child{margin:8px 0 0;font-weight:600}.ft-ment p:empty{display:none}
+.ft-mezo{display:block;font-weight:600;margin-bottom:12px}.ft-mezo input{display:block;width:100%;margin-top:6px;min-height:46px;padding:10px 12px;border:1px solid #6b7280;border-radius:10px;font-family:inherit}
+.ft-pipa{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}.ft-pipa input{width:20px;height:20px;flex-shrink:0;margin:1px 0 0}
+.ft-hiba{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px 12px}
+.ft-gombok{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.ft-gomb{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:100px;border:1px solid #6b7280;background:white;color:#1a3d2b;cursor:pointer}.ft-gomb:disabled{opacity:.5;cursor:default}
+.ft-piros{background:#b91c1c;border-color:#b91c1c;color:white}.ft-zold{background:#1a3d2b;border-color:#1a3d2b;color:white}
+</style>
 <style>* {box-sizing:border-box;} body {margin:0;padding:0;overflow-x:hidden;-webkit-tap-highlight-color:transparent;} input,textarea {font-size:16px!important;}
 .sg{min-height:100vh;background:#f8f5ef;color:#1a2e1f}
 .sg-fej{background:linear-gradient(160deg,#1a3d2b 0%,#2d6a4f 60%,#3d8b67 100%);color:white;padding:72px 60px 36px}
@@ -7192,9 +7204,212 @@ function AuthModal({
     }
   }, "Jelentkezz be!")))))));
 }
+// Saját fiók törlése: jelszóval megerősítve; a szerveren a fiok_torlese() függvény végzi.
+const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_"];
+const helyiLista = kulcs => {
+  try {
+    const l = JSON.parse(localStorage.getItem(kulcs) || "[]");
+    return Array.isArray(l) ? l : [];
+  } catch (e) {
+    return [];
+  }
+};
+function FiokTorles({
+  user,
+  onUser,
+  onBezar,
+  onTorolve
+}) {
+  const h = React.createElement;
+  const [jelszo, setJelszo] = useState("");
+  const [ertem, setErtem] = useState(false);
+  const [allapot, setAllapot] = useState("ker"); // ker | fut | kesz
+  const [hiba, setHiba] = useState("");
+  const [mentve, setMentve] = useState("");
+  const doboz = React.useRef(null);
+  const zar = () => {
+    if (allapot === "fut") return;
+    if (allapot === "kesz") onTorolve();else onBezar();
+  };
+  const zarRef = React.useRef(zar);
+  zarRef.current = zar;
+  React.useEffect(() => {
+    const elozo = document.activeElement;
+    const f = e => {
+      if (e.key === "Escape") return zarRef.current();
+      if (e.key !== "Tab" || !doboz.current) return;
+      const l = [...doboz.current.querySelectorAll("button:not(:disabled),input:not(:disabled)")];
+      if (!l.length) return;
+      const kint = !doboz.current.contains(document.activeElement);
+      if (e.shiftKey && (kint || document.activeElement === l[0] || document.activeElement === doboz.current)) {
+        e.preventDefault();
+        l[l.length - 1].focus();
+      } else if (!e.shiftKey && (kint || document.activeElement === l[l.length - 1])) {
+        e.preventDefault();
+        l[0].focus();
+      }
+    };
+    window.addEventListener("keydown", f);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", f);
+      document.body.style.overflow = "";
+      if (elozo && elozo.focus) elozo.focus();
+    };
+  }, []);
+  React.useEffect(() => {
+    if (doboz.current) doboz.current.focus();
+  }, [allapot === "kesz"]);
+  const naploMentes = async () => {
+    setHiba("");
+    let lista = naploTisztit(helyiLista("ibdwell_naplo_" + user.id));
+    const kerdesek = kerdesTisztit(helyiLista("ibdwell_kerdesek_" + user.id));
+    let teljes = true;
+    try {
+      const sorok = await naploLekeres({
+        user,
+        onUser
+      });
+      let torolt = {};
+      try {
+        torolt = JSON.parse(localStorage.getItem("ibdwell_naplotorolt_" + user.id) || "{}") || {};
+      } catch (e) {}
+      lista = naploOsszefesul(lista, torolt, sorok).lista;
+    } catch (e) {
+      teljes = false;
+    }
+    if (!lista.length && !kerdesek.length) {
+      setMentve(teljes ? "Nincs naplóbejegyzésed vagy kérdésed, amit menteni kellene." : "Ezen az eszközön nincs mit menteni. A szervert most nem értük el, próbáld újra később.");
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify({
+      tipus: "ibdwell-naplo",
+      verzio: 1,
+      bejegyzesek: lista,
+      kerdesek
+    }, null, 1)], {
+      type: "application/json"
+    }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ibdwell-naplo-mentes-${naploNap(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMentve(`Elkészült a mentés (${lista.length} bejegyzés, ${kerdesek.length} kérdés). ` + (teljes ? "" : "A szervert most nem értük el, ezért csak az ezen az eszközön lévő adatok vannak benne. ") + "Mielőtt továbbmész, nézd meg, hogy tényleg letöltődött-e.");
+  };
+  const torles = async e => {
+    e.preventDefault();
+    if (!jelszo || !ertem || allapot !== "ker") return;
+    setHiba("");
+    setAllapot("fut");
+    try {
+      const be = await supabaseAuth("token?grant_type=password", {
+        email: user.email,
+        password: jelszo
+      }).catch(x => {
+        throw x.status === 400 ? new Error("Hibás jelszó. A fiókod nem törlődött.") : x;
+      });
+      if (!be.user || be.user.id !== user.id) throw new Error("A belépés nem ehhez a fiókhoz tartozik. A fiókod nem törlődött.");
+      let res;
+      try {
+        res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/fiok_torlese`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + be.access_token
+          },
+          body: "{}"
+        });
+      } catch (x) {
+        throw new Error("Megszakadt a kapcsolat, ezért nem biztos, hogy a törlés megtörtént. Próbáld újra! Ha a jelszavadat már nem fogadja el, a fiókod törlődött.");
+      }
+      if (!res.ok) throw new Error("A törlés most nem sikerült, a fiókod megmaradt. Próbáld újra később, vagy írj az info@ibdwell.hu címre.");
+    } catch (x) {
+      setHiba(x.message);
+      setAllapot("ker");
+      return;
+    }
+    try {
+      FIOK_HELYI_KULCSOK.forEach(k => localStorage.removeItem(k + user.id));
+      localStorage.removeItem("ibdwell_user");
+    } catch (x) {}
+    setJelszo("");
+    setAllapot("kesz");
+  };
+  const fut = allapot === "fut";
+  return ReactDOM.createPortal(h("div", {
+    className: "ft-hatter"
+  }, h("div", {
+    className: "ft-doboz",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "ft-cim",
+    tabIndex: -1,
+    ref: doboz
+  }, allapot === "kesz" ? h(React.Fragment, null, h("h2", {
+    id: "ft-cim"
+  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót és kérdéslistát is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
+    type: "button",
+    className: "ft-gomb ft-zold",
+    onClick: zar
+  }, "Rendben")) : h("form", {
+    onSubmit: torles
+  }, h("h2", {
+    id: "ft-cim"
+  }, "Fiók törlése"), h("p", null, h("strong", null, "Ezt nem lehet visszacsinálni."), " Törlődik:"), h("ul", null, h("li", null, "a neved, az e-mail-címed és a jelszavad"), h("li", null, "a fiókodhoz tartozó tünetnapló és kérdéslista ezen az eszközön, és ha a fiókodban is tároltad, akkor a szerverről is")), h("div", {
+    className: "ft-ment"
+  }, h("p", null, h("strong", null, "Előbb mentsd le a naplódat!"), " A letöltött fájlt később egy új fiókba is visszatöltheted."), h("button", {
+    type: "button",
+    className: "ft-gomb",
+    onClick: naploMentes,
+    disabled: fut
+  }, "💾 Naplóm mentése"), h("p", {
+    role: "status"
+  }, mentve)), h("input", {
+    type: "text",
+    name: "username",
+    autoComplete: "username",
+    value: user.email || "",
+    readOnly: true,
+    hidden: true
+  }), h("label", {
+    className: "ft-mezo"
+  }, "A jelszavad", h("input", {
+    type: "password",
+    autoComplete: "current-password",
+    value: jelszo,
+    onChange: e => setJelszo(e.target.value),
+    disabled: fut
+  })), h("label", {
+    className: "ft-pipa"
+  }, h("input", {
+    type: "checkbox",
+    checked: ertem,
+    onChange: e => setErtem(e.target.checked),
+    disabled: fut
+  }), " Megértettem, hogy a fiókom és a naplóm végleg törlődik."), hiba && h("p", {
+    role: "alert",
+    className: "ft-hiba"
+  }, hiba), h("div", {
+    className: "ft-gombok"
+  }, h("button", {
+    type: "button",
+    className: "ft-gomb",
+    onClick: zar,
+    disabled: fut
+  }, "Mégsem"), h("button", {
+    type: "submit",
+    className: "ft-gomb ft-piros",
+    disabled: fut || !jelszo || !ertem
+  }, fut ? "⏳ Törlés..." : "Fiókom végleges törlése"))))), document.body);
+}
 function ProfilPage({
   user,
   onLogout,
+  onTorolve,
   onUserUpdate,
   onNavigate,
   isMobile
@@ -7203,6 +7418,7 @@ function ProfilPage({
   const px = m ? "16px" : "60px";
   const [editMode, setEditMode] = useState(false);
   const [userData, setUserData] = useState(user);
+  const [torlesNyitva, setTorlesNyitva] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const muvelet = async fn => {
@@ -7632,9 +7848,9 @@ function ProfilPage({
   }, {
     emoji: "🗑️",
     title: "Fiók törlése",
-    desc: "Kérd e-mailben a regisztrált címedről: info@ibdwell.hu. 30 napon belül töröljük.",
-    gomb: "E-mail írása",
-    href: "mailto:info@ibdwell.hu?subject=" + encodeURIComponent("Fiók törlése")
+    desc: "Véglegesen törlöd a fiókodat és a hozzá tartozó naplót. Előtte lementheted a naplódat.",
+    gomb: "Fiók törlése",
+    onClick: () => setTorlesNyitva(true)
   }, {
     emoji: "✏️",
     title: "Adatok módosítása",
@@ -7699,7 +7915,12 @@ function ProfilPage({
       color: "#1e3a5f",
       lineHeight: 1.6
     }
-  }, "\uD83D\uDD10 ", /*#__PURE__*/React.createElement("strong", null, "Adatt\xE1rol\xE1s:"), " A fiókodhoz tartozó nevet és e-mail-címet EU-s szerveren tároljuk, a diagnózisodat nem kérjük. Adataidat soha nem értékesítjük, hirdetési célokra nem használjuk. Részletek: ", /*#__PURE__*/React.createElement("strong", null, "info@ibdwell.hu"))))));
+  }, "\uD83D\uDD10 ", /*#__PURE__*/React.createElement("strong", null, "Adatt\xE1rol\xE1s:"), " A fiókodhoz tartozó nevet és e-mail-címet EU-s szerveren tároljuk, a diagnózisodat nem kérjük. Adataidat soha nem értékesítjük, hirdetési célokra nem használjuk. Részletek: ", /*#__PURE__*/React.createElement("strong", null, "info@ibdwell.hu"))))), torlesNyitva && /*#__PURE__*/React.createElement(FiokTorles, {
+    user: user,
+    onUser: onUserUpdate,
+    onBezar: () => setTorlesNyitva(false),
+    onTorolve: onTorolve
+  }));
 }
 const naploNap = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 // Fiókhoz kötött (szerveres) tünetnapló. Amíg NAPLO_NYILVANOS = false, csak az adatbázis
@@ -10753,6 +10974,10 @@ function IBDwell() {
   }), page === "profil" && /*#__PURE__*/React.createElement(ProfilPage, {
     user: user,
     onLogout: handleLogout,
+    onTorolve: () => {
+      setUser(null);
+      navigate("landing");
+    },
     onUserUpdate: handleUserUpdate,
     onNavigate: navigate,
     isMobile: isMobile
@@ -12278,7 +12503,7 @@ function AdatvedelemPage({
   }, {
     emoji: "🗑️",
     cim: "Törlési jog",
-    leiras: "Bármikor kérheted adataid törlését – 30 napon belül teljesítjük. E-mail: info@ibdwell.hu"
+    leiras: "A Profilom oldalon bármikor, azonnal törölheted a fiókodat. E-mailben is kérheted (info@ibdwell.hu), ezt 30 napon belül teljesítjük."
   }].map(k => /*#__PURE__*/React.createElement("div", {
     key: k.cim,
     style: {
@@ -12422,7 +12647,7 @@ function AdatvedelemPage({
       flexDirection: "column",
       gap: 8
     }
-  }, [["Felhasználói fiók adatai", "A fiók törlésétől számított 30 nap"], ["Biztonsági naplók", "90 nap"], NAPLO_NYILVANOS && ["Tünetnapló a fiókodban", "A hozzájárulás visszavonásáig vagy a fiók törléséig"]].filter(Boolean).map(([k, v]) => /*#__PURE__*/React.createElement("div", {
+  }, [["Felhasználói fiók adatai", "A fiók törléséig. E-mailben kért törlésnél legfeljebb 30 nap"], ["Biztonsági naplók", "90 nap"], NAPLO_NYILVANOS && ["Tünetnapló a fiókodban", "A hozzájárulás visszavonásáig vagy a fiók törléséig"]].filter(Boolean).map(([k, v]) => /*#__PURE__*/React.createElement("div", {
     key: k,
     style: {
       display: "flex",
@@ -12460,7 +12685,7 @@ function AdatvedelemPage({
     leiras: "Kérheted helytelen adataid kijavítását vagy hiányos adataid kiegészítését."
   }, {
     jog: "Törlési jog („az elfeledtetéshez való jog”)",
-    leiras: "Kérheted adataid törlését – 30 napon belül teljesítjük, kivéve, ha jogszabályi kötelezettség kötelez az adatok megőrzésére."
+    leiras: "A fiókodat a Profilom oldalon magad is törölheted. E-mailben is kérheted adataid törlését – 30 napon belül teljesítjük, kivéve, ha jogszabályi kötelezettség kötelez az adatok megőrzésére."
   }, {
     jog: "Adatkezelés korlátozásához való jog",
     leiras: "Bizonyos esetekben kérheted, hogy csak korlátozott mértékben kezeljük adataidat."
