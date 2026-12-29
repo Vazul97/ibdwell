@@ -7931,12 +7931,22 @@ function SegitsegPage({
     className: "sg-bev"
   }, "Nincs ilyen szó a fogalomtárban. Írd meg nekünk az info@ibdwell.hu címre, és felvesszük."), h("p", {
     className: "sg-forras"
-  }, "Egyszerűsített magyarázatok, orvos még nem nézte át őket. A saját leletedről az orvosodat kérdezd.")), ful === "mosdo" && h("section", {
+  }, "Egyszerűsített magyarázatok, orvos még nem nézte át őket. A saját leletedről az orvosodat kérdezd.")), ful === "mosdo" && h(React.Fragment, null, h("section", {
     className: "sg-fok"
   }, h("h2", null, "Mosdókártya"), h("p", null, "Üzletben, étteremben vagy hivatalban nem kell magyarázkodnod: nyisd meg a kártyát, és mutasd fel a telefonodon. Angolul is elérhető."), h("p", null, "Ez udvarias kérés, nem hivatalos igazolvány, ezért senkit nem kötelez arra, hogy beengedjen."), h("p", null, "Tipp: nyisd meg most, és készíts róla képernyőképet, így internet nélkül is kéznél lesz."), h("button", {
     className: "sg-tel",
     onClick: () => setKartya(true)
-  }, "🚻 Kártya megnyitása"))), kartya && h(MosdoKartya, {
+  }, "🚻 Kártya megnyitása")), h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "Mosdókereső: „Nem tudok várni” alkalmazás"), h("p", null, "A Magyarországi Crohn-Colitises Betegek Egyesületének ingyenes alkalmazása térképen mutatja a közeli mosdókat, és azokat a helyeket is, amelyek csatlakoztak a programhoz."), h("p", null, "Ha a szakorvosod aláírja és lepecsételi az igazolást, és feltöltöd az alkalmazásba, megkaphatod az egyesület saját kártyáját is."), h("p", null, [["iPhone", "https://apps.apple.com/hu/app/nem-tudok-v%C3%A1rni/id6471186388"], ["Android", "https://play.google.com/store/apps/details?id=io.adroitgroup.mccbe&hl=hu"], ["Szakorvosi igazolás (PDF)", "https://www.mccbe.hu/ntv_jogosultsag.pdf"], ["A program honlapja", "https://nemtudokvarni.hu/"]].map(([t, l], i) => h(React.Fragment, {
+    key: l
+  }, i > 0 && " · ", h("a", {
+    href: l,
+    target: "_blank",
+    rel: "noopener noreferrer"
+  }, t)))), h("p", {
+    className: "sg-forras"
+  }, "Az alkalmazást nem az IBDwell készíti és üzemelteti.")))), kartya && h(MosdoKartya, {
     onClose: () => setKartya(false)
   }));
 }
