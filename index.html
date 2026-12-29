@@ -7097,7 +7097,15 @@ function AuthModal({
       lineHeight: 1.5,
       cursor: "pointer"
     }
-  }, "Elfogadom az ", /*#__PURE__*/React.createElement("strong", null, "\xC1ltal\xE1nos Felhaszn\xE1l\xE1si Felt\xE9teleket"), " \xE9s megismertem a szolg\xE1ltat\xE1s tartalm\xE1t. ", /*#__PURE__*/React.createElement("span", {
+  }, "Elfogadom az ", /*#__PURE__*/React.createElement("a", {
+    href: "#adatvedelem",
+    target: "_blank",
+    rel: "noopener",
+    style: {
+      color: "#1a3d2b",
+      fontWeight: 700
+    }
+  }, "Általános Szerződési Feltételeket"), " \xE9s megismertem a szolg\xE1ltat\xE1s tartalm\xE1t. ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: "#ef4444"
     }
@@ -7128,7 +7136,15 @@ function AuthModal({
       lineHeight: 1.5,
       cursor: "pointer"
     }
-  }, "Elolvastam az ", /*#__PURE__*/React.createElement("strong", null, "Adatkezel\xE9si T\xE1j\xE9koztat\xF3t"), ", és tudomásul veszem, hogyan kezelitek a nevemet és az e-mail-címemet. ", /*#__PURE__*/React.createElement("span", {
+  }, "Elolvastam az ", /*#__PURE__*/React.createElement("a", {
+    href: "#adatvedelem",
+    target: "_blank",
+    rel: "noopener",
+    style: {
+      color: "#1a3d2b",
+      fontWeight: 700
+    }
+  }, "Adatvédelmi tájékoztatót"), ", és tudomásul veszem, hogyan kezelitek a nevemet és az e-mail-címemet. ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: "#ef4444"
     }
@@ -7351,7 +7367,7 @@ function FiokTorles({
     ref: doboz
   }, allapot === "kesz" ? h(React.Fragment, null, h("h2", {
     id: "ft-cim"
-  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót és kérdéslistát is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
+  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót és kérdéslistát is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "A korábban neked küldött rendszerleveleink naplója (benne az e-mail-címeddel) a levélküldő szolgáltatónknál 1 hónap után törlődik."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
     type: "button",
     className: "ft-gomb ft-zold",
     onClick: zar
@@ -10608,7 +10624,7 @@ function TunetNaploPage({
   }, "Megnyitás (PDF)")))));
 }
 function IBDwell() {
-  const [page, setPage] = useState("landing");
+  const [page, setPage] = useState(window.location.hash === "#adatvedelem" ? "adatvedelem" : "landing");
   const getSavedUser = () => {
     try {
       const s = localStorage.getItem("ibdwell_user");
@@ -12433,7 +12449,7 @@ function AdatvedelemPage({
       lineHeight: 1.7,
       maxWidth: 560
     }
-  }, "Hat\xE1lyos: 2026. janu\xE1r 1-t\u0151l \xB7 Utolj\xE1ra friss\xEDtve: 2026. december 28."))), /*#__PURE__*/React.createElement("div", {
+  }, "Hat\xE1lyos: 2026. janu\xE1r 1-t\u0151l \xB7 Utolj\xE1ra friss\xEDtve: 2026. december 30."))), /*#__PURE__*/React.createElement("div", {
     style: {
       maxWidth: 900,
       margin: "0 auto",
@@ -12647,7 +12663,7 @@ function AdatvedelemPage({
       flexDirection: "column",
       gap: 8
     }
-  }, [["Felhasználói fiók adatai", "A fiók törléséig. E-mailben kért törlésnél legfeljebb 30 nap"], ["Biztonsági naplók", "90 nap"], NAPLO_NYILVANOS && ["Tünetnapló a fiókodban", "A hozzájárulás visszavonásáig vagy a fiók törléséig"]].filter(Boolean).map(([k, v]) => /*#__PURE__*/React.createElement("div", {
+  }, [["Felhasználói fiók adatai", "A fiók törléséig. E-mailben kért törlésnél legfeljebb 30 nap"], ["A neked küldött rendszerlevelek naplója (e-mail-cím, a levél tárgya és tartalma) a Brevónál", "1 hónap, a fiók törlése után is"], ["Szervernaplók (belépések, hibák) a Supabase-nél", "1 nap"], NAPLO_NYILVANOS && ["Tünetnapló a fiókodban", "A hozzájárulás visszavonásáig vagy a fiók törléséig"]].filter(Boolean).map(([k, v]) => /*#__PURE__*/React.createElement("div", {
     key: k,
     style: {
       display: "flex",
@@ -12691,7 +12707,7 @@ function AdatvedelemPage({
     leiras: "Bizonyos esetekben kérheted, hogy csak korlátozott mértékben kezeljük adataidat."
   }, {
     jog: "Adathordozhatósághoz való jog",
-    leiras: "Kérheted adataidat géppel olvasható (JSON/CSV) formátumban – 30 napon belül küldjük."
+    leiras: "A fiókod adatait a Profilom oldalon, a naplódat a Tünetnaplóban magad is letöltheted (JSON-fájl). E-mailben is kérheted, 30 napon belül küldjük."
   }, {
     jog: "Tiltakozáshoz való jog",
     leiras: "Tiltakozhatsz az adatkezelés ellen, különösen, ha az jogos érdeken alapul."
