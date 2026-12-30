@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "IBDwell",
+  "short_name": "IBDwell",
+  "description": "Tünetnapló, receptek és közérthető tudnivalók Crohn-betegséggel és colitis ulcerosával élőknek.",
+  "lang": "hu",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f0fdf4",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/ikon-maszk-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Tünetnapló", "url": "/#naplo", "icons": [{ "src": "/ikon-192.png", "sizes": "192x192" }] },
+    { "name": "Mosdókártya", "url": "/#segitseg", "icons": [{ "src": "/ikon-192.png", "sizes": "192x192" }] }
+  ]
+}

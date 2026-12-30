@@ -13,6 +13,10 @@
 <meta property="og:description" content="Magyar nyelvű, ingyenes oldal Crohn-betegséggel és colitis ulcerosával élőknek: kezelések közérthetően, receptek, mozgás, tünetnapló és adókedvezmény.">
 <meta property="og:url" content="https://ibdwell.hu/">
 <meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-title" content="IBDwell">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'><rect width='44' height='44' rx='10' fill='%23111827'/><circle cx='22' cy='22' r='15' fill='none' stroke='%2322c55e' stroke-width='1'/><path d='M22 7 C22 7 34 13 34 22 C34 31 22 37 22 37 C22 37 10 31 10 22 C10 13 22 7 22 7Z' fill='rgba(34,197,94,0.1)' stroke='%2322c55e' stroke-width='1.5'/><line x1='22' y1='8' x2='22' y2='36' stroke='%2322c55e' stroke-width='1.4' stroke-linecap='round'/><circle cx='22' cy='22' r='3' fill='%2322c55e'/></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -248,6 +252,169 @@ function useAllando(fn) {
   ref.current = fn;
   return React.useRef(p => ref.current(p)).current;
 }
+// Kezdőképernyős ikon és internet nélküli működés
+const ANDROID = /Android/.test(navigator.userAgent);
+const IOS = !ANDROID && (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const ikonrol = () => navigator.standalone === true || !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+let telepitoKeres = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  telepitoKeres = e;
+  window.dispatchEvent(new Event("ibdwell-telepites"));
+});
+window.addEventListener("appinstalled", () => {
+  telepitoKeres = null;
+  window.dispatchEvent(new Event("ibdwell-telepites"));
+});
+if ("serviceWorker" in navigator && (window.location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(window.location.hostname))) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", {
+      updateViaCache: "none"
+    }).catch(() => {});
+  });
+}
+// Fájl mentése. iPhone-on, az ikonról nyitva a letöltés nem megbízható, ezért ott a megosztó ablak nyílik meg.
+// Igazat ad, ha elindult a mentés; hamisat, ha a megosztást bezárták.
+const fajlMent = async (blob, nev) => {
+  if (IOS && ikonrol() && navigator.canShare) {
+    try {
+      const f = new File([blob], nev, {
+        type: blob.type.split(";")[0]
+      });
+      if (navigator.canShare({
+        files: [f]
+      })) {
+        await navigator.share({
+          files: [f]
+        });
+        return true;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return false;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nev;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return true;
+};
+function NetSav() {
+  const [van, setVan] = useState(navigator.onLine !== false);
+  React.useEffect(() => {
+    const f = () => setVan(navigator.onLine !== false);
+    window.addEventListener("online", f);
+    window.addEventListener("offline", f);
+    return () => {
+      window.removeEventListener("online", f);
+      window.removeEventListener("offline", f);
+    };
+  }, []);
+  return React.createElement("div", {
+    role: "status"
+  }, !van && React.createElement("div", {
+    style: {
+      background: "#fffbeb",
+      borderBottom: "1px solid #fcd34d",
+      color: "#78350f",
+      padding: "10px 16px",
+      fontSize: "0.84rem",
+      lineHeight: 1.5,
+      textAlign: "center"
+    }
+  }, "📴 Nincs internet. A naplód, a receptek és a mosdókártya így is működik. Belépéshez és regisztrációhoz internet kell."));
+}
+function Telepites() {
+  const h = React.createElement;
+  const [, frissit] = useState(0);
+  React.useEffect(() => {
+    const f = () => frissit(n => n + 1);
+    window.addEventListener("ibdwell-telepites", f);
+    return () => window.removeEventListener("ibdwell-telepites", f);
+  }, []);
+  if (ikonrol() || !(IOS || ANDROID || telepitoKeres)) return null;
+  const lepes = {
+    margin: "0 0 6px"
+  };
+  return h("details", {
+    style: {
+      maxWidth: 560,
+      margin: "0 auto 18px",
+      background: "white",
+      border: "1px solid #d1d5db",
+      borderRadius: 14,
+      padding: "14px 16px",
+      textAlign: "left",
+      fontSize: "0.88rem",
+      color: "#1a2e1f",
+      lineHeight: 1.6
+    }
+  }, h("summary", {
+    style: {
+      cursor: "pointer",
+      fontWeight: 600
+    }
+  }, "📱 Tedd ki az IBDwellt a kezdőképernyődre"), h("p", {
+    style: {
+      margin: "10px 0"
+    }
+  }, "Egy koppintással megnyílik, és internet nélkül is működik. Nem kell hozzá alkalmazásbolt."), telepitoKeres ? h("button", {
+    onClick: async () => {
+      const k = telepitoKeres;
+      telepitoKeres = null;
+      try {
+        await k.prompt();
+        await k.userChoice;
+      } catch (e) {}
+      frissit(n => n + 1);
+    },
+    style: {
+      background: "#2d6a4f",
+      color: "white",
+      border: "none",
+      borderRadius: 100,
+      padding: "10px 20px",
+      fontWeight: 600,
+      fontSize: "0.88rem",
+      fontFamily: "inherit",
+      cursor: "pointer"
+    }
+  }, "Kiteszem") : IOS ? h(React.Fragment, null, h("ol", {
+    style: {
+      paddingLeft: 20,
+      margin: "0 0 12px"
+    }
+  }, h("li", {
+    style: lepes
+  }, "Nyisd meg az ibdwell.hu-t Safariban."), h("li", {
+    style: lepes
+  }, "Koppints a Megosztás gombra (négyzet, felfelé mutató nyíllal). Ha nem látod, előbb a három pontra koppints."), h("li", {
+    style: lepes
+  }, "Görgess le, és válaszd a „Főképernyőhöz adás” lehetőséget."), h("li", {
+    style: lepes
+  }, "Ha látsz „Megnyitás webalkalmazásként” kapcsolót, hagyd bekapcsolva, majd koppints a „Hozzáadás” gombra.")), h("div", {
+    style: {
+      background: "#fffbeb",
+      border: "1px solid #fcd34d",
+      borderRadius: 10,
+      padding: "10px 12px",
+      color: "#78350f"
+    }
+  }, h("strong", null, "Ha már vezetsz naplót: "), "iPhone-on az ikonról nyíló oldal külön naplót tárol, ezért elsőre üres lesz. Előbb készíts itt „Biztonsági mentést” a Naplóban, aztán az ikonról megnyitva töltsd be a „Visszatöltés” gombbal. Utána mindig az ikonról írd a naplót.")) : h("ol", {
+    style: {
+      paddingLeft: 20,
+      margin: 0
+    }
+  }, h("li", {
+    style: lepes
+  }, "Nyisd meg a böngésző menüjét (három pont)."), h("li", {
+    style: lepes
+  }, "Válaszd a „Hozzáadás a kezdőképernyőhöz” vagy a „Telepítés” lehetőséget.")));
+}
 const ADO_2027 = new Date().getFullYear() >= 2027;
 function KisLablec({
   onNavigate
@@ -272,7 +439,7 @@ function KisLablec({
       color: "#5b626e",
       lineHeight: 1.6
     }
-  }, h("div", null, [["Segítség", "segitseg"], ["Adatvédelem és feltételek", "adatvedelem"], ["Rólunk", "rolunk"], ["Támogatás", "tamogatas"]].map(([l, p]) => h("button", {
+  }, h(Telepites), h("div", null, [["Segítség", "segitseg"], ["Adatvédelem és feltételek", "adatvedelem"], ["Rólunk", "rolunk"], ["Támogatás", "tamogatas"]].map(([l, p]) => h("button", {
     key: p,
     onClick: () => onNavigate(p),
     style: st
@@ -7419,21 +7586,18 @@ function FiokTorles({
       setMentve(teljes ? "Nincs naplóbejegyzésed vagy kérdésed, amit menteni kellene." : "Ezen az eszközön nincs mit menteni. A szervert most nem értük el, próbáld újra később.");
       return;
     }
-    const url = URL.createObjectURL(new Blob([JSON.stringify({
+    const elindult = await fajlMent(new Blob([JSON.stringify({
       tipus: "ibdwell-naplo",
       verzio: 1,
       bejegyzesek: lista,
       kerdesek
     }, null, 1)], {
       type: "application/json"
-    }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `ibdwell-naplo-mentes-${naploNap(new Date())}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }), `ibdwell-naplo-mentes-${naploNap(new Date())}.json`);
+    if (!elindult) {
+      setMentve("A mentés nem készült el, mert bezártad a megosztó ablakot. Próbáld újra.");
+      return;
+    }
     setMentve(`Elkészült a mentés (${lista.length} bejegyzés, ${kerdesek.length} kérdés). ` + (teljes ? "" : "A szervert most nem értük el, ezért csak az ezen az eszközön lévő adatok vannak benne. ") + "Mielőtt továbbmész, nézd meg, hogy tényleg letöltődött-e.");
   };
   const torles = async e => {
@@ -7604,17 +7768,10 @@ function ProfilPage({
   const letoltes = () => muvelet(async () => {
     const r = await authSajat(user, null, "GET");
     onUserUpdate(r.user);
-    const url = window.URL.createObjectURL(new Blob([JSON.stringify(r.nyers, null, 2)], {
+    const elindult = await fajlMent(new Blob([JSON.stringify(r.nyers, null, 2)], {
       type: "application/json"
-    }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "ibdwell-adataim.json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => window.URL.revokeObjectURL(url), 1000);
-    return "Letöltöttük a fiókodhoz tárolt adatokat.";
+    }), "ibdwell-adataim.json");
+    return elindult ? "Letöltöttük a fiókodhoz tárolt adatokat." : "A letöltés nem készült el, mert bezártad a megosztó ablakot.";
   });
   const planColors = {
     free: ["#d8f3dc", "#065f46", "🌿 Ingyenes"]
@@ -8417,19 +8574,14 @@ function VizitNezet({
     });
     setKesz("");
   };
-  const letoltNaptar = () => {
-    const a = document.createElement("a");
-    const u = URL.createObjectURL(new Blob([naptarFajl({
+  const letoltNaptar = async () => {
+    const elindult = await fajlMent(new Blob([naptarFajl({
       ...e,
       alkalom: ALKALOM
     })], {
       type: "text/calendar;charset=utf-8"
-    }));
-    a.href = u;
-    a.download = `emlekezteto-${e.datum}.ics`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(u), 60000);
-    setKesz("Elkészült a naptárfájl. Nyisd meg, és a naptárad felajánlja a mentést. Nézd meg, hogy jó napra került-e.");
+    }), `emlekezteto-${e.datum}.ics`);
+    setKesz(!elindult ? "Bezártad az ablakot, ezért az emlékeztető nem készült el. Próbáld újra." : "Elkészült a naptárfájl. Nyisd meg, és a naptárad felajánlja a mentést. Nézd meg, hogy jó napra került-e.");
   };
   return h("div", {
     className: "vz"
@@ -8901,7 +9053,7 @@ function TunetNaploPage({
       setUzenet("Most nem sikerült a visszavonás. Próbáld újra később, vagy írj az info@ibdwell.hu címre.");
     }
   };
-  const biztonsagiMentes = () => {
+  const biztonsagiMentes = async () => {
     const blob = new Blob([JSON.stringify({
       tipus: "ibdwell-naplo",
       verzio: 1,
@@ -8910,10 +9062,10 @@ function TunetNaploPage({
     }, null, 1)], {
       type: "application/json"
     });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `ibdwell-naplo-mentes-${today}.json`;
-    a.click();
+    if (!(await fajlMent(blob, `ibdwell-naplo-mentes-${today}.json`))) {
+      setUzenet("A mentés nem készült el, mert bezártad a megosztó ablakot. Próbáld újra.");
+      return;
+    }
     try {
       localStorage.setItem(mentesKulcs, today);
     } catch (e) {}
@@ -9086,10 +9238,7 @@ function TunetNaploPage({
     const blob = new Blob([text], {
       type: "text/plain;charset=utf-8"
     });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "ibdwell-naplo.txt";
-    a.click();
+    fajlMent(blob, "ibdwell-naplo.txt");
   };
   const ScoreBtn = ({
     val,
@@ -9544,7 +9693,7 @@ function TunetNaploPage({
       lineHeight: 1.6,
       marginBottom: 18
     }
-  }, "Az első bejegyzés után itt látod az átlagaidat és a trendeket."), /*#__PURE__*/React.createElement("button", {
+  }, "Az első bejegyzés után itt látod az átlagaidat és a trendeket.", IOS && ikonrol() ? " Ha eddig Safariban vezetted a naplódat, az ott van meg: nyisd meg Safariban az ibdwell.hu-t, készíts „Biztonsági mentést”, majd itt töltsd be a „Visszatöltés” gombbal." : ""), /*#__PURE__*/React.createElement("button", {
     onClick: () => setView("add"),
     style: {
       background: "#2d6a4f",
@@ -11249,7 +11398,7 @@ function IBDwell() {
     style: {
       paddingTop: keskenyMenu ? 58 : 62
     }
-  }, lap === "landing" && /*#__PURE__*/React.createElement(LandingPage, {
+  }, React.createElement(NetSav), lap === "landing" && /*#__PURE__*/React.createElement(LandingPage, {
     onNavigate: navigate,
     onAuth: setShowAuth,
     user: user,
@@ -13095,7 +13244,7 @@ function AdatvedelemPage({
     idotartam: "Kijelentkezésig",
     kotelezo: "Kötelező"
   }, {
-    tipus: "Tünetnapló",
+    tipus: "Tünetnapló és félbehagyott bejegyzés",
     cel: NAPLO_NYILVANOS ? "A bejegyzéseid megőrzése a saját eszközödön; a szerverre csak külön hozzájárulással kerülnek" : "A bejegyzéseid megőrzése a saját eszközödön; nekünk nem küldjük el",
     idotartam: "Amíg te vagy a böngésződ nem törli",
     kotelezo: "Csak ha használod"
@@ -13104,6 +13253,11 @@ function AdatvedelemPage({
     cel: "A felírt kérdéseid megőrzése a saját eszközödön; nekünk nem küldjük el",
     idotartam: "Amíg te vagy a böngésződ nem törli",
     kotelezo: "Csak ha használod"
+  }, {
+    tipus: "Az oldal másolata",
+    cel: "Hogy az IBDwell internet nélkül is megnyíljon; személyes adat nincs benne",
+    idotartam: "Amíg te vagy a böngésződ nem törli",
+    kotelezo: "Kötelező"
   }].map(s => /*#__PURE__*/React.createElement("div", {
     key: s.tipus,
     style: {
