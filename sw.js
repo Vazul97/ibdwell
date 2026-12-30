@@ -1,13 +1,13 @@
 // IBDwell: internet nélküli működés.
 // Az oldalt mindig először a hálózatról kéri, a mentett másolat csak tartalék, így a frissítések azonnal látszanak.
 // Fiók- és naplóadatot nem tárol: a Supabase-kérésekhez nem nyúl.
-const TAR = "ibdwell-v1";
+const TAR = "ibdwell-v2";
 const KONYVTARAK = [
   "https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"
 ];
 const SAJAT = ["/manifest.webmanifest", "/ikon-192.png", "/ikon-512.png", "/apple-touch-icon.png"];
-const BETU_GEPEK = ["fonts.googleapis.com", "fonts.gstatic.com"];
+const BETUK = ["/betu-dmsans.woff2", "/betu-dmsans-ext.woff2", "/betu-playfair.woff2", "/betu-playfair-ext.woff2", "/betu-playfair-dolt.woff2", "/betu-playfair-dolt-ext.woff2"];
 const VARAKOZAS = 5000;
 
 const kulso = url => fetch(url, { mode: "cors", credentials: "omit" });
@@ -32,7 +32,7 @@ self.addEventListener("install", e => {
     const oldal = await fetch("/", { cache: "no-cache" });
     await oldaltMent(oldal);
     if (!(await tar.match("/"))) throw new Error("oldal");
-    await Promise.all(SAJAT.map(u => tar.add(u).catch(() => {})));
+    await Promise.all([...SAJAT, ...BETUK].map(u => tar.add(u).catch(() => {})));
     await self.skipWaiting();
   })());
 });
@@ -77,8 +77,10 @@ self.addEventListener("fetch", e => {
     if (u.origin === self.location.origin && (u.pathname === "/" || u.pathname === "/index.html")) e.respondWith(oldalKeres(e));
     return;
   }
-  if (KONYVTARAK.includes(u.href) || BETU_GEPEK.includes(u.hostname)) {
+  if (KONYVTARAK.includes(u.href)) {
     e.respondWith(taroltElobb(e.request, () => kulso(u.href)));
+  } else if (u.origin === self.location.origin && BETUK.includes(u.pathname)) {
+    e.respondWith(taroltElobb(e.request, () => fetch(e.request)));
   } else if (u.origin === self.location.origin && SAJAT.includes(u.pathname)) {
     e.respondWith(fetch(e.request).catch(async () => (await caches.match(u.pathname)) || Response.error()));
   }
