@@ -7342,7 +7342,7 @@ function AuthModal({
   }, "Jelentkezz be!")))))));
 }
 // Saját fiók törlése: jelszóval megerősítve; a szerveren a fiok_torlese() függvény végzi.
-const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_"];
+const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_", "ibdwell_piszkozat_"];
 const helyiLista = kulcs => {
   try {
     const l = JSON.parse(localStorage.getItem(kulcs) || "[]");
@@ -8143,6 +8143,34 @@ const naploLekeres = async ctx => {
     sorok.push(...l);
   }
 };
+// Félbehagyott naplóbejegyzés: hiányos is lehet, ezért itt a kötelező mezők is üresek maradhatnak
+const PISZKOZAT_MEZOK = ["pain", "wc", "mood", "energy", "bloating", "blood", "notes", "foods", "meds", "phase", "weight"];
+const piszkozatTisztit = p => {
+  const f = p && p.form;
+  if (!f) return null;
+  const szam = (v, max) => typeof v === "number" && isFinite(v) && v >= 0 && v <= max ? v : null;
+  const suly = parseFloat(f.weight);
+  const t = naploTisztit([{
+    ...f,
+    pain: szam(f.pain, 10) || 1,
+    wc: szam(f.wc, 50) || 0,
+    mood: szam(f.mood, 10) || 1,
+    weight: null
+  }])[0];
+  if (!t) return null;
+  return {
+    form: {
+      ...t,
+      id: f.id ? t.id : undefined,
+      pain: szam(f.pain, 10) || 0,
+      wc: szam(f.wc, 50),
+      mood: szam(f.mood, 10) || 0,
+      weight: suly > 0 && suly <= 500 ? String(f.weight).slice(0, 10) : ""
+    },
+    etel: typeof p.etel === "string" ? p.etel.slice(0, 200) : "",
+    gyogyszer: typeof p.gyogyszer === "string" ? p.gyogyszer.slice(0, 200) : ""
+  };
+};
 const naploTisztit = lista => {
   const szam = (v, min, max) => typeof v === "number" && isFinite(v) ? Math.min(max, Math.max(min, v)) : null;
   const lst = v => Array.isArray(v) ? v.filter(x => typeof x === "string").map(x => x.slice(0, 200)).slice(0, 100) : [];
@@ -8817,7 +8845,7 @@ function TunetNaploPage({
         const vege = naploOsszefesul(betolt(), toroltek(), [...sorok.filter(x => !kuldeni.some(k => k.datum === x.datum)), ...kuldeni]);
         if (!tarol(vege.lista)) return;
         toroltMent(vege.torolt);
-        if (nezet.current !== "add") setForm(formNapra(today, vege.lista));
+        if (nezet.current !== "add" && !piszkosRef.current) setForm(formNapra(today, vege.lista));
         setSelectedEntry(null);
         setSzAllapot("be");
         setSzIdo(new Date().toLocaleTimeString("hu-HU", {
@@ -8918,7 +8946,7 @@ function TunetNaploPage({
     const vanKerdes = new Set(kerdesBetolt().map(k => k.id));
     const plusz = ujKerdes.filter(k => !vanKerdes.has(k.id));
     if (plusz.length && !kerdesValtoztat(l => [...l, ...plusz])) return;
-    setForm(formNapra(today, lista));
+    if (!piszkosRef.current) setForm(formNapra(today, lista));
     egyeztet();
     setUzenet(hianyzo.length || plusz.length ? `Visszatöltöttem ${[hianyzo.length && hianyzo.length + " bejegyzést", plusz.length && plusz.length + " kérdést"].filter(Boolean).join(" és ")}. Ami már megvolt, ahhoz nem nyúltam.` : "Ebben a fájlban nincs olyan bejegyzés vagy kérdés, ami hiányzott volna.");
   };
@@ -8946,9 +8974,56 @@ function TunetNaploPage({
   };
   const [view, setView] = useState("dashboard"); // dashboard | add | history | trends | vizit
   nezet.current = view;
-  const [form, setForm] = useState(() => formNapra(today, entries));
-  const [foodInput, setFoodInput] = useState("");
-  const [medInput, setMedInput] = useState("");
+  const piszkozatKulcs = kulcs.replace("naplo_", "piszkozat_");
+  const [indulo] = useState(() => {
+    try {
+      const p = piszkozatTisztit(JSON.parse(localStorage.getItem(piszkozatKulcs) || "null"));
+      if (!p || p.form.date > today) return null;
+      // Ha a mentett bejegyzés azóta megváltozott vagy törlődött, a mentés előtt rákérdezünk a felülírásra
+      const van = entries.find(e => e.date === p.form.date);
+      if (p.form.id && !(van && van.modositva === p.form.modositva)) p.form.id = undefined;
+      return p;
+    } catch (e) {
+      return null;
+    }
+  });
+  const [form, setForm] = useState(() => indulo ? indulo.form : formNapra(today, entries));
+  const [foodInput, setFoodInput] = useState(indulo ? indulo.etel : "");
+  const [medInput, setMedInput] = useState(indulo ? indulo.gyogyszer : "");
+  const alap = form.id ? formNapra(form.date, entries) : uresForm(form.date);
+  const piszkos = !!(foodInput.trim() || medInput.trim()) || PISZKOZAT_MEZOK.some(k => JSON.stringify(k === "weight" ? String(form[k] || "") : form[k]) !== JSON.stringify(k === "weight" ? String(alap[k] || "") : alap[k]));
+  const piszkosRef = React.useRef(piszkos);
+  piszkosRef.current = piszkos;
+  const voltPiszkozat = React.useRef(!!indulo);
+  const [piszkozatHiba, setPiszkozatHiba] = useState(false);
+  React.useEffect(() => {
+    try {
+      if (piszkos) {
+        voltPiszkozat.current = true;
+        localStorage.setItem(piszkozatKulcs, JSON.stringify({
+          form,
+          etel: foodInput,
+          gyogyszer: medInput
+        }));
+      } else if (voltPiszkozat.current) {
+        voltPiszkozat.current = false;
+        localStorage.removeItem(piszkozatKulcs);
+      }
+      setPiszkozatHiba(false);
+    } catch (e) {
+      setPiszkozatHiba(true);
+    }
+  }, [form, foodInput, medInput, piszkos]);
+  const urlapUrit = f => {
+    setForm(f);
+    setFoodInput("");
+    setMedInput("");
+  };
+  const piszkozatNap = form.date.slice(0, 4) + ". " + form.date.slice(5, 7) + ". " + form.date.slice(8, 10) + ".";
+  const eldobhato = () => !piszkosRef.current || window.confirm(`Van egy félbehagyott bejegyzésed (${piszkozatNap}). Eldobod?`);
+  const piszkozatEldob = () => {
+    if (window.confirm(`Biztosan eldobod a félbehagyott bejegyzést (${piszkozatNap})? Nem lehet visszahozni.`)) urlapUrit(formNapra(today, entries));
+  };
   const [saved, setSaved] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState(null);
   const [osszefoglalo, setOsszefoglalo] = useState(false);
@@ -8965,7 +9040,10 @@ function TunetNaploPage({
       ...form,
       id: form.id || Date.now(),
       modositva: Date.now(),
-      weight: form.weight ? parseFloat(form.weight) : null
+      weight: form.weight ? parseFloat(form.weight) : null,
+      // A beírt, de még hozzá nem adott étel és gyógyszer se vesszen el
+      foods: foodInput.trim() && !form.foods.includes(foodInput.trim()) ? [...form.foods, foodInput.trim()] : form.foods,
+      meds: medInput.trim() && !form.meds.includes(medInput.trim()) ? [...form.meds, medInput.trim()] : form.meds
     };
     const lista = [...betolt().filter(e => e.date !== form.date), newEntry].sort((a, b) => a.date.localeCompare(b.date));
     if (!tarol(lista)) return;
@@ -8976,7 +9054,7 @@ function TunetNaploPage({
       setSaved(false);
       setView("dashboard");
     }, 1200);
-    setForm(formNapra(today, lista));
+    urlapUrit(formNapra(today, lista));
   };
   const torolEntry = e => {
     if (!window.confirm(`Biztosan törlöd a(z) ${e.date} napi bejegyzést? Nem lehet visszahozni.`)) return;
@@ -8985,7 +9063,7 @@ function TunetNaploPage({
     toroltJelol([e.date]);
     egyeztet();
     setSelectedEntry(null);
-    setForm(formNapra(today, lista));
+    if (!piszkosRef.current || form.date === e.date) urlapUrit(formNapra(today, lista));
   };
   const torolMind = () => {
     if (!window.confirm(szAllapot === "be" || szAllapot === "hiba" ? "Biztosan törlöd a teljes tünetnaplót a fiókodból és az összes eszközödről, a kérdéslistáddal együtt? Nem lehet visszahozni." : "Biztosan törlöd a teljes tünetnaplót erről az eszközről, a kérdéslistáddal együtt? Nem lehet visszahozni.")) return;
@@ -9000,7 +9078,7 @@ function TunetNaploPage({
     setUtolsoMentes("");
     setUzenet("");
     setSelectedEntry(null);
-    setForm(uresForm(today));
+    urlapUrit(uresForm(today));
   };
   const letolt = () => {
     const sor = e => [`${e.date}: Fájdalom ${e.pain}/10`, `WC ${e.wc}x`, `Hangulat ${e.mood}/10`, e.energy ? `Energia ${e.energy}/10` : "", e.bloating ? `Puffadás ${e.bloating}/10` : "", e.blood ? "VÉRES SZÉKLET" : "", phaseText(e.phase).replace(/^\S+\s/, ""), e.weight ? `Súly ${e.weight} kg` : "", e.foods.length ? `Ételek: ${e.foods.join(", ")}` : "", e.meds.length ? `Gyógyszerek: ${e.meds.join(", ")}` : "", e.notes ? `Megjegyzés: ${e.notes}` : ""].filter(Boolean).join(" | ");
@@ -9199,7 +9277,51 @@ function TunetNaploPage({
       maxWidth: 1100,
       margin: "0 auto"
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, piszkos && view !== "add" && React.createElement("div", {
+    style: {
+      background: "#fffbeb",
+      border: "1px solid #fcd34d",
+      borderRadius: 12,
+      padding: "14px 16px",
+      marginBottom: 16,
+      fontSize: "0.88rem",
+      color: "#78350f",
+      lineHeight: 1.6
+    }
+  }, React.createElement("strong", null, "✏️ Félbehagyott bejegyzésed van: ", piszkozatNap), React.createElement("div", null, form.id ? "A módosításod még nincs elmentve. Folytasd, és a végén mentsd el." : "Még nincs a naplódban. Folytasd, és a végén mentsd el."), React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      marginTop: 10
+    }
+  }, React.createElement("button", {
+    onClick: () => setView("add"),
+    style: {
+      background: "#2d6a4f",
+      border: "1px solid #2d6a4f",
+      borderRadius: 100,
+      padding: "8px 16px",
+      fontSize: "0.82rem",
+      fontWeight: 600,
+      cursor: "pointer",
+      fontFamily: "inherit",
+      color: "white"
+    }
+  }, "Folytatom"), React.createElement("button", {
+    onClick: piszkozatEldob,
+    style: {
+      background: "white",
+      border: "1px solid #d1d5db",
+      borderRadius: 100,
+      padding: "8px 16px",
+      fontSize: "0.82rem",
+      fontWeight: 600,
+      cursor: "pointer",
+      fontFamily: "inherit",
+      color: "#991b1b"
+    }
+  }, "Eldobom"))), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "#eff6ff",
       border: "1px solid #bfdbfe",
@@ -9902,7 +10024,10 @@ function TunetNaploPage({
     max: today,
     onChange: e => {
       const d = e.target.value;
-      setForm(form.id || entries.some(x => x.date === d) ? formNapra(d, entries) : {
+      if (!d) return;
+      const masik = form.id || entries.some(x => x.date === d);
+      if (masik && !eldobhato()) return;
+      if (masik) urlapUrit(formNapra(d, entries));else setForm({
         ...form,
         date: d
       });
@@ -10360,7 +10485,32 @@ function TunetNaploPage({
       color: "#646b78",
       marginTop: 8
     }
-  }, "* Fájdalom, WC-szám és hangulat kötelező"))), view === "history" && entries.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "* Fájdalom, WC-szám és hangulat kötelező"), piszkos && React.createElement("div", {
+    style: {
+      textAlign: "center",
+      fontSize: "0.8rem",
+      color: piszkozatHiba ? "#991b1b" : "#4a6b50",
+      marginTop: 12,
+      lineHeight: 1.6
+    }
+  }, piszkozatHiba ? "⚠️ A félkész bejegyzést most nem tudom megőrizni. Mentsd el, mielőtt bezárod az oldalt." : "✓ Ha most bezárod az oldalt, a félkész bejegyzés ezen az eszközön megmarad.", React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, React.createElement("button", {
+    onClick: piszkozatEldob,
+    style: {
+      background: "white",
+      border: "1px solid #d1d5db",
+      borderRadius: 100,
+      padding: "8px 16px",
+      fontSize: "0.82rem",
+      fontWeight: 600,
+      cursor: "pointer",
+      fontFamily: "inherit",
+      color: "#991b1b"
+    }
+  }, "Félkész bejegyzés eldobása"))))), view === "history" && entries.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       justifyContent: "space-between",
@@ -10501,7 +10651,10 @@ function TunetNaploPage({
     }
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => {
-      setForm(formNapra(e.date, entries));
+      if (!(piszkos && form.date === e.date)) {
+        if (!eldobhato()) return;
+        urlapUrit(formNapra(e.date, entries));
+      }
       setView("add");
     },
     style: {
