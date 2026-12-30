@@ -74,6 +74,12 @@
 .vz .vz-otlet{margin:0 0 6px;font-size:.82rem;color:#4b5563}.vz-otletek{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.vz-otletek button{font:inherit;font-size:.82rem;text-align:left;background:#f0f7f2;border:1px solid #b7d8c4;border-radius:14px;padding:8px 12px;color:#1a3d2b;cursor:pointer}
 .vz-urlap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.vz-urlap label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;min-width:0}.vz-urlap input,.vz-urlap select{width:100%;min-height:46px}.vz-urlap input{-webkit-appearance:none;appearance:none}
 .vz .vz-uzenet{margin:12px 0 0;font-weight:600}
+.lb-ertek{border:0;border-top:1px solid #ece7da;margin:0;padding:10px 0;min-width:0}.lb-ertek legend{float:left;width:100%;font-size:.86rem;font-weight:600;padding:0 0 5px}
+.lb-mezok{clear:both;display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,1fr);gap:8px}.lb-mezok input,.lb-mezok select,.lb-nev{width:100%;min-height:44px;min-width:0}
+.lb-nev{margin-bottom:8px}.vz .lb-hiba{color:#991b1b;font-size:.8rem;margin:5px 0 0}
+.lb-gombok{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.lb-kis{font:inherit;font-size:.82rem;background:white;border:1px solid #9ca3af;border-radius:100px;padding:9px 14px;color:#1a3d2b;cursor:pointer}.lb-kis.lb-torol{color:#991b1b}
+.lb-racs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}.lb-kartya{border:1px solid #e2ddd0;border-radius:12px;padding:12px 14px;min-width:0}.lb-kartya h3{margin:0;font-size:.92rem;color:#1a3d2b;overflow-wrap:anywhere}.lb-kartya b{font-size:1.15rem}.vz .lb-kartya p{margin:2px 0;font-size:.82rem;color:#4b5563;overflow-wrap:anywhere}.lb-kartya svg{display:block;width:100%;height:auto;margin-top:6px}
+.lb-lelet{border-top:1px solid #ece7da;padding:12px 0;overflow-wrap:anywhere}.vz .lb-lelet p{margin:3px 0 0}
 .mk-hatter{position:fixed;inset:0;z-index:5000;background:white;color:#111;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;font-family:'DM Sans',Arial,sans-serif}
 .mk-lap{max-width:640px;margin:auto;padding:28px 24px;text-align:center}.mk-jel{font-size:3.4rem}.mk-lap h1{font-size:clamp(1.9rem,8vw,3rem);line-height:1.15;margin:8px 0 18px}.mk-lap p{font-size:clamp(1.15rem,5vw,1.5rem);line-height:1.4;margin:0 0 14px}
 .mk-gomb{display:flex;gap:10px;justify-content:center;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}.mk-gomb button{font:inherit;padding:12px 24px;border-radius:100px;border:1px solid #6b7280;background:white;color:#111;cursor:pointer}
@@ -90,6 +96,7 @@ body.ol-nyitva{overflow:hidden}
 .ol-sav input:not([type=checkbox]){font-family:inherit;padding:6px 10px;border:1px solid #646b78;border-radius:8px;width:170px}
 .ol-lap{background:white;max-width:760px;margin:16px auto 40px;padding:28px 32px;font-size:.86rem;line-height:1.45}
 .ol-lap h1{font-size:1.35rem;margin:0 0 4px;color:#1a3d2b}.ol-lap h2{font-size:1.05rem;margin:0 0 8px}.ol-lap h3{font-size:.88rem;margin:12px 0 3px;color:#1a3d2b}
+.ol-lgord{overflow-x:auto;margin:4px 0 8px}.ol-labor{width:100%;border-collapse:collapse;font-size:.76rem}.ol-labor th,.ol-labor td{border:1px solid #cfd6d1;padding:4px 6px;text-align:left;overflow-wrap:break-word}.ol-labor th{background:#f0f4f1}.ol-labor tr{break-inside:avoid}
 .ol-lap p{margin:0 0 4px;overflow-wrap:anywhere}.ol-lap ul{margin:0;padding-left:18px}.ol-lap li{overflow-wrap:anywhere}
 .ol-fej{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #1a3d2b;padding-bottom:8px;margin-bottom:12px}
 .ol-marka{text-align:right;font-weight:700;color:#2d6a4f}.ol-marka small{font-weight:400}
@@ -7525,7 +7532,7 @@ function AuthModal({
   }, "Jelentkezz be!")))))));
 }
 // Saját fiók törlése: jelszóval megerősítve; a szerveren a fiok_torlese() függvény végzi.
-const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_", "ibdwell_piszkozat_"];
+const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_", "ibdwell_piszkozat_", "ibdwell_labor_", "ibdwell_laborpiszkozat_"];
 const helyiLista = kulcs => {
   try {
     const l = JSON.parse(localStorage.getItem(kulcs) || "[]");
@@ -7584,6 +7591,7 @@ function FiokTorles({
     setHiba("");
     let lista = naploTisztit(helyiLista("ibdwell_naplo_" + user.id));
     const kerdesek = kerdesTisztit(helyiLista("ibdwell_kerdesek_" + user.id));
+    const labor = laborTisztit(helyiLista("ibdwell_labor_" + user.id));
     let teljes = true;
     try {
       const sorok = await naploLekeres({
@@ -7598,15 +7606,16 @@ function FiokTorles({
     } catch (e) {
       teljes = false;
     }
-    if (!lista.length && !kerdesek.length) {
-      setMentve(teljes ? "Nincs naplóbejegyzésed vagy kérdésed, amit menteni kellene." : "Ezen az eszközön nincs mit menteni. A szervert most nem értük el, próbáld újra később.");
+    if (!lista.length && !kerdesek.length && !labor.length) {
+      setMentve(teljes ? "Nincs naplóbejegyzésed, laboreredményed vagy kérdésed, amit menteni kellene." : "Ezen az eszközön nincs mit menteni. A szervert most nem értük el, próbáld újra később.");
       return;
     }
     const elindult = await fajlMent(new Blob([JSON.stringify({
       tipus: "ibdwell-naplo",
       verzio: 1,
       bejegyzesek: lista,
-      kerdesek
+      kerdesek,
+      labor
     }, null, 1)], {
       type: "application/json"
     }), `ibdwell-naplo-mentes-${naploNap(new Date())}.json`);
@@ -7614,7 +7623,7 @@ function FiokTorles({
       setMentve("A mentés nem készült el, mert bezártad a megosztó ablakot. Próbáld újra.");
       return;
     }
-    setMentve(`Elkészült a mentés (${lista.length} bejegyzés, ${kerdesek.length} kérdés). ` + (teljes ? "" : "A szervert most nem értük el, ezért csak az ezen az eszközön lévő adatok vannak benne. ") + "Mielőtt továbbmész, nézd meg, hogy tényleg letöltődött-e.");
+    setMentve(`Elkészült a mentés (${lista.length} bejegyzés, ${labor.length} labor, ${kerdesek.length} kérdés). ` + (teljes ? "" : "A szervert most nem értük el, ezért csak az ezen az eszközön lévő adatok vannak benne. ") + "Mielőtt továbbmész, nézd meg, hogy tényleg letöltődött-e.");
   };
   const torles = async e => {
     e.preventDefault();
@@ -7668,7 +7677,7 @@ function FiokTorles({
     ref: doboz
   }, allapot === "kesz" ? h(React.Fragment, null, h("h2", {
     id: "ft-cim"
-  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót és kérdéslistát is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "A korábban neked küldött rendszerleveleink naplója (benne az e-mail-címeddel) a levélküldő szolgáltatónknál 1 hónap után törlődik."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
+  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót, laboreredményeket és kérdéslistát is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "A korábban neked küldött rendszerleveleink naplója (benne az e-mail-címeddel) a levélküldő szolgáltatónknál 1 hónap után törlődik."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
     type: "button",
     className: "ft-gomb ft-zold",
     onClick: zar
@@ -7676,7 +7685,7 @@ function FiokTorles({
     onSubmit: torles
   }, h("h2", {
     id: "ft-cim"
-  }, "Fiók törlése"), h("p", null, h("strong", null, "Ezt nem lehet visszacsinálni."), " Törlődik:"), h("ul", null, h("li", null, "a neved, az e-mail-címed és a jelszavad"), h("li", null, "a fiókodhoz tartozó tünetnapló és kérdéslista ezen az eszközön, és ha a fiókodban is tároltad, akkor a szerverről is")), h("div", {
+  }, "Fiók törlése"), h("p", null, h("strong", null, "Ezt nem lehet visszacsinálni."), " Törlődik:"), h("ul", null, h("li", null, "a neved, az e-mail-címed és a jelszavad"), h("li", null, "a fiókodhoz tartozó tünetnapló, laboreredmények és kérdéslista ezen az eszközön; ha a naplót a fiókodban is tároltad, az a szerverről is")), h("div", {
     className: "ft-ment"
   }, h("p", null, h("strong", null, "Előbb mentsd le a naplódat!"), " A letöltött fájlt később egy új fiókba is visszatöltheted."), h("button", {
     type: "button",
@@ -8690,6 +8699,496 @@ function VizitNezet({
   }, kesz)));
 }
 
+// =======================================
+// LABOR: leletek értékei (csak ezen az eszközön). Nem értékeli az eredményt, csak megmutatja.
+// =======================================
+const LABOR_ERTEKEK = [["crp", "CRP", ["mg/l", "mg/dl"]], ["kalprotektin", "Kalprotektin (széklet)", ["µg/g", "mg/kg"]], ["hemoglobin", "Hemoglobin", ["g/l", "g/dl"]], ["vas", "Vas", ["µmol/l", "µg/dl"]], ["ferritin", "Ferritin", ["µg/l", "ng/ml"]], ["albumin", "Albumin", ["g/l", "g/dl"]], ["fvs", "Fehérvérsejt", ["G/l"]], ["vlt", "Vérlemezke (trombocita)", ["G/l"]], ["b12", "B12-vitamin", ["pmol/l", "pg/ml"]], ["dvitamin", "D-vitamin", ["nmol/l", "ng/ml"]]];
+const laborNev = x => x.k ? LABOR_ERTEKEK.find(l => l[0] === x.k)[1] : x.n;
+const laborCsoport = x => x.k || "egyeb:" + x.n.toLowerCase();
+const laborSzam = v => String(v).replace(".", ",");
+const laborErtek = x => (x.j ? x.j + " " : "") + laborSzam(x.v) + (x.e ? " " + x.e : "");
+const laborDatum = d => d.slice(0, 4) + ". " + d.slice(5, 7) + ". " + d.slice(8, 10) + ".";
+const laborOlvas = (szoveg, jel) => {
+  const t = String(szoveg).replace(/\s/g, "").match(/^([<>]?)(\d{1,7}(?:[.,]\d{1,4})?)$/);
+  return t ? {
+    v: parseFloat(t[2].replace(",", ".")),
+    j: t[1] || jel || ""
+  } : null;
+};
+function laborTisztit(l) {
+  const id = new Set();
+  const sz = (v, h) => typeof v === "string" ? v.trim().slice(0, h) : "";
+  return (Array.isArray(l) ? l : []).filter(x => x && x.id != null && typeof x.datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.datum) && !isNaN(new Date(x.datum + "T12:00:00")) && !id.has(String(x.id)) && id.add(String(x.id))).map(x => ({
+    id: String(x.id).slice(0, 60),
+    datum: x.datum,
+    megj: sz(x.megj, 300),
+    ertekek: (Array.isArray(x.ertekek) ? x.ertekek : []).filter(e => e && typeof e.v === "number" && isFinite(e.v) && e.v >= 0 && e.v < 1e8 && (LABOR_ERTEKEK.some(d => d[0] === e.k) || sz(e.n, 60))).slice(0, 40).map(e => {
+      const k = LABOR_ERTEKEK.some(d => d[0] === e.k) ? e.k : "";
+      return {
+        k,
+        n: k ? "" : sz(e.n, 60),
+        v: e.v,
+        j: e.j === "<" || e.j === ">" ? e.j : "",
+        e: sz(e.e, 20)
+      };
+    })
+  })).filter(x => x.ertekek.length).sort((a, b) => a.datum.localeCompare(b.datum));
+}
+function LaborGrafikon({
+  pontok,
+  cim
+}) {
+  const h = React.createElement;
+  const W = 300, H = 112, bal = 8, jobb = 8, felso = 20, also = 88;
+  const nap = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  const t0 = nap(pontok[0].datum), t1 = nap(pontok[pontok.length - 1].datum);
+  const max = Math.max(...pontok.map(p => p.v)) || 1;
+  // Az értékek nem mindig nulláról indulnak: különben például a hemoglobin változása nem látszana
+  const min = Math.min(...pontok.map(p => p.v));
+  const alap = min > max / 2 ? Math.floor(min * 0.8) : 0;
+  const x = p => t1 > t0 ? bal + 5 + (nap(p.datum) - t0) / (t1 - t0) * (W - bal - jobb - 10) : W / 2;
+  const y = p => also - (p.v - alap) / (max - alap) * (also - felso);
+  const szoveg = {
+    fontSize: 11,
+    fill: "#4b5563"
+  };
+  return h("svg", {
+    viewBox: `0 0 ${W} ${H}`,
+    role: "img",
+    "aria-label": cim + ": " + pontok.map(p => laborDatum(p.datum) + " " + laborErtek(p)).join("; ")
+  }, h("line", {
+    x1: bal,
+    x2: W - jobb,
+    y1: also,
+    y2: also,
+    stroke: "#d1d5db"
+  }), h("line", {
+    x1: bal,
+    x2: W - jobb,
+    y1: felso,
+    y2: felso,
+    stroke: "#e5e7eb",
+    strokeDasharray: "3 3"
+  }), h("text", {
+    x: bal,
+    y: felso - 6,
+    ...szoveg
+  }, "legnagyobb: " + laborSzam(max)), h("text", {
+    x: W / 2,
+    y: H - 6,
+    textAnchor: "middle",
+    ...szoveg
+  }, t1 > t0 ? "alul: " + laborSzam(alap) : ""), h("polyline", {
+    points: pontok.map(p => x(p) + "," + y(p)).join(" "),
+    fill: "none",
+    stroke: "#2d6a4f",
+    strokeWidth: 2
+  }), pontok.map((p, i) => h("circle", {
+    key: i,
+    cx: x(p),
+    cy: y(p),
+    r: 4,
+    fill: p.j ? "white" : "#2d6a4f",
+    stroke: "#2d6a4f",
+    strokeWidth: 2
+  })), h("text", {
+    x: bal,
+    y: H - 6,
+    ...szoveg
+  }, laborDatum(pontok[0].datum)), t1 > t0 && h("text", {
+    x: W - jobb,
+    y: H - 6,
+    textAnchor: "end",
+    ...szoveg
+  }, laborDatum(pontok[pontok.length - 1].datum)));
+}
+function LaborNezet({
+  labor,
+  onLabor,
+  piszkozatKulcs,
+  onOsszefoglalo,
+  ma
+}) {
+  const h = React.createElement;
+  const ures = () => {
+    const mezok = {};
+    LABOR_ERTEKEK.forEach(([k,, egysegek]) => {
+      // A legutóbb használt mértékegység az alap
+      const u = [...labor].reverse().map(l => l.ertekek.find(e => e.k === k)).find(Boolean);
+      mezok[k] = {
+        v: "",
+        j: "",
+        e: u && egysegek.includes(u.e) ? u.e : egysegek[0]
+      };
+    });
+    return {
+      id: "",
+      datum: ma,
+      mezok,
+      egyeb: [],
+      megj: ""
+    };
+  };
+  const [folytat, setFolytat] = useState(false);
+  const [f, setF] = useState(() => {
+    const u = ures();
+    try {
+      const p = JSON.parse(localStorage.getItem(piszkozatKulcs) || "null");
+      if (!p || !p.mezok) return u;
+      const sz = (v, m) => typeof v === "string" ? v.slice(0, m) : "";
+      const jel = j => j === "<" || j === ">" ? j : "";
+      LABOR_ERTEKEK.forEach(([k,, egysegek]) => {
+        const m = p.mezok[k];
+        if (m) u.mezok[k] = {
+          v: sz(m.v, 20),
+          j: jel(m.j),
+          e: egysegek.includes(m.e) ? m.e : u.mezok[k].e
+        };
+      });
+      return {
+        ...u,
+        id: labor.some(l => l.id === p.id) ? p.id : "",
+        datum: /^\d{4}-\d{2}-\d{2}$/.test(p.datum) && p.datum <= ma ? p.datum : ma,
+        egyeb: (Array.isArray(p.egyeb) ? p.egyeb : []).slice(0, 30).map(e => ({
+          n: sz(e && e.n, 60),
+          v: sz(e && e.v, 20),
+          j: jel(e && e.j),
+          e: sz(e && e.e, 20)
+        })),
+        megj: sz(p.megj, 300)
+      };
+    } catch (e) {
+      return u;
+    }
+  });
+  const [uzenet, setUzenet] = useState("");
+  const [piszkHiba, setPiszkHiba] = useState(false);
+  const urlap = React.useRef(null);
+  const piszkos = !!(f.id || f.megj.trim() || f.egyeb.some(e => e.n.trim() || e.v.trim()) || LABOR_ERTEKEK.some(([k]) => f.mezok[k].v.trim()));
+  React.useEffect(() => {
+    if (piszkos) setFolytat(true);
+  }, []);
+  React.useEffect(() => {
+    try {
+      if (piszkos) localStorage.setItem(piszkozatKulcs, JSON.stringify(f));else localStorage.removeItem(piszkozatKulcs);
+      setPiszkHiba(false);
+    } catch (e) {
+      setPiszkHiba(true);
+    }
+  }, [f, piszkos]);
+  const allit = x => {
+    setF(r => ({
+      ...r,
+      ...x
+    }));
+    setUzenet("");
+  };
+  const mezo = (k, x) => {
+    setF(r => ({
+      ...r,
+      mezok: {
+        ...r.mezok,
+        [k]: {
+          ...r.mezok[k],
+          ...x
+        }
+      }
+    }));
+    setUzenet("");
+  };
+  const egyebAllit = (i, x) => allit({
+    egyeb: f.egyeb.map((e, j) => j === i ? {
+      ...e,
+      ...x
+    } : e)
+  });
+  const HIBA = "Csak számot írj be, például: 5,2";
+  const rossz = v => !!v.trim() && !laborOlvas(v);
+  const egyebHiba = e => rossz(e.v) ? HIBA : e.v.trim() && !e.n.trim() ? "Írd be az érték nevét is." : e.n.trim() && !e.v.trim() ? "Írd be az értéket is." : "";
+  const vanHiba = LABOR_ERTEKEK.some(([k]) => rossz(f.mezok[k].v)) || f.egyeb.some(egyebHiba);
+  const joDatum = /^\d{4}-\d{2}-\d{2}$/.test(f.datum) && f.datum >= "1950-01-01" && f.datum <= ma;
+  const ertekek = [...LABOR_ERTEKEK.filter(([k]) => f.mezok[k].v.trim()).map(([k]) => ({
+    k,
+    n: "",
+    e: f.mezok[k].e,
+    ...laborOlvas(f.mezok[k].v, f.mezok[k].j)
+  })), ...f.egyeb.filter(e => e.v.trim() && e.n.trim()).map(e => ({
+    k: "",
+    n: e.n.trim(),
+    e: e.e.trim(),
+    ...laborOlvas(e.v, e.j)
+  }))];
+  const mehet = joDatum && !vanHiba && ertekek.length > 0;
+  const ment = ev => {
+    ev.preventDefault();
+    if (!mehet) return;
+    const id = f.id || Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+    if (!onLabor(l => [...l.filter(x => x.id !== id), {
+      id,
+      datum: f.datum,
+      megj: f.megj,
+      ertekek
+    }])) return;
+    const u = ures();
+    ertekek.forEach(e => {
+      if (e.k) u.mezok[e.k].e = e.e;
+    });
+    setF(u);
+    setFolytat(false);
+    setUzenet(`Elmentettem a ${laborDatum(f.datum)} napi leletet (${ertekek.length} érték).`);
+  };
+  const megsem = () => {
+    if (!window.confirm(f.id ? "Eldobod a módosítást? A mentett lelet megmarad." : "Eldobod a beírt értékeket?")) return;
+    setF(ures());
+    setFolytat(false);
+    setUzenet("");
+  };
+  const modosit = l => {
+    if (piszkos && !window.confirm("Van egy félbehagyott leleted az űrlapon. Eldobod?")) return;
+    const u = ures();
+    u.id = l.id;
+    u.datum = l.datum;
+    u.megj = l.megj;
+    l.ertekek.forEach(e => {
+      const d = LABOR_ERTEKEK.find(x => x[0] === e.k);
+      const adat = {
+        v: laborSzam(e.v),
+        j: e.j,
+        e: e.e
+      };
+      if (d && d[2].includes(e.e) && !u.mezok[e.k].v) u.mezok[e.k] = adat;else u.egyeb.push({
+        ...adat,
+        n: laborNev(e)
+      });
+    });
+    setF(u);
+    setFolytat(false);
+    setUzenet("");
+    if (urlap.current) {
+      urlap.current.scrollIntoView({
+        block: "start"
+      });
+      urlap.current.focus({
+        preventScroll: true
+      });
+    }
+  };
+  const torol = l => {
+    if (!window.confirm(`Biztosan törlöd a ${laborDatum(l.datum)} napi leletet? Nem lehet visszahozni.`)) return;
+    if (!onLabor(x => x.filter(y => y.id !== l.id))) return;
+    if (f.id === l.id) setF(ures());
+    setUzenet("");
+  };
+  const jelValaszto = (nev, ertek, onChange) => h("select", {
+    value: ertek,
+    "aria-label": nev + ": pontos érték, kisebb vagy nagyobb",
+    onChange: ev => onChange(ev.target.value)
+  }, h("option", {
+    value: ""
+  }, "="), h("option", {
+    value: "<"
+  }, "<"), h("option", {
+    value: ">"
+  }, ">"));
+  const szamMezo = (nev, ertek, onChange) => h("input", {
+    value: ertek,
+    maxLength: 20,
+    inputMode: "decimal",
+    autoComplete: "off",
+    placeholder: "érték",
+    "aria-label": nev + " értéke",
+    "aria-invalid": rossz(ertek),
+    onChange: ev => onChange(ev.target.value)
+  });
+  const csoportok = new Map();
+  labor.forEach(l => l.ertekek.forEach(e => {
+    const k = laborCsoport(e);
+    if (!csoportok.has(k)) csoportok.set(k, []);
+    csoportok.get(k).push({
+      ...e,
+      datum: l.datum
+    });
+  }));
+  const sorrend = k => {
+    const i = LABOR_ERTEKEK.findIndex(d => d[0] === k);
+    return i < 0 ? 99 : i;
+  };
+  const kartyak = [...csoportok].sort((a, b) => sorrend(a[0]) - sorrend(b[0]));
+  return h("div", {
+    className: "vz"
+  }, h("section", {
+    className: "sg-fok",
+    ref: urlap,
+    tabIndex: -1,
+    style: {
+      outline: "none",
+      scrollMarginTop: 76
+    }
+  }, h("h2", null, f.id ? "✏️ Lelet módosítása" : "🩸 Új laboreredmény"), h("p", null, "Írd be a leletedről azokat az értékeket, amelyeket követni szeretnél. A többit hagyd üresen."), folytat && h("p", {
+    role: "status"
+  }, h("strong", null, "Itt folytathatod a félbehagyott leletet.")), h("form", {
+    onSubmit: ment,
+    noValidate: true
+  }, h("div", {
+    className: "vz-urlap"
+  }, h("label", null, "A mintavétel napja", h("input", {
+    type: "date",
+    max: ma,
+    value: f.datum,
+    onChange: ev => allit({
+      datum: ev.target.value
+    })
+  }))), !joDatum && h("p", {
+    className: "lb-hiba"
+  }, "Adj meg egy mai vagy korábbi napot."), h("p", {
+    className: "sg-forras"
+  }, "Mindig nézd meg a mértékegységet a leleten, és azt válaszd ki. Ha a leleten például „<30” áll, a szám előtt válaszd a < jelet."), LABOR_ERTEKEK.map(([k, nev, egysegek]) => h("fieldset", {
+    key: k,
+    className: "lb-ertek"
+  }, h("legend", null, nev), h("div", {
+    className: "lb-mezok"
+  }, jelValaszto(nev, f.mezok[k].j, j => mezo(k, {
+    j
+  })), szamMezo(nev, f.mezok[k].v, v => mezo(k, {
+    v
+  })), h("select", {
+    value: f.mezok[k].e,
+    "aria-label": nev + " mértékegysége",
+    onChange: ev => mezo(k, {
+      e: ev.target.value
+    })
+  }, egysegek.map(e => h("option", {
+    key: e,
+    value: e
+  }, e)))), rossz(f.mezok[k].v) && h("p", {
+    className: "lb-hiba",
+    role: "alert"
+  }, HIBA))), f.egyeb.map((e, i) => h("fieldset", {
+    key: i,
+    className: "lb-ertek"
+  }, h("legend", null, "Másik érték"), h("input", {
+    className: "lb-nev",
+    value: e.n,
+    maxLength: 60,
+    placeholder: "neve, például: Gyógyszerszint",
+    "aria-label": "A másik érték neve",
+    onChange: ev => egyebAllit(i, {
+      n: ev.target.value
+    })
+  }), h("div", {
+    className: "lb-mezok"
+  }, jelValaszto(e.n || "Másik érték", e.j, j => egyebAllit(i, {
+    j
+  })), szamMezo(e.n || "Másik érték", e.v, v => egyebAllit(i, {
+    v
+  })), h("input", {
+    value: e.e,
+    maxLength: 20,
+    placeholder: "egység",
+    autoCapitalize: "none",
+    "aria-label": (e.n || "Másik érték") + " mértékegysége",
+    onChange: ev => egyebAllit(i, {
+      e: ev.target.value
+    })
+  })), egyebHiba(e) && h("p", {
+    className: "lb-hiba"
+  }, egyebHiba(e)), h("div", {
+    className: "lb-gombok"
+  }, h("button", {
+    type: "button",
+    className: "lb-kis lb-torol",
+    onClick: () => allit({
+      egyeb: f.egyeb.filter((_, j) => j !== i)
+    })
+  }, "Eltávolítom")))), f.egyeb.length < 30 && h("button", {
+    type: "button",
+    className: "lb-kis",
+    onClick: () => allit({
+      egyeb: [...f.egyeb, {
+        n: "",
+        v: "",
+        j: "",
+        e: ""
+      }]
+    })
+  }, "+ Másik érték"), h("div", {
+    className: "vz-urlap",
+    style: {
+      marginTop: 14
+    }
+  }, h("label", {
+    style: {
+      gridColumn: "1 / -1"
+    }
+  }, "Megjegyzés (nem kötelező)", h("input", {
+    value: f.megj,
+    maxLength: 300,
+    placeholder: "például: melyik laborban készült",
+    onChange: ev => allit({
+      megj: ev.target.value
+    })
+  }))), piszkHiba && h("p", {
+    className: "lb-hiba",
+    role: "alert"
+  }, "A félkész lelet most nem őrizhető meg ezen az eszközön. Mentsd el, mielőtt továbblépsz."), h("div", {
+    className: "lb-gombok"
+  }, h("button", {
+    className: "sg-tel",
+    disabled: !mehet
+  }, f.id ? "Módosítás mentése" : "Lelet mentése"), piszkos && h("button", {
+    type: "button",
+    className: "lb-kis",
+    onClick: megsem
+  }, "Mégsem"))), uzenet && h("p", {
+    role: "status",
+    className: "vz-uzenet"
+  }, uzenet)), labor.length > 0 && h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "📈 Így változtak"), h("p", {
+    className: "sg-forras"
+  }, "A laborok más-más normál tartományt használnak, és az IBDwell nem értékeli az eredményt. Hogy neked mit jelentenek a számok, azt az orvosod tudja megmondani."), h("div", {
+    className: "lb-racs"
+  }, kartyak.map(([k, l]) => {
+    const u = l[l.length - 1];
+    const azonos = l.filter(x => x.e === u.e);
+    const elozo = azonos.length > 1 && azonos[azonos.length - 2];
+    return h("div", {
+      key: k,
+      className: "lb-kartya"
+    }, h("h3", null, laborNev(u)), h("b", null, laborErtek(u)), h("p", null, laborDatum(u.datum)), elozo && h("p", null, "előtte: ", laborErtek(elozo), " (", laborDatum(elozo.datum), ")"), azonos.length > 1 && h(LaborGrafikon, {
+      pontok: azonos,
+      cim: laborNev(u)
+    }), azonos.some(x => x.j) && azonos.length > 1 && h("p", null, "Üres kör: a leleten < vagy > jel állt."), azonos.length < l.length && h("p", null, "Más mértékegységgel is van ", l.length - azonos.length, " érték, azok csak a listában látszanak."));
+  }))), labor.length > 0 && h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "Leleteim (", labor.length, ")"), [...labor].reverse().map(l => h("div", {
+    key: l.id,
+    className: "lb-lelet"
+  }, h("strong", null, laborDatum(l.datum)), h("p", null, l.ertekek.map(e => laborNev(e) + ": " + laborErtek(e)).join(" · ")), l.megj && h("p", {
+    className: "sg-forras"
+  }, l.megj), h("div", {
+    className: "lb-gombok",
+    style: {
+      marginTop: 8
+    }
+  }, h("button", {
+    className: "lb-kis",
+    "aria-label": "Lelet módosítása: " + laborDatum(l.datum),
+    onClick: () => modosit(l)
+  }, "Módosítás"), h("button", {
+    className: "lb-kis lb-torol",
+    "aria-label": "Lelet törlése: " + laborDatum(l.datum),
+    onClick: () => torol(l)
+  }, "Törlés")))), h("div", {
+    className: "lb-gombok"
+  }, h("button", {
+    className: "sg-tel",
+    onClick: onOsszefoglalo
+  }, "🩺 Összefoglaló az orvosnak"))), h("p", {
+    className: "sg-forras"
+  }, "🔒 A laboreredményeid csak ezen az eszközön vannak meg, nekünk nem küldjük el. A biztonsági mentésbe bekerülnek, ezért új lelet után érdemes mentést készíteni."));
+}
+
 // Nyomtatható / PDF-ként menthető összefoglaló az orvosnak. Csak a böngészőben készül, nem küld adatot sehova.
 function naploStat(entries, napok, ma) {
   const nap = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000;
@@ -8732,6 +9231,7 @@ function naploStat(entries, napok, ma) {
 function OrvosiOsszefoglalo({
   entries,
   kerdesek = [],
+  labor = [],
   nev: kezdoNev,
   ma,
   onClose,
@@ -8816,6 +9316,28 @@ function OrvosiOsszefoglalo({
   const kerdesBlokk = kerdesek.length > 0 && h(React.Fragment, null, h("h3", null, "Kérdéseim az orvoshoz"), h("ul", null, kerdesek.map(k => h("li", {
     key: k.id
   }, k.szoveg))));
+  const LELET = 5;
+  const leletek = tabla ? labor : labor.slice(-LELET);
+  const reszek = [];
+  for (let i = 0; i < leletek.length; i += LELET) reszek.push(leletek.slice(i, i + LELET));
+  const laborBlokk = labor.length > 0 && h(React.Fragment, null, h("h3", null, labor.length > leletek.length ? `Laboreredmények (a legutóbbi ${LELET}, összesen ${labor.length})` : "Laboreredmények"), reszek.map((resz, i) => {
+    const sorok = new Map();
+    resz.forEach(l => l.ertekek.forEach(e => sorok.has(laborCsoport(e)) || sorok.set(laborCsoport(e), laborNev(e))));
+    return h("div", {
+      key: i,
+      className: "ol-lgord"
+    }, h("table", {
+      className: "ol-labor"
+    }, h("thead", null, h("tr", null, h("th", null, "Érték"), resz.map(l => h("th", {
+      key: l.id
+    }, dt(l.datum))))), h("tbody", null, [...sorok].map(([k, nev]) => h("tr", {
+      key: k
+    }, h("td", null, nev), resz.map(l => h("td", {
+      key: l.id
+    }, l.ertekek.filter(e => laborCsoport(e) === k).map(laborErtek).join("; ") || "–")))))));
+  }), leletek.filter(l => l.megj).map(l => h("p", {
+    key: l.id
+  }, dt(l.datum), " ", l.megj)), h("p", null, h("small", null, "Kézzel beírt értékek, az eredeti leletet nem helyettesítik.")));
   const wcMax = Math.max(10, Math.ceil((S.wc ? S.wc.max : 0) / 2) * 2);
   return ReactDOM.createPortal(h("div", {
     className: "ol-hatter",
@@ -8846,7 +9368,7 @@ function OrvosiOsszefoglalo({
     className: "ol-sor"
   }, h("button", {
     className: "ol-fo",
-    disabled: !S.lista.length && !kerdesek.length,
+    disabled: !S.lista.length && !kerdesek.length && !labor.length,
     onClick: () => window.print()
   }, "🖨️ Nyomtatás / mentés PDF-be"), entries.length > 0 && h("button", {
     onClick: onSzoveg
@@ -8860,13 +9382,13 @@ function OrvosiOsszefoglalo({
     className: "ol-marka"
   }, "IBDwell", h("br"), h("small", null, "ibdwell.hu"))), !S.lista.length ? h(React.Fragment, null, h("p", {
     className: "ol-ures"
-  }, entries.length ? "Ebben az időszakban nincs bejegyzés. Válassz hosszabb időszakot!" : "Még nincs bejegyzés a naplóban."), kerdesBlokk) : h(React.Fragment, null, h("div", {
+  }, entries.length ? "Ebben az időszakban nincs bejegyzés. Válassz hosszabb időszakot!" : "Még nincs bejegyzés a naplóban."), laborBlokk, kerdesBlokk) : h(React.Fragment, null, h("div", {
     className: "ol-adatok"
   }, S.fajdalom && adat("Hasi fájdalom, átlag", sz(S.fajdalom.atlag) + " / 10", "legnagyobb: " + S.fajdalom.max), S.wc && adat("WC naponta, átlag", sz(S.wc.atlag), "legtöbb: " + S.wc.max), adat("Véres széklet", S.veres.length + " nap", S.veres.length ? "utoljára: " + dt(S.veres[S.veres.length - 1].date) : "nem jelölt"), adat("Fellángolásnak jelölt", S.fellangolas + " nap", "remissziónak: " + S.remisszio + " nap"), S.hangulat && adat("Hangulat, átlag", sz(S.hangulat.atlag) + " / 10", "10 = nagyon jó"), S.suly.length > 0 && adat("Testsúly", String(S.suly[S.suly.length - 1].weight).replace(".", ",") + " kg", S.suly.length > 1 ? "időszak elején: " + String(S.suly[0].weight).replace(".", ",") + " kg" : dt(S.suly[0].date))), grafikon("pain", "Hasi fájdalom (1–10)", "#2d6a4f", 10), grafikon("wc", "WC-használat naponta", "#1d4ed8", wcMax), S.veres.length > 0 && h("p", {
     className: "ol-jel"
   }, h("i", null), " Véres székletet jelölt nap"), h("h3", null, "Beírt gyógyszerek"), S.szerek.length ? h("p", null, S.szerek.slice(0, SZER).map(g => `${g.nev} (${g.db} napon, utoljára: ${dt(g.utolso)})`).join("; ") + (S.szerek.length > SZER ? `; és még ${S.szerek.length - SZER} további` : "")) : h("p", null, "Nem írt be gyógyszert."), S.jegyzet.length > 0 && h(React.Fragment, null, h("h3", null, S.jegyzet.length > JEGYZET ? `Legutóbbi megjegyzések (összesen ${S.jegyzet.length}, itt ${JEGYZET})` : "Megjegyzések"), h("ul", null, S.jegyzet.slice(0, JEGYZET).map(e => h("li", {
     key: e.date
-  }, h("b", null, dt(e.date)), " ", e.notes.trim().length > 220 && !tabla ? e.notes.trim().slice(0, 220) + "…" : e.notes.trim())))), kerdesBlokk, h("p", {
+  }, h("b", null, dt(e.date)), " ", e.notes.trim().length > 220 && !tabla ? e.notes.trim().slice(0, 220) + "…" : e.notes.trim())))), laborBlokk, kerdesBlokk, h("p", {
     className: "ol-lab"
   }, "A napló vezetőjének saját bejegyzéseiből készült, nem orvosi lelet. Az átlagok csak a kitöltött napokból számolnak. Készült: ", dt(ma)), tabla && h("div", {
     className: "ol-reszlet"
@@ -8937,6 +9459,32 @@ function TunetNaploPage({
       return false;
     }
     setKerdesek(l);
+    return true;
+  };
+  const laborKulcs = kulcs.replace("naplo_", "labor_");
+  const laborPiszkozatKulcs = kulcs.replace("naplo_", "laborpiszkozat_");
+  const laborBetolt = () => {
+    try {
+      return laborTisztit(JSON.parse(localStorage.getItem(laborKulcs) || "[]"));
+    } catch (e) {
+      return [];
+    }
+  };
+  const [labor, setLabor] = useState(laborBetolt);
+  const [laborKor, setLaborKor] = useState(0);
+  const laborValtoztat = fn => {
+    const l = laborTisztit(fn(laborBetolt()));
+    try {
+      if (l.length) localStorage.setItem(laborKulcs, JSON.stringify(l));else localStorage.removeItem(laborKulcs);
+      setMentesHiba(false);
+    } catch (e) {
+      setMentesHiba(true);
+      return false;
+    }
+    setLabor(l);
+    try {
+      if (l.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    } catch (e) {}
     return true;
   };
   // --- fiókhoz kötött tárolás ---
@@ -9074,7 +9622,8 @@ function TunetNaploPage({
       tipus: "ibdwell-naplo",
       verzio: 1,
       bejegyzesek: betolt(),
-      kerdesek: kerdesBetolt()
+      kerdesek: kerdesBetolt(),
+      labor: laborBetolt()
     }, null, 1)], {
       type: "application/json"
     });
@@ -9092,12 +9641,13 @@ function TunetNaploPage({
     const f = ev.target.files && ev.target.files[0];
     ev.target.value = "";
     if (!f) return;
-    let uj, ujKerdes;
+    let uj, ujKerdes, ujLabor;
     try {
       const adat = JSON.parse(await f.text());
       if (adat.tipus !== "ibdwell-naplo") throw new Error("tipus");
       uj = naploTisztit(adat.bejegyzesek);
       ujKerdes = kerdesTisztit(adat.kerdesek);
+      ujLabor = laborTisztit(adat.labor);
     } catch (e) {
       setUzenet("Ezt a fájlt nem tudom visszatölteni. A „Biztonsági mentés” gombbal készült .json fájlt válaszd ki.");
       return;
@@ -9114,9 +9664,13 @@ function TunetNaploPage({
     const vanKerdes = new Set(kerdesBetolt().map(k => k.id));
     const plusz = ujKerdes.filter(k => !vanKerdes.has(k.id));
     if (plusz.length && !kerdesValtoztat(l => [...l, ...plusz])) return;
+    const vanLabor = new Set(laborBetolt().map(l => l.id));
+    const pluszLabor = ujLabor.filter(l => !vanLabor.has(l.id));
+    if (pluszLabor.length && !laborValtoztat(l => [...l, ...pluszLabor])) return;
+    const db = [hianyzo.length && hianyzo.length + " bejegyzést", pluszLabor.length && pluszLabor.length + " laboreredményt", plusz.length && plusz.length + " kérdést"].filter(Boolean);
     if (!piszkosRef.current) setForm(formNapra(today, lista));
     egyeztet();
-    setUzenet(hianyzo.length || plusz.length ? `Visszatöltöttem ${[hianyzo.length && hianyzo.length + " bejegyzést", plusz.length && plusz.length + " kérdést"].filter(Boolean).join(" és ")}. Ami már megvolt, ahhoz nem nyúltam.` : "Ebben a fájlban nincs olyan bejegyzés vagy kérdés, ami hiányzott volna.");
+    setUzenet(db.length ? `Visszatöltöttem ${db.length > 1 ? db.slice(0, -1).join(", ") + " és " + db[db.length - 1] : db[0]}. Ami már megvolt, ahhoz nem nyúltam.` : "Ebben a fájlban nincs olyan adat, ami hiányzott volna.");
   };
   const uresForm = date => ({
     date,
@@ -9234,15 +9788,18 @@ function TunetNaploPage({
     if (!piszkosRef.current || form.date === e.date) urlapUrit(formNapra(today, lista));
   };
   const torolMind = () => {
-    if (!window.confirm(szAllapot === "be" || szAllapot === "hiba" ? "Biztosan törlöd a teljes tünetnaplót a fiókodból és az összes eszközödről, a kérdéslistáddal együtt? Nem lehet visszahozni." : "Biztosan törlöd a teljes tünetnaplót erről az eszközről, a kérdéslistáddal együtt? Nem lehet visszahozni.")) return;
+    if (!window.confirm(szAllapot === "be" || szAllapot === "hiba" ? "Biztosan törlöd a teljes tünetnaplót a fiókodból és az összes eszközödről? A kérdéslistád és a laboreredményeid is törlődnek erről az eszközről. Nem lehet visszahozni." : "Biztosan törlöd a teljes tünetnaplót erről az eszközről, a kérdéslistáddal és a laboreredményeiddel együtt? Nem lehet visszahozni.")) return;
     const napok = betolt().map(e => e.date);
     if (!tarol([])) return;
     kerdesValtoztat(() => []);
+    laborValtoztat(() => []);
     toroltJelol(napok);
     egyeztet();
     try {
       localStorage.removeItem(mentesKulcs);
+      localStorage.removeItem(laborPiszkozatKulcs);
     } catch (e) {}
+    setLaborKor(n => n + 1);
     setUtolsoMentes("");
     setUzenet("");
     setSelectedEntry(null);
@@ -9250,7 +9807,7 @@ function TunetNaploPage({
   };
   const letolt = () => {
     const sor = e => [`${e.date}: Fájdalom ${e.pain}/10`, `WC ${e.wc}x`, `Hangulat ${e.mood}/10`, e.energy ? `Energia ${e.energy}/10` : "", e.bloating ? `Puffadás ${e.bloating}/10` : "", e.blood ? "VÉRES SZÉKLET" : "", phaseText(e.phase).replace(/^\S+\s/, ""), e.weight ? `Súly ${e.weight} kg` : "", e.foods.length ? `Ételek: ${e.foods.join(", ")}` : "", e.meds.length ? `Gyógyszerek: ${e.meds.join(", ")}` : "", e.notes ? `Megjegyzés: ${e.notes}` : ""].filter(Boolean).join(" | ");
-    const text = `IBDwell Tünetnapló összefoglaló\n${new Date().toLocaleDateString("hu-HU")}\n\nÁtlagok az utolsó ${Math.min(entries.length, 7)} bejegyzésből:\nFájdalom: ${avgPain7.replace(".", ",")}/10\nNapi WC: ${avgWC7.replace(".", ",")}x\nHangulat: ${avgMood7.replace(".", ",")}/10\nRemissziós napok: ${remissionDays}/${entries.length}\n\nÖsszes bejegyzés:\n${entries.map(sor).join("\n")}${kerdesek.some(k => !k.kesz) ? "\n\nKérdéseim az orvoshoz:\n" + kerdesek.filter(k => !k.kesz).map(k => "- " + k.szoveg).join("\n") : ""}`;
+    const text = `IBDwell Tünetnapló összefoglaló\n${new Date().toLocaleDateString("hu-HU")}\n\nÁtlagok az utolsó ${Math.min(entries.length, 7)} bejegyzésből:\nFájdalom: ${avgPain7.replace(".", ",")}/10\nNapi WC: ${avgWC7.replace(".", ",")}x\nHangulat: ${avgMood7.replace(".", ",")}/10\nRemissziós napok: ${remissionDays}/${entries.length}\n\nÖsszes bejegyzés:\n${entries.map(sor).join("\n")}${labor.length ? "\n\nLaboreredmények (kézzel beírt értékek):\n" + labor.map(l => l.datum + ": " + l.ertekek.map(e => laborNev(e) + " " + laborErtek(e)).join(" | ") + (l.megj ? " | " + l.megj : "")).join("\n") : ""}${kerdesek.some(k => !k.kesz) ? "\n\nKérdéseim az orvoshoz:\n" + kerdesek.filter(k => !k.kesz).map(k => "- " + k.szoveg).join("\n") : ""}`;
     const blob = new Blob([text], {
       type: "text/plain;charset=utf-8"
     });
@@ -9419,6 +9976,9 @@ function TunetNaploPage({
     l: "📈 Trendek",
     v: "trends"
   }, {
+    l: "🩸 Labor",
+    v: "labor"
+  }, {
     l: "🗓️ Vizit",
     v: "vizit"
   }].map(t => /*#__PURE__*/React.createElement("button", {
@@ -9497,14 +10057,14 @@ function TunetNaploPage({
       color: "#1e3a5f",
       lineHeight: 1.6
     }
-  }, "🔒 ", szAllapot === "be" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, "A naplód a fiókodban is megvan."), " Belépve minden eszközödön ugyanazt látod. Aki ezt a böngészőt használja, hozzáférhet. Időnként így is érdemes biztonsági mentést készíteni.") : szAllapot === "betolt" || szAllapot === "hiba" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, szAllapot === "hiba" ? "Most nem érjük el a szervert." : "Egyeztetés a fiókoddal…"), " Amit beírsz, az ezen az eszközön megmarad, és később újrapróbáljuk.") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, "A naplód csak ezen az eszközön, ebben a böngészőben van."), " Mi nem látjuk, és más eszközön nem jelenik meg. Aki ezt a böngészőt használja, hozzáférhet. Ha törlöd a böngésző adatait, elvész; iPhone-on és Safariban akkor is, ha sokáig nem nyitod meg az oldalt. Ezért időnként készíts biztonsági mentést: a fájlt másik telefonon vagy gépen is visszatöltheted.", !(user && user.id) && " Most belépés nélkül írsz: ha belépsz, a fiókodnak külön naplója lesz."), /*#__PURE__*/React.createElement("div", {
+  }, "🔒 ", szAllapot === "be" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, "A naplód a fiókodban is megvan."), " Belépve minden eszközödön ugyanazt látod. A laboreredményeid és a kérdéslistád viszont csak ezen az eszközön vannak. Aki ezt a böngészőt használja, hozzáférhet. Időnként így is érdemes biztonsági mentést készíteni.") : szAllapot === "betolt" || szAllapot === "hiba" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, szAllapot === "hiba" ? "Most nem érjük el a szervert." : "Egyeztetés a fiókoddal…"), " Amit beírsz, az ezen az eszközön megmarad, és később újrapróbáljuk.") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, "A naplód csak ezen az eszközön, ebben a böngészőben van."), " Mi nem látjuk, és más eszközön nem jelenik meg. Aki ezt a böngészőt használja, hozzáférhet. Ha törlöd a böngésző adatait, elvész; iPhone-on és Safariban akkor is, ha sokáig nem nyitod meg az oldalt. Ezért időnként készíts biztonsági mentést: a fájlt másik telefonon vagy gépen is visszatöltheted.", !(user && user.id) && " Most belépés nélkül írsz: ha belépsz, a fiókodnak külön naplója lesz."), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8,
       flexWrap: "wrap",
       marginTop: 10
     }
-  }, (entries.length > 0 || kerdesek.length > 0) && /*#__PURE__*/React.createElement("button", {
+  }, (entries.length > 0 || kerdesek.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("button", {
     onClick: biztonsagiMentes,
     style: {
       background: "white",
@@ -9540,7 +10100,7 @@ function TunetNaploPage({
       opacity: 0,
       cursor: "pointer"
     }
-  })), entries.length > 0 && /*#__PURE__*/React.createElement("button", {
+  })), (entries.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("button", {
     onClick: () => setOsszefoglalo(true),
     style: {
       background: "white",
@@ -9555,11 +10115,12 @@ function TunetNaploPage({
   }, "🩺 Összefoglaló az orvosnak"), osszefoglalo && /*#__PURE__*/React.createElement(OrvosiOsszefoglalo, {
     entries: entries,
     kerdesek: kerdesek.filter(k => !k.kesz),
+    labor: labor,
     nev: user && user.name,
     ma: today,
     onClose: () => setOsszefoglalo(false),
     onSzoveg: letolt
-  }), (entries.length > 0 || kerdesek.length > 0) && /*#__PURE__*/React.createElement("button", {
+  }), (entries.length > 0 || kerdesek.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("button", {
     onClick: torolMind,
     style: {
       background: "white",
@@ -9571,7 +10132,7 @@ function TunetNaploPage({
       fontFamily: "inherit",
       color: "#991b1b"
     }
-  }, "Teljes napló törlése")), entries.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "Teljes napló törlése")), (entries.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 8,
       fontSize: "0.76rem"
@@ -9683,7 +10244,14 @@ function TunetNaploPage({
     onKerdesek: kerdesValtoztat,
     onOsszefoglalo: () => setOsszefoglalo(true),
     ma: today
-  }), view !== "add" && view !== "vizit" && entries.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }), view === "labor" && React.createElement(LaborNezet, {
+    key: laborKor,
+    labor: labor,
+    onLabor: laborValtoztat,
+    piszkozatKulcs: laborPiszkozatKulcs,
+    onOsszefoglalo: () => setOsszefoglalo(true),
+    ma: today
+  }), view !== "add" && view !== "vizit" && view !== "labor" && entries.length === 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       background: "white",
       borderRadius: 18,
@@ -13264,6 +13832,11 @@ function AdatvedelemPage({
   }, {
     tipus: "Kérdéslista az orvosi vizithez",
     cel: "A felírt kérdéseid megőrzése a saját eszközödön; nekünk nem küldjük el",
+    idotartam: "Amíg te vagy a böngésződ nem törli",
+    kotelezo: "Csak ha használod"
+  }, {
+    tipus: "Laboreredmények és félbehagyott lelet",
+    cel: "A beírt laborértékeid megőrzése a saját eszközödön; nekünk nem küldjük el",
     idotartam: "Amíg te vagy a böngésződ nem törli",
     kotelezo: "Csak ha használod"
   }, {
