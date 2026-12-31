@@ -82,6 +82,7 @@
 .lb-lelet{border-top:1px solid #ece7da;padding:12px 0;overflow-wrap:anywhere}.vz .lb-lelet p{margin:3px 0 0}
 .mk-hatter{position:fixed;inset:0;z-index:5000;background:white;color:#111;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;font-family:'DM Sans',Arial,sans-serif}
 .mk-lap{max-width:640px;margin:auto;padding:28px 24px;text-align:center}.mk-jel{font-size:3.4rem}.mk-lap h1{font-size:clamp(1.9rem,8vw,3rem);line-height:1.15;margin:8px 0 18px}.mk-lap p{font-size:clamp(1.15rem,5vw,1.5rem);line-height:1.4;margin:0 0 14px}
+.mk-nyelv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 14px 0}.mk-nyelv button{font:inherit;font-size:.9rem;min-height:44px;padding:8px 14px;border-radius:100px;border:1px solid #6b7280;background:white;color:#111;cursor:pointer}.mk-nyelv button[aria-pressed=true]{background:#1a3d2b;border-color:#1a3d2b;color:white}
 .mk-gomb{display:flex;gap:10px;justify-content:center;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}.mk-gomb button{font:inherit;padding:12px 24px;border-radius:100px;border:1px solid #6b7280;background:white;color:#111;cursor:pointer}
 @media (max-width:700px){.sg-fej{padding:40px 16px 26px}.sg-test{padding:18px 16px 44px}.sg-fok{padding:16px}.vz-sor{flex-direction:column}.vz-urlap{grid-template-columns:1fr}}
 .rk-kartya{position:relative;display:grid;min-width:0}.rk-sziv{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;border:1px solid #d5d0c3;background:white;font-size:1.15rem;line-height:1;cursor:pointer}
@@ -8019,7 +8020,7 @@ function AuthModal({
   }, "Jelentkezz be!")))))));
 }
 // Saját fiók törlése: jelszóval megerősítve; a szerveren a fiok_torlese() függvény végzi.
-const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_", "ibdwell_piszkozat_", "ibdwell_labor_", "ibdwell_laborpiszkozat_", "ibdwell_receptek_"];
+const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_", "ibdwell_piszkozat_", "ibdwell_labor_", "ibdwell_laborpiszkozat_", "ibdwell_receptek_", "ibdwell_utazas_"];
 const helyiLista = kulcs => {
   try {
     const l = JSON.parse(localStorage.getItem(kulcs) || "[]");
@@ -8903,6 +8904,7 @@ function MosdoKartya({
       window.removeEventListener("keydown", esc);
     };
   }, []);
+  const NYELVEK = [["hu", "Magyar", "Bezárás"], ["en", "English", "Close"]];
   const T = {
     hu: ["Sürgősen mosdóra van szükségem.", "Krónikus bélbetegségem van, amely nem fertőző, és nem tudok várni.", "Kérem, engedje meg, hogy használjam a mosdót.", "Köszönöm a segítségét!"],
     en: ["I urgently need a toilet.", "I have a chronic bowel condition. It is not contagious, and I cannot wait.", "Please let me use your toilet.", "Thank you for your help!"]
@@ -8914,6 +8916,13 @@ function MosdoKartya({
     "aria-label": "Mosdókártya",
     lang: ny
   }, h("div", {
+    className: "mk-nyelv"
+  }, NYELVEK.map(([k, t]) => h("button", {
+    key: k,
+    lang: k,
+    "aria-pressed": ny === k,
+    onClick: () => setNy(k)
+  }, t))), h("div", {
     className: "mk-lap"
   }, h("div", {
     className: "mk-jel",
@@ -8921,14 +8930,110 @@ function MosdoKartya({
   }, "🚻"), h("h1", null, T[0]), h("p", null, T[1]), h("p", null, h("b", null, T[2])), h("p", null, T[3])), h("div", {
     className: "mk-gomb"
   }, h("button", {
-    onClick: () => setNy(ny === "hu" ? "en" : "hu")
-  }, ny === "hu" ? "English" : "Magyar"), h("button", {
     autoFocus: true,
     onClick: onClose
-  }, ny === "hu" ? "Bezárás" : "Close"))), document.body);
+  }, NYELVEK.find(x => x[0] === ny)[2]))), document.body);
+}
+// UTAZÁS: teendők, pipálható csomaglista (csak ezen az eszközön), idegen nyelvű kártya
+const UTAZAS_LISTA = [["Gyógyszer", [["gyogyszer", "Gyógyszer az egész útra, és tartalék késés esetére"], ["doboz", "A gyógyszerek eredeti dobozban, betegtájékoztatóval"], ["huto", "Hűtőtáska, ha a gyógyszeredet hűteni kell"], ["egyeb", "A vény nélküli szerek, amelyeket szedni szoktál"]]], ["Papírok", [["igazolas", "Orvosi igazolás a betegségedről és a gyógyszereidről, lehetőleg angolul is"], ["eukartya", "EU-kártya (Európai Egészségbiztosítási Kártya)"], ["biztositas", "Utasbiztosítás száma és segélyhívó telefonszáma"], ["szakrendeles", "A gondozó szakrendelésed telefonszáma"], ["terv", "Mit tegyél, ha fellángolás kezdődik: ezt indulás előtt beszéld meg az orvosoddal"]]], ["Kéznél, útközben", [["mosdokartya", "Képernyőkép a mosdókártyáról"], ["torlo", "Vécépapír vagy zsebkendő, nedves törlőkendő"], ["fertotlenito", "Kézfertőtlenítő"], ["ruha", "Váltás alsónemű és nadrág, zacskó a szennyesnek"], ["krem", "Bőrvédő krém"], ["viz", "Víz és olyan étel, amelyről tudod, hogy jól bírod"]]]];
+const UTAZAS_FORRASOK = [["NEAK: EU-kártya", "https://www.neak.gov.hu/felso_menu/lakossagnak/ellatas_kulfoldon/az_europai_egeszsegbiztositasi_kartya"], ["NAV: gyógyszerek utazáskor", "https://nav.gov.hu/ugyfeliranytu/valaszol-a-nav/utastajekoztato/gyogyszerek"], ["Európai Unió: poggyász", "https://europa.eu/youreurope/citizens/travel/carry/luggage-restrictions/index_hu.htm"], ["Európai Unió: orvosi ellátás külföldön", "https://europa.eu/youreurope/citizens/health/unplanned-healthcare/going-to-doctor-hospital-abroad/index_hu.htm"], ["Crohn's & Colitis UK: utazás", "https://crohnsandcolitis.org.uk/info-support/information-about-crohns-and-colitis/all-information-about-crohns-and-colitis/living-with-crohns-or-colitis/travelling-with-crohns-or-colitis"]];
+function UtazasNezet({
+  user,
+  onKartya
+}) {
+  const h = React.createElement;
+  const kulcs = "ibdwell_utazas_" + (user && user.id ? user.id : "vendeg");
+  const mind = UTAZAS_LISTA.flatMap(x => x[1].map(y => y[0]));
+  const betolt = () => {
+    try {
+      const l = JSON.parse(localStorage.getItem(kulcs) || "[]");
+      return Array.isArray(l) ? mind.filter(x => l.includes(x)) : [];
+    } catch (e) {
+      return [];
+    }
+  };
+  const [kesz, setKesz] = useState(betolt);
+  const [hiba, setHiba] = useState(false);
+  const ment = l => {
+    setKesz(l);
+    try {
+      if (l.length) localStorage.setItem(kulcs, JSON.stringify(l));else localStorage.removeItem(kulcs);
+      setHiba(false);
+    } catch (e) {
+      setHiba(true);
+    }
+  };
+  const link = (t, u) => h("a", {
+    href: u,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    style: {
+      color: "#1d5c3f"
+    }
+  }, t);
+  const pont = (...x) => h("li", null, ...x);
+  return h(React.Fragment, null, h("p", {
+    className: "sg-bev"
+  }, h("b", null, "Crohn-betegséggel vagy colitis ulcerosával is lehet utazni."), " Egy kis előkészülettel sok gondot megelőzhetsz. Ez általános segítség: a saját utadat mindig beszéld meg az orvosoddal."), h("section", {
+    className: "sg-fok sg-zold"
+  }, h("h2", null, "🗓️ Indulás előtt"), h("ul", null, pont("Szólj az orvosodnak, minél korábban. Kérdezd meg, mit tegyél, ha útközben fellángolás kezdődik."), pont("Nagyobb eséllyel maradsz jól, ha a betegséged már legalább 3 hónapja nyugodt."), pont("Nézd meg, nem esik-e az útra infúzió, injekció vagy vérvétel. Ha igen, egyeztess új időpontot. A kezelést ne hagyd ki magadtól."), pont("Távoli országba készülsz? Legalább 6–8 héttel előtte menj el egy utazási oltóhelyre."))), h("section", {
+    className: "sg-fok sg-narancs"
+  }, h("h2", null, "💉 Oltások: ezt mindenképp mondd el"), h("p", null, "Az oltóhelyen mondd el, hogy gyulladásos bélbetegséged van, és sorold fel a gyógyszereidet."), h("p", null, "Ha az immunrendszeredre ható gyógyszert kapsz (például biológiai kezelést, JAK-gátlót, azatioprint, metotrexátot vagy nagyobb adag szteroidot), az ", h("b", null, "élő kórokozót tartalmazó oltások"), " veszélyesek lehetnek. Ilyen a sárgaláz elleni oltás és a hastífusz elleni kapszula. Van olyan ország, ahová sárgaláz elleni oltás nélkül nem engednek be, ezért ezt foglalás előtt nézd meg.")), h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "💊 Gyógyszer a poggyászban"), h("ul", null, pont("Repülőn a gyógyszert a ", h("b", null, "kézipoggyászba"), " tedd. A feladott táska elveszhet, a raktérben pedig az injekció megfagyhat."), pont("Az EU repülőterein a 100 ml-es folyadékszabály a gyógyszerre nem vonatkozik. Az ellenőrzésnél vedd elő, és szólj róla. Injekcióhoz és tápszerhez legyen nálad orvosi igazolás vagy a recept másolata, és előtte kérdezd meg a légitársaságot is."), pont("Csak a saját gyógyszeredet viheted, az út hosszához illő mennyiségben, legfeljebb 90 napra elegendőt. Az orvosi igazolás nem mindig kötelező, de ajánlott."), pont("Az erős fájdalomcsillapítók és nyugtatók egy részéhez ", h("b", null, "kötelező"), " a hatósági igazolás. Kérdezd meg az orvosodat vagy a gyógyszerészt, hogy a tiéd ilyen-e."), pont("Az EU-n kívül más szabályok lehetnek: kérdezd meg az adott ország konzulátusát."), pont("A hűtendő gyógyszer betegtájékoztatójában benne van, meddig lehet hűtőn kívül, és visszateheted-e utána."))), h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "💳 EU-kártya és utasbiztosítás"), h("p", null, "Az ", h("b", null, "EU-kártya"), " ingyenes, a kormányablakban vagy ügyfélkapun kérheted. Az EU országaiban, Izlandon, Liechtensteinben, Norvégiában, Svájcban és az Egyesült Királyságban az orvosilag szükséges állami ellátásra jogosít. Nézd meg rajta a lejárati dátumot. Ha indulásig nem készül el, kérj ideiglenes igazolást, az 90 napig érvényes."), h("p", null, "Magánorvosra nem jó, és a hazaszállítást is csak kivételesen fedezi a biztosító, ezért ", h("b", null, "utasbiztosítást is érdemes kötni"), ". Kötéskor mondd el a betegségedet, és kérdezd meg, hogy a fellángolásra is érvényes-e. Ha elhallgatod, lehet, hogy nem fizetnek.")), h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "🚆 Útközben"), h("ul", null, pont("Kérj folyosó melletti helyet, a mosdó közelében."), pont("Igyál eleget. Ha nem biztos, hogy a csapvíz iható, igyál palackozott vizet."), pont("A gyulladásos bélbetegség növeli a vérrög kialakulásának esélyét. Hosszú úton pár óránként állj fel és sétálj, ülve pedig mozgasd a bokádat."), pont("Ha több időzónát lépsz át, kérdezd meg előre, mikor vedd be a gyógyszeredet.")), h("p", null, h("b", null, "Azonnal kérj segítséget, "), "ha hirtelen nehezen kapsz levegőt, fáj a mellkasod, vért köhögsz, vagy az egyik lábad megdagad és fáj. Az EU minden országában a ", h("b", null, "112"), " a segélyhívó, és ingyenes.")), h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "🎒 Csomaglista (", kesz.length, "/", mind.length, ")"), UTAZAS_LISTA.map(([cim, l]) => h(React.Fragment, {
+    key: cim
+  }, h("p", {
+    style: {
+      margin: "14px 0 0",
+      fontWeight: 600
+    }
+  }, cim), h("ul", {
+    className: "rk-lista"
+  }, l.map(([id, t]) => h("li", {
+    key: id
+  }, h("label", null, h("input", {
+    type: "checkbox",
+    checked: kesz.includes(id),
+    onChange: () => {
+      const regi = betolt();
+      ment(hiba ? kesz.includes(id) ? kesz.filter(x => x !== id) : [...kesz, id] : regi.includes(id) ? regi.filter(x => x !== id) : [...regi, id]);
+    }
+  }), h("span", {
+    className: kesz.includes(id) ? "rk-kesz" : ""
+  }, t))))))), hiba && h("p", {
+    role: "alert",
+    style: {
+      color: "#991b1b",
+      marginTop: 12
+    }
+  }, "A pipákat most nem tudom megőrizni, mert a böngésző nem engedi az adattárolást, vagy megtelt a tárhely."), h("p", {
+    className: "sg-forras",
+    style: {
+      marginTop: 12
+    }
+  }, "A pipák csak ezen az eszközön maradnak meg."), kesz.length > 0 && h("button", {
+    className: "rk-gomb",
+    onClick: () => window.confirm("Minden pipát leveszel a csomaglistáról?") && ment([])
+  }, "Új út: pipák törlése")), h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "🚻 Mosdókártya angolul"), h("p", null, "A kártya magyarul és angolul is megvan. Indulás előtt készíts róla képernyőképet, így internet nélkül is kéznél lesz."), h("button", {
+    className: "sg-tel",
+    onClick: onKartya
+  }, "🚻 Kártya megnyitása")), h("p", {
+    className: "sg-forras"
+  }, "Az alábbi források alapján állítottuk össze 2026 decemberében. Orvos még nem nézte át. A szabályok változhatnak, ezért indulás előtt nézd meg őket újra. Források: ", UTAZAS_FORRASOK.map(([t, u], i) => h(React.Fragment, {
+    key: u
+  }, i > 0 && ", ", link(t, u))), "."));
 }
 function SegitsegPage({
-  isMobile
+  isMobile,
+  user
 }) {
   const h = React.createElement;
   const [ful, setFul] = useState("mikor");
@@ -8940,9 +9045,9 @@ function SegitsegPage({
     className: "sg"
   }, h("div", {
     className: "sg-fej"
-  }, h("h1", null, "Segítség"), h("p", null, "Mikor hívj orvost, mit jelentenek a leleteken szereplő szavak, és egy kártya, amelyet sürgős esetben felmutathatsz."), h("div", {
+  }, h("h1", null, "Segítség"), h("p", null, "Mikor hívj orvost, mit jelentenek a leleteken szereplő szavak, egy kártya, amelyet sürgős esetben felmutathatsz, és tanácsok utazáshoz."), h("div", {
     className: "sg-fulek"
-  }, [["mikor", "🚨 Mikor kérj segítséget?"], ["szavak", "📖 Fogalomtár"], ["mosdo", "🚻 Mosdókártya"]].map(([v, t]) => h("button", {
+  }, [["mikor", "🚨 Mikor kérj segítséget?"], ["szavak", "📖 Fogalomtár"], ["mosdo", "🚻 Mosdókártya"], ["utazas", "✈️ Utazás"]].map(([v, t]) => h("button", {
     key: v,
     "aria-pressed": ful === v,
     className: ful === v ? "sg-aktiv" : "",
@@ -9004,7 +9109,10 @@ function SegitsegPage({
     rel: "noopener noreferrer"
   }, t)))), h("p", {
     className: "sg-forras"
-  }, "Az alkalmazást nem az IBDwell készíti és üzemelteti.")))), kartya && h(MosdoKartya, {
+  }, "Az alkalmazást nem az IBDwell készíti és üzemelteti."))), ful === "utazas" && h(UtazasNezet, {
+    user: user,
+    onKartya: () => setKartya(true)
+  })), kartya && h(MosdoKartya, {
     onClose: () => setKartya(false)
   }));
 }
@@ -12508,6 +12616,8 @@ function IBDwell() {
     },
     isMobile: isMobile
   }), page === "segitseg" && /*#__PURE__*/React.createElement(SegitsegPage, {
+    key: user && user.id || "vendeg",
+    user: user,
     isMobile: isMobile
   }), page === "adokedvezmeny" && /*#__PURE__*/React.createElement(AdokedvezmenyPage, {
     isMobile: isMobile
@@ -14349,6 +14459,11 @@ function AdatvedelemPage({
   }, {
     tipus: "Kedvenc receptek és bevásárlólista",
     cel: "A megjelölt receptjeid és a listád megőrzése a saját eszközödön; nekünk nem küldjük el",
+    idotartam: "Amíg te vagy a böngésződ nem törli",
+    kotelezo: "Csak ha használod"
+  }, {
+    tipus: "Utazási csomaglista pipái",
+    cel: "Hogy lásd, mit tettél már el; nekünk nem küldjük el",
     idotartam: "Amíg te vagy a böngésződ nem törli",
     kotelezo: "Csak ha használod"
   }, {
