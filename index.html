@@ -84,6 +84,11 @@
 .mk-lap{max-width:640px;margin:auto;padding:28px 24px;text-align:center}.mk-jel{font-size:3.4rem}.mk-lap h1{font-size:clamp(1.9rem,8vw,3rem);line-height:1.15;margin:8px 0 18px}.mk-lap p{font-size:clamp(1.15rem,5vw,1.5rem);line-height:1.4;margin:0 0 14px}
 .mk-gomb{display:flex;gap:10px;justify-content:center;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}.mk-gomb button{font:inherit;padding:12px 24px;border-radius:100px;border:1px solid #6b7280;background:white;color:#111;cursor:pointer}
 @media (max-width:700px){.sg-fej{padding:40px 16px 26px}.sg-test{padding:18px 16px 44px}.sg-fok{padding:16px}.vz-sor{flex-direction:column}.vz-urlap{grid-template-columns:1fr}}
+.rk-kartya{position:relative;display:grid;min-width:0}.rk-sziv{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;border:1px solid #d5d0c3;background:white;font-size:1.15rem;line-height:1;cursor:pointer}
+.rk-gombok{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.rk-gomb{font:inherit;font-size:.88rem;font-weight:600;border:1.5px solid #2d6a4f;background:white;color:#1a3d2b;border-radius:100px;padding:10px 16px;cursor:pointer}.rk-gomb.rk-be{background:#d8f3dc}.rk-gomb:disabled{opacity:.45;cursor:default}.rk-gomb.rk-torol{border-color:#9ca3af;color:#991b1b}
+.rk-uzenet{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 16px;font-size:.86rem;line-height:1.6;color:#1e3a5f;margin-bottom:16px}.rk-uzenet.rk-hiba{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.sg-fok .rk-lista{list-style:none;padding:0;margin:0}.sg-fok .rk-lista li{margin:0}.rk-lista li{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ece7da}.rk-lista label{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:11px 0;cursor:pointer;overflow-wrap:anywhere}.rk-lista input{width:20px;height:20px;flex-shrink:0;margin:1px 0 0}.rk-lista small{display:block;color:#4b5563;font-size:.78rem;margin-top:1px}.rk-lista .rk-kesz{text-decoration:line-through;color:#6b7280}
+.rk-kicsi{font:inherit;min-width:40px;min-height:40px;border:1px solid #d1d5db;border-radius:10px;background:white;color:#1a3d2b;font-size:1rem;cursor:pointer}.rk-kicsi:disabled{opacity:.4;cursor:default}.rk-nev{flex:1;min-width:0;border:0;background:none;font:inherit;font-weight:600;color:#1a3d2b;text-align:left;padding:10px 0;cursor:pointer;overflow-wrap:anywhere}
 .ol-hatter{position:fixed;inset:0;z-index:5000;background:#e8ece9;overflow:auto;-webkit-overflow-scrolling:touch;font-family:'DM Sans',Arial,sans-serif;color:#1a2e1f}
 body.ol-nyitva{overflow:hidden}
 .ol-sav{position:sticky;top:0;z-index:1;background:white;border-bottom:1px solid #d1d5db;padding:12px 16px;display:flex;flex-direction:column;gap:8px;align-items:center}
@@ -1114,9 +1119,9 @@ const RECIPES = [
   kcal: "165 kcal/db",
   price: "~580 Ft",
   priceNote: "6 db-ra · ~97 Ft/db",
-  tags: ["Gluténmentes", "Laktózmentes", "Előre elkészíthető"],
+  tags: ["Gluténmentes zabbal", "Laktózmentes", "Előre elkészíthető"],
   desc: "Puha zabmuffin érett banánnal, hozzáadott cukor és liszt nélkül.",
-  ingredients: [["Érett banán", "2 db nagy"], ["Zab (hagyományos)", "150 g"], ["Tojás", "2 db"], ["Fahéj", "1 tk"], ["Sütőpor", "1 tk"], ["Csipet só", "1 csipet"], ["Dióvaj (opcionális)", "2 ek"]],
+  ingredients: [["Érett banán", "2 db nagy"], ["Zab (hagyományos, gluténmentes jelölésű)", "150 g"], ["Tojás", "2 db"], ["Fahéj", "1 tk"], ["Sütőpor", "1 tk"], ["Csipet só", "1 csipet"], ["Dióvaj (opcionális)", "2 ek"]],
   steps: ["Melegítsd elő a sütőt 180°C-ra.", "A banánt villával törd péppé.", "Keverd össze az összes hozzávalót simára.", "Muffinformába töltsd (kb. ¾-ig), süsd 18-20 percig, amíg fogvájóval szúrva száraz marad.", "Hagyd kihűlni, mielőtt kiveszed."],
   tip: "Csak gluténmentes jelölésű zabbal gluténmentes. Hűtőben 3-4 napig eláll. Fellángoláskor dióvaj nélkül készítsd."
 }, {
@@ -1594,7 +1599,388 @@ const PHASE_COLORS = {
     border: "rgba(82,183,136,0.25)"
   }
 };
+// =======================================
+// KEDVENC RECEPTEK ÉS BEVÁSÁRLÓLISTA (csak ezen az eszközön)
+// =======================================
+const receptKulcs = user => "ibdwell_receptek_" + (user && user.id ? user.id : "vendeg");
+function receptTisztit(o) {
+  o = o && typeof o === "object" ? o : {};
+  const van = id => RECIPES.some(r => r.id === id);
+  const receptek = {},
+    kesz = {},
+    id = new Set();
+  Object.entries(o.receptek && typeof o.receptek === "object" ? o.receptek : {}).forEach(([k, n]) => {
+    if (van(k) && Number.isInteger(n) && n > 0) receptek[k] = Math.min(n, 9);
+  });
+  Object.entries(o.kesz && typeof o.kesz === "object" ? o.kesz : {}).slice(0, 500).forEach(([k, m]) => {
+    if (typeof m === "string") kesz[k.slice(0, 100)] = m.slice(0, 200);
+  });
+  return {
+    kedvencek: [...new Set(Array.isArray(o.kedvencek) ? o.kedvencek : [])].filter(van),
+    receptek,
+    kesz,
+    sajat: (Array.isArray(o.sajat) ? o.sajat : []).filter(x => x && x.id != null && typeof x.szoveg === "string" && x.szoveg.trim() && !id.has(String(x.id)) && id.add(String(x.id))).slice(0, 200).map(x => ({
+      id: String(x.id).slice(0, 60),
+      szoveg: x.szoveg.trim().slice(0, 120),
+      kesz: x.kesz === true
+    }))
+  };
+}
+const receptBetolt = kulcs => {
+  try {
+    return receptTisztit(JSON.parse(localStorage.getItem(kulcs) || "{}"));
+  } catch (e) {
+    return receptTisztit({});
+  }
+};
+const receptVanLista = a => Object.keys(a.receptek).length > 0 || a.sajat.length > 0;
+const receptUres = a => !a.kedvencek.length && !receptVanLista(a);
+const receptMent = (kulcs, a) => {
+  if (receptUres(a)) localStorage.removeItem(kulcs);else localStorage.setItem(kulcs, JSON.stringify(a));
+};
+// Ami már megvan, az marad; csak a hiányzó kerül hozzá
+const receptOsszefesul = (regi, uj) => receptTisztit({
+  kedvencek: [...regi.kedvencek, ...uj.kedvencek],
+  receptek: {
+    ...uj.receptek,
+    ...regi.receptek
+  },
+  kesz: {
+    ...uj.kesz,
+    ...regi.kesz
+  },
+  sajat: [...regi.sajat, ...uj.sajat]
+});
+// A receptekben használt név → ahogy a boltban keresed
+const BOLTI_NEV = {
+  "Alma (hámozva, aprítva)": "Alma",
+  "Alma (édes fajta, pl. Golden)": "Alma",
+  "Érett banán": "Banán",
+  "Érett banán (fagyasztott)": "Banán",
+  "Chiamag (topping)": "Chiamag",
+  "Citromlé": "Citrom",
+  "Csipet só": "Só",
+  "Csipetnyi só": "Só",
+  "Csirkemell": "Csirkemellfilé",
+  "Cukkini (grillezve)": "Cukkini",
+  "Bors": "Fekete bors",
+  "Fehér rizs (előre főzve)": "Fehér rizs",
+  "Főtt fehér rizs": "Fehér rizs",
+  "Főtt sárgarépa": "Sárgarépa",
+  "Főtt sárgarépa (kockázva)": "Sárgarépa",
+  "Főtt sárgarépa (köret)": "Sárgarépa",
+  "Főtt tojás": "Tojás",
+  "Tojás (főtt, tálaláshoz)": "Tojás",
+  "Tojás (keményre főzve)": "Tojás",
+  "Gyömbér (reszelve)": "Friss gyömbér",
+  "Friss gyömbér (reszelve)": "Friss gyömbér",
+  "Kapor": "Friss kapor",
+  "Gránátalmamag": "Gránátalma",
+  "Hagyma": "Vöröshagyma",
+  "Hagyományos zab (nem instant)": "Zabpehely (hagyományos, nem instant)",
+  "Zabpehely (hagyományos)": "Zabpehely (hagyományos, nem instant)",
+  "Kömény (őrölt)": "Őrölt kömény",
+  "Laktózmentes tejföl (tálaláshoz)": "Laktózmentes tejföl",
+  "Olívaolaj (forma kenéséhez)": "Olívaolaj",
+  "Olívaolaj (sütéshez)": "Olívaolaj",
+  "Paprika (piros)": "Piros paprika (friss)",
+  "Paprika (piros, édes)": "Pirospaprika (édes, őrölt)",
+  "Pirospaprika (édes)": "Pirospaprika (édes, őrölt)",
+  "Pirospaprika": "Pirospaprika (édes, őrölt)",
+  "Parmezán (reszelve)": "Parmezán",
+  "Rizstej (vagy mandulatej)": "Rizstej vagy mandulatej",
+  "Sütőtök (hámozva, kockázva)": "Sütőtök",
+  "Sütőtök (pucolva)": "Sütőtök",
+  "Édesburgonya (hámozva, kockázva)": "Édesburgonya",
+  "Vanília": "Vaníliakivonat",
+  "Zöldségalaplé (meleg)": "Zöldségalaplé",
+  "Cukor (csipet)": "Cukor"
+};
+// [név, mennyiség] → bolti tételek; a vizet kihagyja, a „Só, bors” félét szétszedi
+const boltiTetelek = ([nev, menny]) => {
+  if (/^(forró )?víz$/i.test(nev)) return [];
+  const reszek = menny === "ízlés szerint" ? nev.split(/, (?![^(]*\))/) : [nev];
+  return reszek.map(n => {
+    n = n[0].toUpperCase() + n.slice(1);
+    let m = menny;
+    const nemKell = n.includes(" (opcionális)");
+    n = n.replace(" (opcionális)", "");
+    if (n === "Citromlé") m = m.includes("citrom") ? m.replace("citrom", "db") : m + " lé";
+    if (n === "Gránátalmamag") m = m.replace("gránátalma", "db");
+    if (/^Csipet(nyi)? só$/.test(n)) m = "ízlés szerint";
+    if (n === "Cukor (csipet)") m = "csipet";
+    if (n === "Fehér rizs (előre főzve)" || n === "Főtt fehér rizs") m += " főzve";
+    return {
+      nev: BOLTI_NEV[n] || n,
+      menny: m,
+      nemKell
+    };
+  });
+};
+const TORTEK = {
+  "¼": 0.25,
+  "½": 0.5,
+  "¾": 0.75
+};
+const mennyOlvas = m => {
+  let t = m.replace(/\s*\([^)]*\)/g, "").replace(/ száraz$/, "").trim();
+  if (/^(kis )?csokor$/.test(t)) t = "1 csokor";
+  const x = t.match(/^(\d+(?:,\d+)?|[¼½¾])\s*(.*)$/);
+  if (!x || /^[-–]/.test(x[2])) return null;
+  let db = TORTEK[x[1]] || parseFloat(x[1].replace(",", "."));
+  let e = x[2].replace(/(^|\s)(közepes|kis|nagy|darab)(?=\s|$)/g, "").trim() || "db";
+  if (e === "kg" || e === "liter") {
+    db *= 1000;
+    e = e === "kg" ? "g" : "ml";
+  }
+  return {
+    db,
+    e
+  };
+};
+const mennyKiir = (db, e) => {
+  if (db >= 1000 && (e === "g" || e === "ml")) return String(Math.round(db / 10) / 100).replace(".", ",") + (e === "g" ? " kg" : " liter");
+  const egesz = Math.floor(db),
+    tort = Object.keys(TORTEK).find(k => Math.abs(TORTEK[k] - (db - egesz)) < 0.001);
+  return (tort ? (egesz || "") + tort : String(Math.round(db * 100) / 100).replace(".", ",")) + " " + e;
+};
+const bevasarloLista = a => {
+  const m = new Map();
+  Object.entries(a.receptek).forEach(([id, szor]) => {
+    const r = RECIPES.find(x => x.id === id);
+    r.ingredients.forEach(h => boltiTetelek(h).forEach(t => {
+      if (!m.has(t.nev)) m.set(t.nev, {
+        nev: t.nev,
+        egyseg: new Map(),
+        szavak: new Set(),
+        kell: false,
+        honnan: new Set()
+      });
+      const x = m.get(t.nev);
+      if (!t.nemKell) x.kell = true;
+      x.honnan.add(r.name);
+      const o = mennyOlvas(t.menny);
+      if (o) x.egyseg.set(o.e, (x.egyseg.get(o.e) || 0) + o.db * szor);else x.szavak.add(t.menny.replace(/\s*\([^)]*\)/g, "") + (szor > 1 && /^\d/.test(t.menny) ? ` (${szor}×)` : ""));
+    }));
+  });
+  return [...m.values()].map(x => {
+    const szamok = [...x.egyseg].map(([e, db]) => mennyKiir(db, e));
+    // Az „ízlés szerint” és a „csipet” mellett a pontos mennyiség a fontos
+    const szavak = [...x.szavak].filter((w, i, l) => /^\d/.test(w) || !szamok.length && (w !== "ízlés szerint" || l.length === 1));
+    return {
+      nev: x.nev,
+      menny: [...szamok, ...szavak].join(" + "),
+      nemKell: !x.kell,
+      honnan: [...x.honnan]
+    };
+  }).sort((p, q) => p.nev.localeCompare(q.nev, "hu"));
+};
+function BevasarloLista({
+  adat,
+  onAdat,
+  onRecept,
+  onReceptek,
+  isMobile
+}) {
+  const h = React.createElement;
+  const [uj, setUj] = useState("");
+  const [uzenet, setUzenet] = useState("");
+  const tetelek = bevasarloLista(adat).map(t => ({
+    ...t,
+    kesz: adat.kesz[t.nev] === t.menny
+  }));
+  const osszes = [...adat.sajat.map(x => ({
+    sajat: x.id,
+    nev: x.szoveg,
+    kesz: x.kesz
+  })), ...tetelek];
+  const kell = osszes.filter(t => !t.kesz),
+    megvan = osszes.filter(t => t.kesz);
+  const pipal = t => onAdat(a => t.sajat ? {
+    ...a,
+    sajat: a.sajat.map(x => x.id === t.sajat ? {
+      ...x,
+      kesz: !t.kesz
+    } : x)
+  } : {
+    ...a,
+    kesz: {
+      ...a.kesz,
+      [t.nev]: t.kesz ? "" : t.menny
+    }
+  });
+  const szoroz = (id, n) => onAdat(a => {
+    const receptek = {
+      ...a.receptek
+    };
+    if (n > 0) receptek[id] = n;else delete receptek[id];
+    return {
+      ...a,
+      receptek
+    };
+  });
+  const felvesz = ev => {
+    ev.preventDefault();
+    const szoveg = uj.trim();
+    if (!szoveg) return;
+    if (onAdat(a => ({
+      ...a,
+      sajat: [...a.sajat, {
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        szoveg,
+        kesz: false
+      }]
+    }))) setUj("");
+  };
+  const kuld = async () => {
+    const text = "Bevásárlólista\n" + kell.map(t => "– " + t.nev + (t.menny ? ": " + t.menny : "") + (t.nemKell ? " (nem kötelező)" : "")).join("\n");
+    try {
+      if (navigator.share && (IOS || ANDROID)) {
+        await navigator.share({
+          text
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setUzenet("A listát kimásoltam. Illeszd be egy üzenetbe vagy jegyzetbe.");
+    } catch (e) {
+      if (!e || e.name !== "AbortError") setUzenet("Most nem sikerült átadni a listát. Próbáld újra.");
+    }
+  };
+  const urit = () => {
+    if (!window.confirm("Biztosan kiüríted a bevásárlólistát? A kedvenc receptjeid megmaradnak.")) return;
+    onAdat(a => ({
+      ...a,
+      receptek: {},
+      kesz: {},
+      sajat: []
+    }));
+    setUzenet("");
+  };
+  const sor = t => h("li", {
+    key: t.sajat || "r:" + t.nev
+  }, h("label", null, h("input", {
+    type: "checkbox",
+    checked: t.kesz,
+    onChange: () => pipal(t)
+  }), h("span", null, h("span", {
+    className: t.kesz ? "rk-kesz" : ""
+  }, t.nev, t.menny && h(React.Fragment, null, ": ", h("strong", null, t.menny))), !t.kesz && t.honnan && h("small", null, (t.nemKell ? "nem kötelező · " : "") + t.honnan.join(", ")))), t.sajat && h("button", {
+    className: "rk-kicsi",
+    "aria-label": "Törlés a listáról: " + t.nev,
+    onClick: () => onAdat(a => ({
+      ...a,
+      sajat: a.sajat.filter(x => x.id !== t.sajat)
+    }))
+  }, "✕"));
+  const idk = Object.keys(adat.receptek);
+  return h("div", {
+    className: "vz",
+    style: {
+      maxWidth: 860,
+      margin: "0 auto",
+      padding: isMobile ? "20px 16px 60px" : "28px 24px 70px"
+    }
+  }, h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "🛒 Bevásárlólista"), !osszes.length && h("p", null, "Még üres a listád. Nyiss meg egy receptet, és koppints a „Bevásárlólistára” gombra: a hozzávalók ide kerülnek, és ami több receptben is szerepel, azt összeadom. Saját tételt is felvehetsz."), h("form", {
+    className: "vz-sor",
+    onSubmit: felvesz
+  }, h("input", {
+    value: uj,
+    maxLength: 120,
+    placeholder: "Saját tétel, például: mosogatószer",
+    "aria-label": "Saját tétel a bevásárlólistára",
+    onChange: ev => setUj(ev.target.value)
+  }), h("button", {
+    className: "sg-tel",
+    disabled: !uj.trim()
+  }, "Hozzáadás")), kell.length > 0 && h("ul", {
+    className: "rk-lista"
+  }, kell.map(sor)), osszes.length > 0 && !kell.length && h("p", {
+    role: "status"
+  }, h("strong", null, "Minden megvan! 🎉")), megvan.length > 0 && h(React.Fragment, null, h("p", {
+    style: {
+      margin: "18px 0 4px",
+      fontWeight: 600
+    }
+  }, "Megvan (", megvan.length, ")"), h("ul", {
+    className: "rk-lista"
+  }, megvan.map(sor))), osszes.length > 0 && h("div", {
+    className: "rk-gombok",
+    style: {
+      margin: "18px 0 0"
+    }
+  }, h("button", {
+    className: "rk-gomb",
+    disabled: !kell.length,
+    onClick: kuld
+  }, IOS || ANDROID ? "📤 Lista elküldése" : "📋 Lista másolása"), h("button", {
+    className: "rk-gomb rk-torol",
+    onClick: urit
+  }, "Lista ürítése")), uzenet && h("p", {
+    role: "status",
+    className: "vz-uzenet"
+  }, uzenet), !osszes.length && h("button", {
+    className: "sg-tel",
+    onClick: onReceptek
+  }, "🥗 Receptek megnyitása")), idk.length > 0 && h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "Receptek a listán"), h("p", {
+    className: "sg-forras"
+  }, "A + gombbal többszörös mennyiséget is kérhetsz. A vizet nem írom a listára."), h("ul", {
+    className: "rk-lista"
+  }, idk.map(id => {
+    const r = RECIPES.find(x => x.id === id),
+      n = adat.receptek[id];
+    return h("li", {
+      key: id
+    }, h("button", {
+      className: "rk-nev",
+      onClick: () => onRecept(r)
+    }, r.emoji, " ", r.name, h("small", {
+      style: {
+        fontWeight: 400
+      }
+    }, n > 1 ? `${n} × ${r.servings}` : r.servings)), h("button", {
+      className: "rk-kicsi",
+      disabled: n < 2,
+      "aria-label": "Kevesebb: " + r.name,
+      onClick: () => szoroz(id, n - 1)
+    }, "−"), h("button", {
+      className: "rk-kicsi",
+      disabled: n > 8,
+      "aria-label": "Több: " + r.name,
+      onClick: () => szoroz(id, n + 1)
+    }, "+"), h("button", {
+      className: "rk-kicsi",
+      "aria-label": "Recept levétele a listáról: " + r.name,
+      onClick: () => szoroz(id, 0)
+    }, "✕"));
+  }))), h("p", {
+    className: "sg-forras"
+  }, "🔒 A lista és a kedvenceid csak ezen az eszközön vannak meg, nekünk nem küldjük el. A Naplóban készített biztonsági mentésbe bekerülnek."));
+}
 function RecipeCard({
+  r,
+  onClick,
+  kedvenc,
+  onKedvenc
+}) {
+  return React.createElement("div", {
+    className: "rk-kartya"
+  }, React.createElement(RecipeCardBelso, {
+    r: r,
+    onClick: onClick
+  }), React.createElement("button", {
+    className: "rk-sziv",
+    "aria-pressed": kedvenc,
+    "aria-label": "Kedvenc: " + r.name,
+    title: kedvenc ? "Kiveszem a kedvencekből" : "Kedvencekhez adom",
+    onClick: () => onKedvenc(r.id)
+  }, kedvenc ? "❤️" : "🤍"));
+}
+function RecipeCardBelso({
   r,
   onClick
 }) {
@@ -1623,7 +2009,7 @@ function RecipeCard({
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       height: 160,
-      background: `linear-gradient(135deg,#${r.bg})`,
+      background: `linear-gradient(135deg,${r.bg.replace(/#?([0-9a-f]{6})/g, "#$1")})`,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -1726,7 +2112,12 @@ function RecipeCard({
 }
 function RecipeModal({
   r,
-  onClose
+  onClose,
+  kedvenc,
+  onKedvenc,
+  listan,
+  onListara,
+  hiba
 }) {
   useAblak(!!r, onClose);
   if (!r) return null;
@@ -1806,7 +2197,7 @@ function RecipeModal({
     style: {
       height: 180,
       borderRadius: 16,
-      background: `linear-gradient(135deg,#${r.bg})`,
+      background: `linear-gradient(135deg,${r.bg.replace(/#?([0-9a-f]{6})/g, "#$1")})`,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -1820,6 +2211,8 @@ function RecipeModal({
       borderRadius: 12,
       padding: "12px 16px",
       display: "flex",
+      flexWrap: "wrap",
+      gap: 10,
       alignItems: "center",
       justifyContent: "space-between",
       marginBottom: 16
@@ -1829,7 +2222,8 @@ function RecipeModal({
       fontFamily: "'Playfair Display',serif",
       fontSize: "1.6rem",
       color: "#1a3d2b",
-      fontWeight: 700
+      fontWeight: 700,
+      whiteSpace: "nowrap"
     }
   }, r.price), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -1852,7 +2246,20 @@ function RecipeModal({
       fontWeight: 600,
       color: "#1a2e1f"
     }
-  }, m))))), /*#__PURE__*/React.createElement("h4", {
+  }, m))))), React.createElement("div", {
+    className: "rk-gombok"
+  }, React.createElement("button", {
+    className: "rk-gomb" + (kedvenc ? " rk-be" : ""),
+    "aria-pressed": kedvenc,
+    onClick: () => onKedvenc(r.id)
+  }, kedvenc ? "❤️ Kedvenc" : "🤍 Kedvencekhez"), React.createElement("button", {
+    className: "rk-gomb" + (listan ? " rk-be" : ""),
+    "aria-pressed": listan,
+    onClick: () => onListara(r.id)
+  }, listan ? "✓ A bevásárlólistán van" : "🛒 Bevásárlólistára")), hiba && React.createElement("div", {
+    className: "rk-uzenet rk-hiba",
+    role: "alert"
+  }, hiba), /*#__PURE__*/React.createElement("h4", {
     style: {
       fontFamily: "'Playfair Display',serif",
       fontSize: "1rem",
@@ -1945,7 +2352,8 @@ function RecipeModal({
   }, "IBD tipp:"), " ", r.tip))));
 }
 function ReceptekPage({
-  isMobile
+  isMobile,
+  user
 }) {
   const m = isMobile;
   const px = m ? "16px" : "60px";
@@ -1953,9 +2361,49 @@ function ReceptekPage({
   const [activeFilter, setActiveFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
+  const rKulcs = receptKulcs(user);
+  const vendegKulcs = receptKulcs(null);
+  const [adat, setAdat] = useState(() => receptBetolt(rKulcs));
+  const [rHiba, setRHiba] = useState("");
+  const [vendegVan, setVendegVan] = useState(() => rKulcs !== vendegKulcs && !receptUres(receptBetolt(vendegKulcs)));
+  const adatValtoztat = fn => {
+    const a = receptTisztit(fn(receptBetolt(rKulcs)));
+    try {
+      receptMent(rKulcs, a);
+    } catch (e) {
+      setRHiba("Nem sikerült a mentés, mert a böngésző nem engedi az adattárolást, vagy megtelt a tárhely.");
+      return false;
+    }
+    setRHiba("");
+    setAdat(a);
+    return true;
+  };
+  const kedvencValt = id => adatValtoztat(a => ({
+    ...a,
+    kedvencek: a.kedvencek.includes(id) ? a.kedvencek.filter(x => x !== id) : [...a.kedvencek, id]
+  }));
+  const listaraValt = id => adatValtoztat(a => {
+    const receptek = {
+      ...a.receptek
+    };
+    if (receptek[id]) delete receptek[id];else receptek[id] = 1;
+    return {
+      ...a,
+      receptek
+    };
+  });
+  const vendegAtvesz = () => {
+    if (!adatValtoztat(a => receptOsszefesul(a, receptBetolt(vendegKulcs)))) return;
+    try {
+      localStorage.removeItem(vendegKulcs);
+    } catch (e) {}
+    setVendegVan(false);
+  };
+  const listaDb = bevasarloLista(adat).filter(t => adat.kesz[t.nev] !== t.menny).length + adat.sajat.filter(x => !x.kesz).length;
   const filtered = RECIPES.filter(r => {
     const searchOk = ekezetNelkul(search).split(/\s+/).filter(Boolean).every(q => ekezetNelkul(r.name + " " + JSON.stringify(r.ingredients) + " " + (r.tags || []).join(" ")).includes(q));
     if (activeFilter === "all") return searchOk;
+    if (activeFilter === "kedvenc") return adat.kedvencek.includes(r.id) && searchOk;
     if (activeFilter === "flare") return (r.phase === "flare" || r.phase === "both") && searchOk;
     if (activeFilter === "remission") return (r.phase === "remission" || r.phase === "both") && searchOk;
     return r.cat === activeFilter && searchOk;
@@ -1967,6 +2415,9 @@ function ReceptekPage({
   const FILTERS = [{
     value: "all",
     label: "🍽️ Összes"
+  }, {
+    value: "kedvenc",
+    label: `❤️ Kedvencek (${adat.kedvencek.length})`
   }, {
     value: "flare",
     label: "🔥 Fellángoláskor"
@@ -2033,7 +2484,9 @@ function ReceptekPage({
   }, recipes.map(r => /*#__PURE__*/React.createElement(RecipeCard, {
     key: r.id,
     r: r,
-    onClick: setSelected
+    onClick: setSelected,
+    kedvenc: adat.kedvencek.includes(r.id),
+    onKedvenc: kedvencValt
   })))));
   return /*#__PURE__*/React.createElement("div", {
     style: {
@@ -2088,6 +2541,9 @@ function ReceptekPage({
     id: "receptek",
     label: "🥗 Receptek"
   }, {
+    id: "lista",
+    label: "🛒 Bevásárlólista" + (listaDb ? ` (${listaDb})` : "")
+  }, {
     id: "dieta_altalanos",
     label: "🌿 Általános IBD-diéta"
   }, {
@@ -2113,7 +2569,31 @@ function ReceptekPage({
       whiteSpace: "nowrap",
       flexShrink: 0
     }
-  }, t.label))), mainTab === "receptek" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, t.label))), (rHiba || vendegVan) && (mainTab === "receptek" || mainTab === "lista") && React.createElement("div", {
+    style: {
+      padding: m ? "16px 16px 0" : "20px 60px 0"
+    }
+  }, rHiba && React.createElement("div", {
+    className: "rk-uzenet rk-hiba",
+    role: "alert",
+    style: {
+      margin: 0
+    }
+  }, rHiba), vendegVan && React.createElement("div", {
+    className: "rk-uzenet",
+    style: {
+      margin: 0
+    }
+  }, "Belépés nélkül is mentettél kedvenceket vagy bevásárlólistát ezen az eszközön. ", React.createElement("button", {
+    className: "rk-gomb",
+    onClick: vendegAtvesz
+  }, "Áthozom ide"))), mainTab === "lista" && React.createElement(BevasarloLista, {
+    adat: adat,
+    onAdat: adatValtoztat,
+    onRecept: setSelected,
+    onReceptek: () => setMainTab("receptek"),
+    isMobile: m
+  }), mainTab === "receptek" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     style: {
       background: "white",
       border: "1px solid #ede8de",
@@ -2301,7 +2781,7 @@ function ReceptekPage({
     }
   }, "\xD6sszes megjelen\xEDt\xE9se"))), /*#__PURE__*/React.createElement("div", {
     style: {
-      padding: "8px 60px 80px"
+      padding: m ? "8px 16px 60px" : "8px 60px 80px"
     }
   }, showAll ? /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(Section, {
     title: "\u2B50 Kiemelt \u2013 mindk\xE9t f\xE1zisban",
@@ -2327,7 +2807,7 @@ function ReceptekPage({
       fontSize: "3rem",
       marginBottom: 16
     }
-  }, "\uD83D\uDD0D"), /*#__PURE__*/React.createElement("p", null, "Nincs tal\xE1lat. Pr\xF3b\xE1lj m\xE1s sz\u0171r\u0151t!")) : /*#__PURE__*/React.createElement("div", {
+  }, "\uD83D\uDD0D"), /*#__PURE__*/React.createElement("p", null, activeFilter === "kedvenc" && !adat.kedvencek.length ? "Még nincs kedvenced. A receptek sarkában lévő szívvel jelölheted meg őket." : "Nincs tal\xE1lat. Pr\xF3b\xE1lj m\xE1s sz\u0171r\u0151t!")) : /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: m ? "1fr" : "repeat(auto-fill, minmax(280px, 1fr))",
@@ -2336,7 +2816,9 @@ function ReceptekPage({
   }, filtered.map(r => /*#__PURE__*/React.createElement(RecipeCard, {
     key: r.id,
     r: r,
-    onClick: setSelected
+    onClick: setSelected,
+    kedvenc: adat.kedvencek.includes(r.id),
+    onKedvenc: kedvencValt
   })))))), mainTab === "dieta_altalanos" && /*#__PURE__*/React.createElement("div", {
     style: {
       padding: m ? "20px 16px 60px" : "32px 60px 60px",
@@ -3329,7 +3811,12 @@ function ReceptekPage({
     }
   }, "\u2695\uFE0F ", /*#__PURE__*/React.createElement("strong", null, "Fontos:"), " Ha hosszan tartó, súlyos fellángolásban vagy, a kórházi enterális (szondán át adott) vagy parenterális (infúziós) táplálás szükséges lehet. A dohányzás colitis ulcerosában paradox módon enyhítő hatású lehet, de az összes egyéb egészségkárosító hatása miatt semmiképpen NEM ajánlott!")), selected && /*#__PURE__*/React.createElement(RecipeModal, {
     r: selected,
-    onClose: () => setSelected(null)
+    onClose: () => setSelected(null),
+    kedvenc: adat.kedvencek.includes(selected.id),
+    onKedvenc: kedvencValt,
+    listan: !!adat.receptek[selected.id],
+    onListara: listaraValt,
+    hiba: rHiba
   }));
 }
 function LandingPage({
@@ -7532,7 +8019,7 @@ function AuthModal({
   }, "Jelentkezz be!")))))));
 }
 // Saját fiók törlése: jelszóval megerősítve; a szerveren a fiok_torlese() függvény végzi.
-const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_", "ibdwell_piszkozat_", "ibdwell_labor_", "ibdwell_laborpiszkozat_"];
+const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_", "ibdwell_piszkozat_", "ibdwell_labor_", "ibdwell_laborpiszkozat_", "ibdwell_receptek_"];
 const helyiLista = kulcs => {
   try {
     const l = JSON.parse(localStorage.getItem(kulcs) || "[]");
@@ -7592,6 +8079,7 @@ function FiokTorles({
     let lista = naploTisztit(helyiLista("ibdwell_naplo_" + user.id));
     const kerdesek = kerdesTisztit(helyiLista("ibdwell_kerdesek_" + user.id));
     const labor = laborTisztit(helyiLista("ibdwell_labor_" + user.id));
+    const receptek = receptBetolt(receptKulcs(user));
     let teljes = true;
     try {
       const sorok = await naploLekeres({
@@ -7606,8 +8094,8 @@ function FiokTorles({
     } catch (e) {
       teljes = false;
     }
-    if (!lista.length && !kerdesek.length && !labor.length) {
-      setMentve(teljes ? "Nincs naplóbejegyzésed, laboreredményed vagy kérdésed, amit menteni kellene." : "Ezen az eszközön nincs mit menteni. A szervert most nem értük el, próbáld újra később.");
+    if (!lista.length && !kerdesek.length && !labor.length && receptUres(receptek)) {
+      setMentve(teljes ? "Nincs olyan adatod, amit menteni kellene." : "Ezen az eszközön nincs mit menteni. A szervert most nem értük el, próbáld újra később.");
       return;
     }
     const elindult = await fajlMent(new Blob([JSON.stringify({
@@ -7615,7 +8103,8 @@ function FiokTorles({
       verzio: 1,
       bejegyzesek: lista,
       kerdesek,
-      labor
+      labor,
+      receptek
     }, null, 1)], {
       type: "application/json"
     }), `ibdwell-naplo-mentes-${naploNap(new Date())}.json`);
@@ -7623,7 +8112,7 @@ function FiokTorles({
       setMentve("A mentés nem készült el, mert bezártad a megosztó ablakot. Próbáld újra.");
       return;
     }
-    setMentve(`Elkészült a mentés (${lista.length} bejegyzés, ${labor.length} labor, ${kerdesek.length} kérdés). ` + (teljes ? "" : "A szervert most nem értük el, ezért csak az ezen az eszközön lévő adatok vannak benne. ") + "Mielőtt továbbmész, nézd meg, hogy tényleg letöltődött-e.");
+    setMentve(`Elkészült a mentés (${lista.length} bejegyzés, ${labor.length} labor, ${kerdesek.length} kérdés, ${receptek.kedvencek.length} kedvenc recept${receptVanLista(receptek) ? ", bevásárlólista" : ""}). ` + (teljes ? "" : "A szervert most nem értük el, ezért csak az ezen az eszközön lévő adatok vannak benne. ") + "Mielőtt továbbmész, nézd meg, hogy tényleg letöltődött-e.");
   };
   const torles = async e => {
     e.preventDefault();
@@ -7677,7 +8166,7 @@ function FiokTorles({
     ref: doboz
   }, allapot === "kesz" ? h(React.Fragment, null, h("h2", {
     id: "ft-cim"
-  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót, laboreredményeket és kérdéslistát is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "A korábban neked küldött rendszerleveleink naplója (benne az e-mail-címeddel) a levélküldő szolgáltatónknál 1 hónap után törlődik."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
+  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót, laboreredményeket, kérdéslistát, kedvenc recepteket és bevásárlólistát is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "A korábban neked küldött rendszerleveleink naplója (benne az e-mail-címeddel) a levélküldő szolgáltatónknál 1 hónap után törlődik."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
     type: "button",
     className: "ft-gomb ft-zold",
     onClick: zar
@@ -7685,7 +8174,7 @@ function FiokTorles({
     onSubmit: torles
   }, h("h2", {
     id: "ft-cim"
-  }, "Fiók törlése"), h("p", null, h("strong", null, "Ezt nem lehet visszacsinálni."), " Törlődik:"), h("ul", null, h("li", null, "a neved, az e-mail-címed és a jelszavad"), h("li", null, "a fiókodhoz tartozó tünetnapló, laboreredmények és kérdéslista ezen az eszközön; ha a naplót a fiókodban is tároltad, az a szerverről is")), h("div", {
+  }, "Fiók törlése"), h("p", null, h("strong", null, "Ezt nem lehet visszacsinálni."), " Törlődik:"), h("ul", null, h("li", null, "a neved, az e-mail-címed és a jelszavad"), h("li", null, "a fiókodhoz tartozó tünetnapló, laboreredmények, kérdéslista, kedvenc receptek és bevásárlólista ezen az eszközön; ha a naplót a fiókodban is tároltad, az a szerverről is")), h("div", {
     className: "ft-ment"
   }, h("p", null, h("strong", null, "Előbb mentsd le a naplódat!"), " A letöltött fájlt később egy új fiókba is visszatöltheted."), h("button", {
     type: "button",
@@ -9623,7 +10112,8 @@ function TunetNaploPage({
       verzio: 1,
       bejegyzesek: betolt(),
       kerdesek: kerdesBetolt(),
-      labor: laborBetolt()
+      labor: laborBetolt(),
+      receptek: receptBetolt(receptKulcs(user))
     }, null, 1)], {
       type: "application/json"
     });
@@ -9641,13 +10131,14 @@ function TunetNaploPage({
     const f = ev.target.files && ev.target.files[0];
     ev.target.value = "";
     if (!f) return;
-    let uj, ujKerdes, ujLabor;
+    let uj, ujKerdes, ujLabor, ujRecept;
     try {
       const adat = JSON.parse(await f.text());
       if (adat.tipus !== "ibdwell-naplo") throw new Error("tipus");
       uj = naploTisztit(adat.bejegyzesek);
       ujKerdes = kerdesTisztit(adat.kerdesek);
       ujLabor = laborTisztit(adat.labor);
+      ujRecept = receptTisztit(adat.receptek);
     } catch (e) {
       setUzenet("Ezt a fájlt nem tudom visszatölteni. A „Biztonsági mentés” gombbal készült .json fájlt válaszd ki.");
       return;
@@ -9668,6 +10159,20 @@ function TunetNaploPage({
     const pluszLabor = ujLabor.filter(l => !vanLabor.has(l.id));
     if (pluszLabor.length && !laborValtoztat(l => [...l, ...pluszLabor])) return;
     const db = [hianyzo.length && hianyzo.length + " bejegyzést", pluszLabor.length && pluszLabor.length + " laboreredményt", plusz.length && plusz.length + " kérdést"].filter(Boolean);
+    const regiRecept = receptBetolt(receptKulcs(user)),
+      egyutt = receptOsszefesul(regiRecept, ujRecept);
+    const pluszKedvenc = egyutt.kedvencek.length - regiRecept.kedvencek.length;
+    const pluszLista = Object.keys(egyutt.receptek).length + egyutt.sajat.length > Object.keys(regiRecept.receptek).length + regiRecept.sajat.length;
+    if (pluszKedvenc || pluszLista) {
+      try {
+        receptMent(receptKulcs(user), egyutt);
+      } catch (e) {
+        setMentesHiba(true);
+        return;
+      }
+      if (pluszKedvenc) db.push(pluszKedvenc + " kedvenc receptet");
+      if (pluszLista) db.push("a bevásárlólistát");
+    }
     if (!piszkosRef.current) setForm(formNapra(today, lista));
     egyeztet();
     setUzenet(db.length ? `Visszatöltöttem ${db.length > 1 ? db.slice(0, -1).join(", ") + " és " + db[db.length - 1] : db[0]}. Ami már megvolt, ahhoz nem nyúltam.` : "Ebben a fájlban nincs olyan adat, ami hiányzott volna.");
@@ -10064,7 +10569,7 @@ function TunetNaploPage({
       flexWrap: "wrap",
       marginTop: 10
     }
-  }, (entries.length > 0 || kerdesek.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("button", {
+  }, (entries.length > 0 || kerdesek.length > 0 || labor.length > 0 || !receptUres(receptBetolt(receptKulcs(user)))) && /*#__PURE__*/React.createElement("button", {
     onClick: biztonsagiMentes,
     style: {
       background: "white",
@@ -11985,6 +12490,8 @@ function IBDwell() {
     user: user,
     isMobile: isMobile
   }), page === "receptek" && /*#__PURE__*/React.createElement(ReceptekPage, {
+    key: user && user.id || "vendeg",
+    user: user,
     isMobile: isMobile
   }), page === "mozgas" && /*#__PURE__*/React.createElement(MozgasPage, {
     isMobile: isMobile
@@ -13837,6 +14344,11 @@ function AdatvedelemPage({
   }, {
     tipus: "Laboreredmények és félbehagyott lelet",
     cel: "A beírt laborértékeid megőrzése a saját eszközödön; nekünk nem küldjük el",
+    idotartam: "Amíg te vagy a böngésződ nem törli",
+    kotelezo: "Csak ha használod"
+  }, {
+    tipus: "Kedvenc receptek és bevásárlólista",
+    cel: "A megjelölt receptjeid és a listád megőrzése a saját eszközödön; nekünk nem küldjük el",
     idotartam: "Amíg te vagy a böngésződ nem törli",
     kotelezo: "Csak ha használod"
   }, {
