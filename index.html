@@ -8020,7 +8020,7 @@ function AuthModal({
   }, "Jelentkezz be!")))))));
 }
 // Saját fiók törlése: jelszóval megerősítve; a szerveren a fiok_torlese() függvény végzi.
-const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_", "ibdwell_piszkozat_", "ibdwell_labor_", "ibdwell_laborpiszkozat_", "ibdwell_receptek_", "ibdwell_utazas_"];
+const FIOK_HELYI_KULCSOK = ["ibdwell_naplo_", "ibdwell_naplomentes_", "ibdwell_kerdesek_", "ibdwell_naplotorolt_", "ibdwell_piszkozat_", "ibdwell_labor_", "ibdwell_laborpiszkozat_", "ibdwell_kezeles_", "ibdwell_kezelespiszkozat_", "ibdwell_receptek_", "ibdwell_utazas_"];
 const helyiLista = kulcs => {
   try {
     const l = JSON.parse(localStorage.getItem(kulcs) || "[]");
@@ -8080,6 +8080,7 @@ function FiokTorles({
     let lista = naploTisztit(helyiLista("ibdwell_naplo_" + user.id));
     const kerdesek = kerdesTisztit(helyiLista("ibdwell_kerdesek_" + user.id));
     const labor = laborTisztit(helyiLista("ibdwell_labor_" + user.id));
+    const kezelesek = kezelesTisztit(helyiLista("ibdwell_kezeles_" + user.id));
     const receptek = receptBetolt(receptKulcs(user));
     let teljes = true;
     try {
@@ -8095,7 +8096,7 @@ function FiokTorles({
     } catch (e) {
       teljes = false;
     }
-    if (!lista.length && !kerdesek.length && !labor.length && receptUres(receptek)) {
+    if (!lista.length && !kerdesek.length && !labor.length && !kezelesek.length && receptUres(receptek)) {
       setMentve(teljes ? "Nincs olyan adatod, amit menteni kellene." : "Ezen az eszközön nincs mit menteni. A szervert most nem értük el, próbáld újra később.");
       return;
     }
@@ -8105,6 +8106,7 @@ function FiokTorles({
       bejegyzesek: lista,
       kerdesek,
       labor,
+      kezelesek,
       receptek
     }, null, 1)], {
       type: "application/json"
@@ -8113,7 +8115,7 @@ function FiokTorles({
       setMentve("A mentés nem készült el, mert bezártad a megosztó ablakot. Próbáld újra.");
       return;
     }
-    setMentve(`Elkészült a mentés (${lista.length} bejegyzés, ${labor.length} labor, ${kerdesek.length} kérdés, ${receptek.kedvencek.length} kedvenc recept${receptVanLista(receptek) ? ", bevásárlólista" : ""}). ` + (teljes ? "" : "A szervert most nem értük el, ezért csak az ezen az eszközön lévő adatok vannak benne. ") + "Mielőtt továbbmész, nézd meg, hogy tényleg letöltődött-e.");
+    setMentve(`Elkészült a mentés (${lista.length} bejegyzés, ${kezelesek.length} kezelés, ${labor.length} labor, ${kerdesek.length} kérdés, ${receptek.kedvencek.length} kedvenc recept${receptVanLista(receptek) ? ", bevásárlólista" : ""}). ` + (teljes ? "" : "A szervert most nem értük el, ezért csak az ezen az eszközön lévő adatok vannak benne. ") + "Mielőtt továbbmész, nézd meg, hogy tényleg letöltődött-e.");
   };
   const torles = async e => {
     e.preventDefault();
@@ -8167,7 +8169,7 @@ function FiokTorles({
     ref: doboz
   }, allapot === "kesz" ? h(React.Fragment, null, h("h2", {
     id: "ft-cim"
-  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót, laboreredményeket, kérdéslistát, kedvenc recepteket és bevásárlólistát is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "A korábban neked küldött rendszerleveleink naplója (benne az e-mail-címeddel) a levélküldő szolgáltatónknál 1 hónap után törlődik."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
+  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót, kezeléseket, laboreredményeket, kérdéslistát, kedvenc recepteket és bevásárlólistát is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "A korábban neked küldött rendszerleveleink naplója (benne az e-mail-címeddel) a levélküldő szolgáltatónknál 1 hónap után törlődik."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
     type: "button",
     className: "ft-gomb ft-zold",
     onClick: zar
@@ -8175,7 +8177,7 @@ function FiokTorles({
     onSubmit: torles
   }, h("h2", {
     id: "ft-cim"
-  }, "Fiók törlése"), h("p", null, h("strong", null, "Ezt nem lehet visszacsinálni."), " Törlődik:"), h("ul", null, h("li", null, "a neved, az e-mail-címed és a jelszavad"), h("li", null, "a fiókodhoz tartozó tünetnapló, laboreredmények, kérdéslista, kedvenc receptek és bevásárlólista ezen az eszközön; ha a naplót a fiókodban is tároltad, az a szerverről is")), h("div", {
+  }, "Fiók törlése"), h("p", null, h("strong", null, "Ezt nem lehet visszacsinálni."), " Törlődik:"), h("ul", null, h("li", null, "a neved, az e-mail-címed és a jelszavad"), h("li", null, "a fiókodhoz tartozó tünetnapló, kezelések, laboreredmények, kérdéslista, kedvenc receptek és bevásárlólista ezen az eszközön; ha a naplót a fiókodban is tároltad, az a szerverről is")), h("div", {
     className: "ft-ment"
   }, h("p", null, h("strong", null, "Előbb mentsd le a naplódat!"), " A letöltött fájlt később egy új fiókba is visszatöltheted."), h("button", {
     type: "button",
@@ -9786,6 +9788,334 @@ function LaborNezet({
   }, "🔒 A laboreredményeid csak ezen az eszközön vannak meg, nekünk nem küldjük el. A biztonsági mentésbe bekerülnek, ezért új lelet után érdemes mentést készíteni."));
 }
 
+// =======================================
+// KEZELÉSEK: infúziók és injekciók (csak ezen az eszközön). Nem számol és nem javasol adagot vagy időközt.
+// =======================================
+const KEZELES_TIPUS = [["infuzio", "Infúzió"], ["injekcio", "Injekció"], ["egyeb", "Egyéb"]];
+const KEZELES_HELY = ["Has, bal oldal", "Has, jobb oldal", "Bal comb", "Jobb comb", "Bal felkar", "Jobb felkar"];
+const KEZELES_NEVEK = ["Infliximab", "Adalimumab", "Golimumab", "Vedolizumab", "Ustekinumab", "Risankizumab", "Mirikizumab", "Guselkumab", "Vasinfúzió"];
+const kezelesTipus = x => (KEZELES_TIPUS.find(t => t[0] === x.tipus) || KEZELES_TIPUS[2])[1];
+const kezelesCsoport = x => x.nev.toLowerCase();
+const kezelesKoz = (a, b) => {
+  const n = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000;
+  return n(b) - n(a);
+};
+const joNap = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(new Date(d + "T12:00:00"));
+const joOra = t => typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+function kezelesTisztit(l) {
+  const id = new Set();
+  const sz = (v, h) => typeof v === "string" ? v.trim().slice(0, h) : "";
+  return (Array.isArray(l) ? l : []).filter(x => x && x.id != null && joNap(x.datum) && sz(x.nev, 80) && !id.has(String(x.id)) && id.add(String(x.id))).map(x => {
+    const kov = joNap(x.kov) && x.kov > x.datum ? x.kov : "";
+    return {
+      id: String(x.id).slice(0, 60),
+      datum: x.datum,
+      nev: sz(x.nev, 80),
+      tipus: KEZELES_TIPUS.some(t => t[0] === x.tipus) ? x.tipus : "egyeb",
+      adag: sz(x.adag, 40),
+      hely: x.tipus === "injekcio" && KEZELES_HELY.includes(x.hely) ? x.hely : "",
+      gyari: sz(x.gyari, 40),
+      panasz: sz(x.panasz, 300),
+      kov,
+      kovIdo: kov && joOra(x.kovIdo) ? x.kovIdo : ""
+    };
+  }).sort((a, b) => a.datum.localeCompare(b.datum));
+}
+// Szerenként a legutóbbi alkalom, a legfrissebb elöl
+function kezelesUtolsok(l) {
+  const m = new Map();
+  l.forEach(x => m.set(kezelesCsoport(x), x));
+  return [...m.values()].sort((a, b) => b.datum.localeCompare(a.datum));
+}
+const kezelesSor = x => [kezelesTipus(x), x.adag && "adag: " + x.adag, x.hely && "helye: " + x.hely.toLowerCase(), x.gyari && "gyártási szám: " + x.gyari].filter(Boolean).join(" · ");
+function KezelesNezet({
+  kezelesek,
+  onKezelesek,
+  piszkozatKulcs,
+  onOsszefoglalo,
+  ma
+}) {
+  const h = React.createElement;
+  const ures = () => ({
+    id: "",
+    datum: ma,
+    nev: "",
+    tipus: "infuzio",
+    adag: "",
+    hely: "",
+    gyari: "",
+    panasz: "",
+    kov: "",
+    kovIdo: ""
+  });
+  const [folytat, setFolytat] = useState(false);
+  const [f, setF] = useState(() => {
+    const u = ures();
+    try {
+      const p = JSON.parse(localStorage.getItem(piszkozatKulcs) || "null");
+      if (!p || typeof p !== "object") return u;
+      const sz = (v, m) => typeof v === "string" ? v.slice(0, m) : "";
+      return {
+        id: kezelesek.some(x => x.id === p.id) ? p.id : "",
+        datum: joNap(p.datum) && p.datum <= ma ? p.datum : ma,
+        nev: sz(p.nev, 80),
+        tipus: KEZELES_TIPUS.some(t => t[0] === p.tipus) ? p.tipus : "infuzio",
+        adag: sz(p.adag, 40),
+        hely: KEZELES_HELY.includes(p.hely) ? p.hely : "",
+        gyari: sz(p.gyari, 40),
+        panasz: sz(p.panasz, 300),
+        kov: joNap(p.kov) ? p.kov : "",
+        kovIdo: joOra(p.kovIdo) ? p.kovIdo : ""
+      };
+    } catch (e) {
+      return u;
+    }
+  });
+  const [uzenet, setUzenet] = useState("");
+  const [naptarUz, setNaptarUz] = useState("");
+  const [piszkHiba, setPiszkHiba] = useState(false);
+  const urlap = React.useRef(null);
+  const piszkos = !!(f.id || f.kov || ["nev", "adag", "gyari", "panasz"].some(k => f[k].trim()));
+  React.useEffect(() => {
+    if (piszkos) setFolytat(true);
+  }, []);
+  React.useEffect(() => {
+    try {
+      if (piszkos) localStorage.setItem(piszkozatKulcs, JSON.stringify(f));else localStorage.removeItem(piszkozatKulcs);
+      setPiszkHiba(false);
+    } catch (e) {
+      setPiszkHiba(true);
+    }
+  }, [f, piszkos]);
+  const allit = x => {
+    setF(r => ({
+      ...r,
+      ...x
+    }));
+    setUzenet("");
+  };
+  const mezo = (k, extra) => ({
+    value: f[k],
+    autoComplete: "off",
+    onChange: ev => allit({
+      [k]: ev.target.value
+    }),
+    ...extra
+  });
+  const joDatum = joNap(f.datum) && f.datum >= "1950-01-01" && f.datum <= ma;
+  const joKov = !f.kov || joNap(f.kov) && f.kov > f.datum && f.kov < "2100-01-01";
+  const mehet = joDatum && joKov && !!f.nev.trim();
+  const ment = ev => {
+    ev.preventDefault();
+    if (!mehet) return;
+    const id = f.id || Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+    if (!onKezelesek(l => [...l.filter(x => x.id !== id), {
+      ...f,
+      id
+    }])) return;
+    setUzenet(`Elmentettem: ${f.nev.trim()}, ${laborDatum(f.datum)}`);
+    setF(ures());
+    setFolytat(false);
+  };
+  const urlaphoz = u => {
+    setF(u);
+    setFolytat(false);
+    setUzenet("");
+    if (urlap.current) {
+      urlap.current.scrollIntoView({
+        block: "start"
+      });
+      urlap.current.focus({
+        preventScroll: true
+      });
+    }
+  };
+  const eldobhato = () => !piszkos || window.confirm("Van egy félbehagyott kezelés az űrlapon. Eldobod?");
+  const megsem = () => {
+    if (!window.confirm(f.id ? "Eldobod a módosítást? A mentett kezelés megmarad." : "Eldobod, amit beírtál?")) return;
+    setF(ures());
+    setFolytat(false);
+    setUzenet("");
+  };
+  const torol = x => {
+    if (!window.confirm(`Biztosan törlöd ezt a kezelést: ${x.nev}, ${laborDatum(x.datum)}? Nem lehet visszahozni.`)) return;
+    if (!onKezelesek(l => l.filter(y => y.id !== x.id))) return;
+    if (f.id === x.id) setF(ures());
+    setUzenet("");
+  };
+  const naptarba = async x => {
+    const elindult = await fajlMent(new Blob([naptarFajl({
+      cim: "Kezelés",
+      datum: x.kov,
+      ido: x.kovIdo || "09:00",
+      hetente: 0
+    })], {
+      type: "text/calendar;charset=utf-8"
+    }), `emlekezteto-${x.kov}.ics`);
+    setNaptarUz(!elindult ? "Bezártad az ablakot, ezért az emlékeztető nem készült el. Próbáld újra." : "Elkészült a naptárfájl. Nyisd meg, és a naptárad felajánlja a mentést. A neve csak annyi: „Kezelés”.");
+  };
+  const mikor = x => {
+    const n = kezelesKoz(ma, x.kov);
+    return n > 1 ? n + " nap múlva" : n === 1 ? "holnap" : n === 0 ? "ma" : "";
+  };
+  const utolsok = kezelesUtolsok(kezelesek);
+  const nevek = [...new Set([...utolsok.map(x => x.nev), ...KEZELES_NEVEK.filter(n => !utolsok.some(x => kezelesCsoport(x) === n.toLowerCase()))])];
+  return h("div", {
+    className: "vz"
+  }, utolsok.length > 0 && h("section", {
+    className: "sg-fok sg-zold"
+  }, h("h2", null, "💉 Legutóbb és legközelebb"), h("div", {
+    className: "lb-racs"
+  }, utolsok.map(x => {
+    const n = kezelesKoz(x.datum, ma);
+    const db = kezelesek.filter(y => kezelesCsoport(y) === kezelesCsoport(x)).length;
+    return h("div", {
+      key: x.id,
+      className: "lb-kartya"
+    }, h("h3", null, x.nev), h("p", null, "Legutóbb: ", h("strong", null, laborDatum(x.datum)), " (", n === 0 ? "ma" : n === 1 ? "tegnap" : n + " napja", ")"), h("p", null, kezelesSor(x)), x.kov && x.kov >= ma && h("p", null, "Legközelebb: ", h("strong", null, laborDatum(x.kov), x.kovIdo && " " + x.kovIdo), " (", mikor(x), ")"), x.kov && x.kov < ma && h("p", {
+      style: {
+        color: "#991b1b"
+      }
+    }, "A beírt következő nap (", laborDatum(x.kov), ") elmúlt. Ha megkaptad a kezelést, rögzítsd. Ha elmaradt, hívd a gondozó szakrendelésedet, és ne pótold magadtól."), h("p", null, "Eddig rögzítve: ", db, " alkalom"), h("div", {
+      className: "lb-gombok",
+      style: {
+        marginTop: 8
+      }
+    }, h("button", {
+      className: "lb-kis",
+      "aria-label": "Új alkalom rögzítése: " + x.nev,
+      onClick: () => eldobhato() && urlaphoz({
+        ...ures(),
+        nev: x.nev,
+        tipus: x.tipus,
+        adag: x.adag
+      })
+    }, "+ Új alkalom"), x.kov && x.kov >= ma && h("button", {
+      className: "lb-kis",
+      "aria-label": "Naptárba teszem: " + x.nev,
+      onClick: () => naptarba(x)
+    }, "📅 Naptárba")));
+  })), naptarUz && h("p", {
+    role: "status",
+    className: "vz-uzenet"
+  }, naptarUz)), h("section", {
+    className: "sg-fok",
+    ref: urlap,
+    tabIndex: -1,
+    style: {
+      outline: "none",
+      scrollMarginTop: 76
+    }
+  }, h("h2", null, f.id ? "✏️ Kezelés módosítása" : "💉 Új kezelés"), h("p", null, "Ide azt írd, amit már megkaptál. Csak a nap és a kezelés neve kötelező."), folytat && h("p", {
+    role: "status"
+  }, h("strong", null, "Itt folytathatod a félbehagyott kezelést.")), h("form", {
+    onSubmit: ment,
+    noValidate: true
+  }, h("div", {
+    className: "vz-urlap"
+  }, h("label", null, "Mikor kaptad?", h("input", mezo("datum", {
+    type: "date",
+    max: ma
+  }))), h("label", null, "Hogyan kaptad?", h("select", mezo("tipus"), KEZELES_TIPUS.map(([k, t]) => h("option", {
+    key: k,
+    value: k
+  }, t)))), h("label", {
+    style: {
+      gridColumn: "1 / -1"
+    }
+  }, "Mi a neve?", h("input", mezo("nev", {
+    maxLength: 80,
+    list: "kezeles-nevek",
+    placeholder: "például: Infliximab"
+  })), h("datalist", {
+    id: "kezeles-nevek"
+  }, nevek.map(n => h("option", {
+    key: n,
+    value: n
+  })))), h("label", null, "Adag", h("input", mezo("adag", {
+    maxLength: 40,
+    placeholder: "például: 40 mg"
+  }))), f.tipus === "injekcio" && h("label", null, "Hová kaptad?", h("select", mezo("hely"), h("option", {
+    value: ""
+  }, "Nem adom meg"), KEZELES_HELY.map(x => h("option", {
+    key: x,
+    value: x
+  }, x)))), h("label", null, "Gyártási szám", h("input", mezo("gyari", {
+    maxLength: 40,
+    placeholder: "a dobozon: LOT",
+    autoCapitalize: "characters"
+  }))), h("label", {
+    style: {
+      gridColumn: "1 / -1"
+    }
+  }, "Panasz közben vagy utána", h("input", mezo("panasz", {
+    maxLength: 300,
+    placeholder: "például: fejfájás aznap este"
+  }))), h("label", null, "Következő kezelés napja", h("input", mezo("kov", {
+    type: "date",
+    min: ma
+  }))), h("label", null, "Időpontja", h("input", mezo("kovIdo", {
+    type: "time",
+    disabled: !f.kov
+  })))), !joDatum && h("p", {
+    className: "lb-hiba",
+    role: "alert"
+  }, "Adj meg egy mai vagy korábbi napot."), !joKov && h("p", {
+    className: "lb-hiba",
+    role: "alert"
+  }, "A következő kezelés napja legyen későbbi, mint a mostanié."), h("p", {
+    className: "sg-forras"
+  }, "A következő napot az orvosoddal egyeztetett időpont szerint írd be. Az IBDwell nem számol és nem javasol adagot vagy időközt."), piszkHiba && h("p", {
+    className: "lb-hiba",
+    role: "alert"
+  }, "A félkész bejegyzés most nem őrizhető meg ezen az eszközön. Mentsd el, mielőtt továbblépsz."), h("div", {
+    className: "lb-gombok"
+  }, h("button", {
+    className: "sg-tel",
+    disabled: !mehet
+  }, f.id ? "Módosítás mentése" : "Kezelés mentése"), piszkos && h("button", {
+    type: "button",
+    className: "lb-kis",
+    onClick: megsem
+  }, "Mégsem"))), uzenet && h("p", {
+    role: "status",
+    className: "vz-uzenet"
+  }, uzenet)), h("section", {
+    className: "sg-fok sg-narancs"
+  }, h("h2", null, "Ha rosszul leszel a kezelés után"), h("p", null, h("strong", null, "Hívd a 112-t, "), "ha hirtelen nehezen kapsz levegőt, vagy feldagad az ajkad, a nyelved vagy a torkod."), h("p", null, h("strong", null, "Még ma beszélj orvossal, "), "ha lázas vagy, vagy ráz a hideg."), h("p", null, h("a", {
+    href: "#segitseg"
+  }, "Mikor kérj segítséget? – a teljes lista"))), kezelesek.length > 0 && h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "Kezeléseim (", kezelesek.length, ")"), [...kezelesek].reverse().map(x => h("div", {
+    key: x.id,
+    className: "lb-lelet"
+  }, h("strong", null, laborDatum(x.datum), " – ", x.nev), h("p", null, kezelesSor(x)), x.panasz && h("p", null, "Panasz: ", x.panasz), x.kov && h("p", {
+    className: "sg-forras"
+  }, "Következőnek beírva: ", laborDatum(x.kov), x.kovIdo && " " + x.kovIdo), h("div", {
+    className: "lb-gombok",
+    style: {
+      marginTop: 8
+    }
+  }, h("button", {
+    className: "lb-kis",
+    "aria-label": `Kezelés módosítása: ${x.nev}, ${laborDatum(x.datum)}`,
+    onClick: () => eldobhato() && urlaphoz({
+      ...x
+    })
+  }, "Módosítás"), h("button", {
+    className: "lb-kis lb-torol",
+    "aria-label": `Kezelés törlése: ${x.nev}, ${laborDatum(x.datum)}`,
+    onClick: () => torol(x)
+  }, "Törlés")))), h("div", {
+    className: "lb-gombok"
+  }, h("button", {
+    className: "sg-tel",
+    onClick: onOsszefoglalo
+  }, "🩺 Összefoglaló az orvosnak"))), h("p", {
+    className: "sg-forras"
+  }, "🔒 A kezeléseid csak ezen az eszközön vannak meg, nekünk nem küldjük el. A biztonsági mentésbe bekerülnek, ezért új kezelés után érdemes mentést készíteni."));
+}
+
 // Nyomtatható / PDF-ként menthető összefoglaló az orvosnak. Csak a böngészőben készül, nem küld adatot sehova.
 function naploStat(entries, napok, ma) {
   const nap = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000;
@@ -9829,6 +10159,7 @@ function OrvosiOsszefoglalo({
   entries,
   kerdesek = [],
   labor = [],
+  kezelesek = [],
   nev: kezdoNev,
   ma,
   onClose,
@@ -9935,6 +10266,18 @@ function OrvosiOsszefoglalo({
   }), leletek.filter(l => l.megj).map(l => h("p", {
     key: l.id
   }, dt(l.datum), " ", l.megj)), h("p", null, h("small", null, "Kézzel beírt értékek, az eredeti leletet nem helyettesítik.")));
+  const KEZ = 10;
+  const kezLista = tabla ? kezelesek : kezelesek.slice(-KEZ);
+  const kezKov = kezelesUtolsok(kezelesek).filter(x => x.kov && x.kov >= ma);
+  const kezelesBlokk = kezelesek.length > 0 && h(React.Fragment, null, h("h3", null, kezelesek.length > kezLista.length ? `Infúziók, injekciók (a legutóbbi ${KEZ}, összesen ${kezelesek.length})` : "Infúziók, injekciók"), h("div", {
+    className: "ol-lgord"
+  }, h("table", {
+    className: "ol-labor"
+  }, h("thead", null, h("tr", null, ["Nap", "Kezelés", "Adag", "Hely, gyártási szám", "Panasz"].map(t => h("th", {
+    key: t
+  }, t)))), h("tbody", null, [...kezLista].reverse().map(x => h("tr", {
+    key: x.id
+  }, h("td", null, dt(x.datum)), h("td", null, x.nev, " (", kezelesTipus(x).toLowerCase(), ")"), h("td", null, x.adag || "–"), h("td", null, [x.hely, x.gyari].filter(Boolean).join(", ") || "–"), h("td", null, x.panasz || "–")))))), kezKov.length > 0 && h("p", null, "Következő: ", kezKov.map(x => `${x.nev}, ${dt(x.kov)}${x.kovIdo ? " " + x.kovIdo : ""}`).join("; ")), h("p", null, h("small", null, "Kézzel beírt adatok, az eredeti dokumentációt nem helyettesítik.")));
   const wcMax = Math.max(10, Math.ceil((S.wc ? S.wc.max : 0) / 2) * 2);
   return ReactDOM.createPortal(h("div", {
     className: "ol-hatter",
@@ -9965,7 +10308,7 @@ function OrvosiOsszefoglalo({
     className: "ol-sor"
   }, h("button", {
     className: "ol-fo",
-    disabled: !S.lista.length && !kerdesek.length && !labor.length,
+    disabled: !S.lista.length && !kerdesek.length && !labor.length && !kezelesek.length,
     onClick: () => window.print()
   }, "🖨️ Nyomtatás / mentés PDF-be"), entries.length > 0 && h("button", {
     onClick: onSzoveg
@@ -9979,13 +10322,13 @@ function OrvosiOsszefoglalo({
     className: "ol-marka"
   }, "IBDwell", h("br"), h("small", null, "ibdwell.hu"))), !S.lista.length ? h(React.Fragment, null, h("p", {
     className: "ol-ures"
-  }, entries.length ? "Ebben az időszakban nincs bejegyzés. Válassz hosszabb időszakot!" : "Még nincs bejegyzés a naplóban."), laborBlokk, kerdesBlokk) : h(React.Fragment, null, h("div", {
+  }, entries.length ? "Ebben az időszakban nincs bejegyzés. Válassz hosszabb időszakot!" : "Még nincs bejegyzés a naplóban."), kezelesBlokk, laborBlokk, kerdesBlokk) : h(React.Fragment, null, h("div", {
     className: "ol-adatok"
   }, S.fajdalom && adat("Hasi fájdalom, átlag", sz(S.fajdalom.atlag) + " / 10", "legnagyobb: " + S.fajdalom.max), S.wc && adat("WC naponta, átlag", sz(S.wc.atlag), "legtöbb: " + S.wc.max), adat("Véres széklet", S.veres.length + " nap", S.veres.length ? "utoljára: " + dt(S.veres[S.veres.length - 1].date) : "nem jelölt"), adat("Fellángolásnak jelölt", S.fellangolas + " nap", "remissziónak: " + S.remisszio + " nap"), S.hangulat && adat("Hangulat, átlag", sz(S.hangulat.atlag) + " / 10", "10 = nagyon jó"), S.suly.length > 0 && adat("Testsúly", String(S.suly[S.suly.length - 1].weight).replace(".", ",") + " kg", S.suly.length > 1 ? "időszak elején: " + String(S.suly[0].weight).replace(".", ",") + " kg" : dt(S.suly[0].date))), grafikon("pain", "Hasi fájdalom (1–10)", "#2d6a4f", 10), grafikon("wc", "WC-használat naponta", "#1d4ed8", wcMax), S.veres.length > 0 && h("p", {
     className: "ol-jel"
   }, h("i", null), " Véres székletet jelölt nap"), h("h3", null, "Beírt gyógyszerek"), S.szerek.length ? h("p", null, S.szerek.slice(0, SZER).map(g => `${g.nev} (${g.db} napon, utoljára: ${dt(g.utolso)})`).join("; ") + (S.szerek.length > SZER ? `; és még ${S.szerek.length - SZER} további` : "")) : h("p", null, "Nem írt be gyógyszert."), S.jegyzet.length > 0 && h(React.Fragment, null, h("h3", null, S.jegyzet.length > JEGYZET ? `Legutóbbi megjegyzések (összesen ${S.jegyzet.length}, itt ${JEGYZET})` : "Megjegyzések"), h("ul", null, S.jegyzet.slice(0, JEGYZET).map(e => h("li", {
     key: e.date
-  }, h("b", null, dt(e.date)), " ", e.notes.trim().length > 220 && !tabla ? e.notes.trim().slice(0, 220) + "…" : e.notes.trim())))), laborBlokk, kerdesBlokk, h("p", {
+  }, h("b", null, dt(e.date)), " ", e.notes.trim().length > 220 && !tabla ? e.notes.trim().slice(0, 220) + "…" : e.notes.trim())))), kezelesBlokk, laborBlokk, kerdesBlokk, h("p", {
     className: "ol-lab"
   }, "A napló vezetőjének saját bejegyzéseiből készült, nem orvosi lelet. Az átlagok csak a kitöltött napokból számolnak. Készült: ", dt(ma)), tabla && h("div", {
     className: "ol-reszlet"
@@ -10079,6 +10422,31 @@ function TunetNaploPage({
       return false;
     }
     setLabor(l);
+    try {
+      if (l.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    } catch (e) {}
+    return true;
+  };
+  const kezelesKulcs = kulcs.replace("naplo_", "kezeles_");
+  const kezelesPiszkozatKulcs = kulcs.replace("naplo_", "kezelespiszkozat_");
+  const kezelesBetolt = () => {
+    try {
+      return kezelesTisztit(JSON.parse(localStorage.getItem(kezelesKulcs) || "[]"));
+    } catch (e) {
+      return [];
+    }
+  };
+  const [kezelesek, setKezelesek] = useState(kezelesBetolt);
+  const kezelesValtoztat = fn => {
+    const l = kezelesTisztit(fn(kezelesBetolt()));
+    try {
+      if (l.length) localStorage.setItem(kezelesKulcs, JSON.stringify(l));else localStorage.removeItem(kezelesKulcs);
+      setMentesHiba(false);
+    } catch (e) {
+      setMentesHiba(true);
+      return false;
+    }
+    setKezelesek(l);
     try {
       if (l.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     } catch (e) {}
@@ -10221,6 +10589,7 @@ function TunetNaploPage({
       bejegyzesek: betolt(),
       kerdesek: kerdesBetolt(),
       labor: laborBetolt(),
+      kezelesek: kezelesBetolt(),
       receptek: receptBetolt(receptKulcs(user))
     }, null, 1)], {
       type: "application/json"
@@ -10239,13 +10608,14 @@ function TunetNaploPage({
     const f = ev.target.files && ev.target.files[0];
     ev.target.value = "";
     if (!f) return;
-    let uj, ujKerdes, ujLabor, ujRecept;
+    let uj, ujKerdes, ujLabor, ujKezeles, ujRecept;
     try {
       const adat = JSON.parse(await f.text());
       if (adat.tipus !== "ibdwell-naplo") throw new Error("tipus");
       uj = naploTisztit(adat.bejegyzesek);
       ujKerdes = kerdesTisztit(adat.kerdesek);
       ujLabor = laborTisztit(adat.labor);
+      ujKezeles = kezelesTisztit(adat.kezelesek);
       ujRecept = receptTisztit(adat.receptek);
     } catch (e) {
       setUzenet("Ezt a fájlt nem tudom visszatölteni. A „Biztonsági mentés” gombbal készült .json fájlt válaszd ki.");
@@ -10266,7 +10636,10 @@ function TunetNaploPage({
     const vanLabor = new Set(laborBetolt().map(l => l.id));
     const pluszLabor = ujLabor.filter(l => !vanLabor.has(l.id));
     if (pluszLabor.length && !laborValtoztat(l => [...l, ...pluszLabor])) return;
-    const db = [hianyzo.length && hianyzo.length + " bejegyzést", pluszLabor.length && pluszLabor.length + " laboreredményt", plusz.length && plusz.length + " kérdést"].filter(Boolean);
+    const vanKezeles = new Set(kezelesBetolt().map(x => x.id));
+    const pluszKezeles = ujKezeles.filter(x => !vanKezeles.has(x.id));
+    if (pluszKezeles.length && !kezelesValtoztat(l => [...l, ...pluszKezeles])) return;
+    const db = [hianyzo.length && hianyzo.length + " bejegyzést", pluszKezeles.length && pluszKezeles.length + " kezelést", pluszLabor.length && pluszLabor.length + " laboreredményt", plusz.length && plusz.length + " kérdést"].filter(Boolean);
     const regiRecept = receptBetolt(receptKulcs(user)),
       egyutt = receptOsszefesul(regiRecept, ujRecept);
     const pluszKedvenc = egyutt.kedvencek.length - regiRecept.kedvencek.length;
@@ -10401,16 +10774,18 @@ function TunetNaploPage({
     if (!piszkosRef.current || form.date === e.date) urlapUrit(formNapra(today, lista));
   };
   const torolMind = () => {
-    if (!window.confirm(szAllapot === "be" || szAllapot === "hiba" ? "Biztosan törlöd a teljes tünetnaplót a fiókodból és az összes eszközödről? A kérdéslistád és a laboreredményeid is törlődnek erről az eszközről. Nem lehet visszahozni." : "Biztosan törlöd a teljes tünetnaplót erről az eszközről, a kérdéslistáddal és a laboreredményeiddel együtt? Nem lehet visszahozni.")) return;
+    if (!window.confirm(szAllapot === "be" || szAllapot === "hiba" ? "Biztosan törlöd a teljes tünetnaplót a fiókodból és az összes eszközödről? A kérdéslistád, a kezeléseid és a laboreredményeid is törlődnek erről az eszközről. Nem lehet visszahozni." : "Biztosan törlöd a teljes tünetnaplót erről az eszközről, a kérdéslistáddal, a kezeléseiddel és a laboreredményeiddel együtt? Nem lehet visszahozni.")) return;
     const napok = betolt().map(e => e.date);
     if (!tarol([])) return;
     kerdesValtoztat(() => []);
     laborValtoztat(() => []);
+    kezelesValtoztat(() => []);
     toroltJelol(napok);
     egyeztet();
     try {
       localStorage.removeItem(mentesKulcs);
       localStorage.removeItem(laborPiszkozatKulcs);
+      localStorage.removeItem(kezelesPiszkozatKulcs);
     } catch (e) {}
     setLaborKor(n => n + 1);
     setUtolsoMentes("");
@@ -10420,7 +10795,7 @@ function TunetNaploPage({
   };
   const letolt = () => {
     const sor = e => [`${e.date}: Fájdalom ${e.pain}/10`, `WC ${e.wc}x`, `Hangulat ${e.mood}/10`, e.energy ? `Energia ${e.energy}/10` : "", e.bloating ? `Puffadás ${e.bloating}/10` : "", e.blood ? "VÉRES SZÉKLET" : "", phaseText(e.phase).replace(/^\S+\s/, ""), e.weight ? `Súly ${e.weight} kg` : "", e.foods.length ? `Ételek: ${e.foods.join(", ")}` : "", e.meds.length ? `Gyógyszerek: ${e.meds.join(", ")}` : "", e.notes ? `Megjegyzés: ${e.notes}` : ""].filter(Boolean).join(" | ");
-    const text = `IBDwell Tünetnapló összefoglaló\n${new Date().toLocaleDateString("hu-HU")}\n\nÁtlagok az utolsó ${Math.min(entries.length, 7)} bejegyzésből:\nFájdalom: ${avgPain7.replace(".", ",")}/10\nNapi WC: ${avgWC7.replace(".", ",")}x\nHangulat: ${avgMood7.replace(".", ",")}/10\nRemissziós napok: ${remissionDays}/${entries.length}\n\nÖsszes bejegyzés:\n${entries.map(sor).join("\n")}${labor.length ? "\n\nLaboreredmények (kézzel beírt értékek):\n" + labor.map(l => l.datum + ": " + l.ertekek.map(e => laborNev(e) + " " + laborErtek(e)).join(" | ") + (l.megj ? " | " + l.megj : "")).join("\n") : ""}${kerdesek.some(k => !k.kesz) ? "\n\nKérdéseim az orvoshoz:\n" + kerdesek.filter(k => !k.kesz).map(k => "- " + k.szoveg).join("\n") : ""}`;
+    const text = `IBDwell Tünetnapló összefoglaló\n${new Date().toLocaleDateString("hu-HU")}\n\nÁtlagok az utolsó ${Math.min(entries.length, 7)} bejegyzésből:\nFájdalom: ${avgPain7.replace(".", ",")}/10\nNapi WC: ${avgWC7.replace(".", ",")}x\nHangulat: ${avgMood7.replace(".", ",")}/10\nRemissziós napok: ${remissionDays}/${entries.length}\n\nÖsszes bejegyzés:\n${entries.map(sor).join("\n")}${kezelesek.length ? "\n\nInfúziók, injekciók (kézzel beírt adatok):\n" + kezelesek.map(x => x.datum + ": " + x.nev + " | " + kezelesSor(x).replace(/ · /g, " | ") + (x.panasz ? " | panasz: " + x.panasz : "")).join("\n") : ""}${labor.length ? "\n\nLaboreredmények (kézzel beírt értékek):\n" + labor.map(l => l.datum + ": " + l.ertekek.map(e => laborNev(e) + " " + laborErtek(e)).join(" | ") + (l.megj ? " | " + l.megj : "")).join("\n") : ""}${kerdesek.some(k => !k.kesz) ? "\n\nKérdéseim az orvoshoz:\n" + kerdesek.filter(k => !k.kesz).map(k => "- " + k.szoveg).join("\n") : ""}`;
     const blob = new Blob([text], {
       type: "text/plain;charset=utf-8"
     });
@@ -10589,6 +10964,9 @@ function TunetNaploPage({
     l: "📈 Trendek",
     v: "trends"
   }, {
+    l: "💉 Kezelések",
+    v: "kezeles"
+  }, {
     l: "🩸 Labor",
     v: "labor"
   }, {
@@ -10670,14 +11048,14 @@ function TunetNaploPage({
       color: "#1e3a5f",
       lineHeight: 1.6
     }
-  }, "🔒 ", szAllapot === "be" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, "A naplód a fiókodban is megvan."), " Belépve minden eszközödön ugyanazt látod. A laboreredményeid és a kérdéslistád viszont csak ezen az eszközön vannak. Aki ezt a böngészőt használja, hozzáférhet. Időnként így is érdemes biztonsági mentést készíteni.") : szAllapot === "betolt" || szAllapot === "hiba" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, szAllapot === "hiba" ? "Most nem érjük el a szervert." : "Egyeztetés a fiókoddal…"), " Amit beírsz, az ezen az eszközön megmarad, és később újrapróbáljuk.") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, "A naplód csak ezen az eszközön, ebben a böngészőben van."), " Mi nem látjuk, és más eszközön nem jelenik meg. Aki ezt a böngészőt használja, hozzáférhet. Ha törlöd a böngésző adatait, elvész; iPhone-on és Safariban akkor is, ha sokáig nem nyitod meg az oldalt. Ezért időnként készíts biztonsági mentést: a fájlt másik telefonon vagy gépen is visszatöltheted.", !(user && user.id) && " Most belépés nélkül írsz: ha belépsz, a fiókodnak külön naplója lesz."), /*#__PURE__*/React.createElement("div", {
+  }, "🔒 ", szAllapot === "be" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, "A naplód a fiókodban is megvan."), " Belépve minden eszközödön ugyanazt látod. A kezeléseid, a laboreredményeid és a kérdéslistád viszont csak ezen az eszközön vannak. Aki ezt a böngészőt használja, hozzáférhet. Időnként így is érdemes biztonsági mentést készíteni.") : szAllapot === "betolt" || szAllapot === "hiba" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, szAllapot === "hiba" ? "Most nem érjük el a szervert." : "Egyeztetés a fiókoddal…"), " Amit beírsz, az ezen az eszközön megmarad, és később újrapróbáljuk.") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", null, "A naplód csak ezen az eszközön, ebben a böngészőben van."), " Mi nem látjuk, és más eszközön nem jelenik meg. Aki ezt a böngészőt használja, hozzáférhet. Ha törlöd a böngésző adatait, elvész; iPhone-on és Safariban akkor is, ha sokáig nem nyitod meg az oldalt. Ezért időnként készíts biztonsági mentést: a fájlt másik telefonon vagy gépen is visszatöltheted.", !(user && user.id) && " Most belépés nélkül írsz: ha belépsz, a fiókodnak külön naplója lesz."), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8,
       flexWrap: "wrap",
       marginTop: 10
     }
-  }, (entries.length > 0 || kerdesek.length > 0 || labor.length > 0 || !receptUres(receptBetolt(receptKulcs(user)))) && /*#__PURE__*/React.createElement("button", {
+  }, (entries.length > 0 || kerdesek.length > 0 || kezelesek.length > 0 || labor.length > 0 || !receptUres(receptBetolt(receptKulcs(user)))) && /*#__PURE__*/React.createElement("button", {
     onClick: biztonsagiMentes,
     style: {
       background: "white",
@@ -10713,7 +11091,7 @@ function TunetNaploPage({
       opacity: 0,
       cursor: "pointer"
     }
-  })), (entries.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("button", {
+  })), (entries.length > 0 || kezelesek.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("button", {
     onClick: () => setOsszefoglalo(true),
     style: {
       background: "white",
@@ -10729,11 +11107,12 @@ function TunetNaploPage({
     entries: entries,
     kerdesek: kerdesek.filter(k => !k.kesz),
     labor: labor,
+    kezelesek: kezelesek,
     nev: user && user.name,
     ma: today,
     onClose: () => setOsszefoglalo(false),
     onSzoveg: letolt
-  }), (entries.length > 0 || kerdesek.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("button", {
+  }), (entries.length > 0 || kerdesek.length > 0 || kezelesek.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("button", {
     onClick: torolMind,
     style: {
       background: "white",
@@ -10745,7 +11124,7 @@ function TunetNaploPage({
       fontFamily: "inherit",
       color: "#991b1b"
     }
-  }, "Teljes napló törlése")), (entries.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("div", {
+  }, "Teljes napló törlése")), (entries.length > 0 || kezelesek.length > 0 || labor.length > 0) && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 8,
       fontSize: "0.76rem"
@@ -10857,6 +11236,13 @@ function TunetNaploPage({
     onKerdesek: kerdesValtoztat,
     onOsszefoglalo: () => setOsszefoglalo(true),
     ma: today
+  }), view === "kezeles" && React.createElement(KezelesNezet, {
+    key: "k" + laborKor,
+    kezelesek: kezelesek,
+    onKezelesek: kezelesValtoztat,
+    piszkozatKulcs: kezelesPiszkozatKulcs,
+    onOsszefoglalo: () => setOsszefoglalo(true),
+    ma: today
   }), view === "labor" && React.createElement(LaborNezet, {
     key: laborKor,
     labor: labor,
@@ -10864,7 +11250,7 @@ function TunetNaploPage({
     piszkozatKulcs: laborPiszkozatKulcs,
     onOsszefoglalo: () => setOsszefoglalo(true),
     ma: today
-  }), view !== "add" && view !== "vizit" && view !== "labor" && entries.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }), view !== "add" && view !== "vizit" && view !== "labor" && view !== "kezeles" && entries.length === 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       background: "white",
       borderRadius: 18,
@@ -14454,6 +14840,11 @@ function AdatvedelemPage({
   }, {
     tipus: "Laboreredmények és félbehagyott lelet",
     cel: "A beírt laborértékeid megőrzése a saját eszközödön; nekünk nem küldjük el",
+    idotartam: "Amíg te vagy a böngésződ nem törli",
+    kotelezo: "Csak ha használod"
+  }, {
+    tipus: "Kezelések (infúziók, injekciók) és félbehagyott kezelés",
+    cel: "A beírt kezeléseid megőrzése a saját eszközödön; nekünk nem küldjük el",
     idotartam: "Amíg te vagy a böngésződ nem törli",
     kotelezo: "Csak ha használod"
   }, {
