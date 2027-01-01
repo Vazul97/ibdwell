@@ -38,6 +38,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <style>
+.fm-racs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:14px}.fm-racs button{display:flex;align-items:center;gap:12px;font:inherit;text-align:left;background:#f4f8f5;border:1px solid #d5e5da;border-radius:14px;padding:12px 14px;min-height:64px;color:#1a2e1f;cursor:pointer}.fm-racs button:hover{background:#e3f3e8}.fm-racs button>span:first-child{font-size:1.5rem}.fm-racs b{display:block;color:#1a3d2b}.fm-racs small{color:#4b5563;font-size:.8rem;line-height:1.35;display:block}
+.fm-fej{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.fm-fej button{flex-shrink:0;width:44px;height:44px;margin:-8px -8px 0 0;border:0;border-radius:50%;background:#f3f4f6;color:#1a2e1f;font-size:1.1rem;cursor:pointer}
 .ft-hatter{position:fixed;inset:0;z-index:2000;background:rgba(10,25,16,.6);overflow:auto;padding:16px;display:flex}
 .ft-doboz{font-family:'DM Sans',sans-serif;margin:auto;background:white;border-radius:18px;padding:24px;width:100%;max-width:480px;color:#1a2e1f;font-size:.92rem;line-height:1.55;outline:none}
 .ft-doboz h2{font-family:'Playfair Display',serif;color:#1a3d2b;margin:0 0 10px;font-size:1.4rem}.ft-doboz p{margin:0 0 10px}.ft-doboz ul{margin:0 0 14px;padding-left:20px}
@@ -3820,9 +3822,54 @@ function ReceptekPage({
     hiba: rHiba
   }));
 }
+// A „Fedezd fel” gomb menüje: regisztráció nélkül is minden elérhető belőle
+const FELFEDEZ = [["🥗", "Receptek", "60+ recept, bevásárlólistával", "receptek"], ["🏃", "Mozgás", "Kíméletes edzések", "mozgas"], ["💊", "Orvosi infók", "Betegség, kezelések, étrend", "orvosi"], ["📓", "Napló", "Tünetek, kezelések, labor", "naplo"], ["🚻", "Segítség", "Sürgős tünetek, mosdókártya, utazás", "segitseg"], ["💰", "Adókedvezmény", "Mennyi jár, és hogyan kérd", "adokedvezmeny"], ["💬", "Közösség", "Hamarosan", "kozosseg"], ["🌱", "Támogatás", "Így segíthetsz az oldalnak", "tamogatas"]];
+function FelfedezMenu({
+  user,
+  onClose,
+  onNavigate
+}) {
+  const h = React.createElement;
+  useAblak(true, onClose);
+  const megy = p => {
+    // Az ablak előzménye helyére lép az oldal, így a vissza gomb egyből a kezdőlapra visz
+    window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + p);
+    onClose();
+    onNavigate(p);
+  };
+  return ReactDOM.createPortal(h("div", {
+    className: "ft-hatter",
+    onClick: e => e.target === e.currentTarget && onClose()
+  }, h("div", {
+    className: "ft-doboz",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "fm-cim",
+    "data-ablak": "",
+    tabIndex: -1,
+    style: {
+      maxWidth: 580
+    }
+  }, h("div", {
+    className: "fm-fej"
+  }, h("h2", {
+    id: "fm-cim"
+  }, "Mit szeretnél megnézni?"), h("button", {
+    onClick: onClose,
+    "aria-label": "Menü bezárása"
+  }, "✕")), !user && h("p", null, "Mindegyiket használhatod regisztráció nélkül is."), h("div", {
+    className: "fm-racs"
+  }, FELFEDEZ.map(([ikon, cim, leiras, p]) => h("button", {
+    key: p,
+    onClick: () => megy(p)
+  }, h("span", {
+    "aria-hidden": true
+  }, ikon), h("span", null, h("b", null, cim), h("small", null, leiras))))))), document.body);
+}
 function LandingPage({
   onNavigate,
   onAuth,
+  onFelfedez,
   user,
   isMobile
 }) {
@@ -3961,7 +4008,7 @@ function LandingPage({
       flexWrap: "wrap"
     }
   }, /*#__PURE__*/React.createElement("button", {
-    onClick: () => onAuth && onAuth("register"),
+    onClick: onFelfedez,
     style: {
       background: "#1d1d1f",
       color: "#fff",
@@ -3977,7 +4024,7 @@ function LandingPage({
     },
     onMouseEnter: e => e.currentTarget.style.background = "#000",
     onMouseLeave: e => e.currentTarget.style.background = "#1d1d1f"
-  }, "Fedezd fel ingyen \u2192"), /*#__PURE__*/React.createElement("button", {
+  }, "Fedezd fel \u2192"), /*#__PURE__*/React.createElement("button", {
     onClick: () => onNavigate("orvosi"),
     style: {
       background: "rgba(0,0,0,0.05)",
@@ -4691,7 +4738,7 @@ function LandingPage({
       fontWeight: 700
     }
   }, "✓")), f))), React.createElement("button", {
-    onClick: () => onAuth && onAuth("register"),
+    onClick: () => user ? onFelfedez() : onAuth && onAuth("register"),
     style: {
       padding: "13px 32px",
       borderRadius: 100,
@@ -4703,7 +4750,7 @@ function LandingPage({
       cursor: "pointer",
       fontFamily: "inherit"
     }
-  }, "Kezdés – ingyenes regisztráció →")))), /*#__PURE__*/React.createElement("div", {
+  }, user ? "Fedezd fel →" : "Kezdés – ingyenes regisztráció →")))), /*#__PURE__*/React.createElement("div", {
     style: {
       height: 1,
       background: "rgba(0,0,0,0.06)"
@@ -12659,6 +12706,7 @@ function IBDwell() {
     supabaseAuth("user", null, authLink.token, "GET").then(u => handleLogin(authUser(u, authLink.token, authLink.refresh))).catch(() => setShowAuth("linkhiba"));
   }, []);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [felfedez, setFelfedez] = useState(false);
   const isMobile = useIsMobile();
   const keskenyMenu = useIsMobile(1080);
   const handleLogin = u => {
@@ -12733,6 +12781,10 @@ function IBDwell() {
     mode: showAuth,
     onClose: () => setShowAuth(null),
     onLogin: handleLogin
+  }), felfedez && React.createElement(FelfedezMenu, {
+    user: user,
+    onClose: () => setFelfedez(false),
+    onNavigate: navigate
   }), /*#__PURE__*/React.createElement("nav", {
     style: {
       position: "fixed",
@@ -12982,6 +13034,7 @@ function IBDwell() {
   }, React.createElement(NetSav), lap === "landing" && /*#__PURE__*/React.createElement(LandingPage, {
     onNavigate: navigate,
     onAuth: setShowAuth,
+    onFelfedez: () => setFelfedez(true),
     user: user,
     isMobile: isMobile
   }), page === "receptek" && /*#__PURE__*/React.createElement(ReceptekPage, {
@@ -13013,7 +13066,9 @@ function IBDwell() {
   }), page === "rolunk" && /*#__PURE__*/React.createElement(RolunkPage, {
     isMobile: isMobile,
     onNavigate: navigate,
-    onAuth: setShowAuth
+    onAuth: setShowAuth,
+    onFelfedez: () => setFelfedez(true),
+    user: user
   }), page === "adatvedelem" && /*#__PURE__*/React.createElement(AdatvedelemPage, {
     isMobile: isMobile,
     onNavigate: navigate
@@ -13784,7 +13839,9 @@ function AdokedvezmenyPage({
 function RolunkPage({
   isMobile,
   onNavigate,
-  onAuth
+  onAuth,
+  onFelfedez,
+  user
 }) {
   const m = isMobile;
   const px = m ? "20px" : "60px";
@@ -13871,7 +13928,7 @@ function RolunkPage({
       color: "rgba(255,255,255,0.9)"
     }
   }, "„Miért nincs erre egy rendes magyar oldal?”")), /*#__PURE__*/React.createElement("button", {
-    onClick: () => onAuth && onAuth("register"),
+    onClick: () => user ? onFelfedez() : onAuth && onAuth("register"),
     style: {
       background: "#15803d",
       color: "white",
@@ -13887,7 +13944,7 @@ function RolunkPage({
     },
     onMouseEnter: e => e.currentTarget.style.background = "#166534",
     onMouseLeave: e => e.currentTarget.style.background = "#15803d"
-  }, "Csatlakozz a k\xF6z\xF6ss\xE9ghez \u2192")), /*#__PURE__*/React.createElement("div", {
+  }, user ? "Fedezd fel \u2192" : "Csatlakozz a k\xF6z\xF6ss\xE9ghez \u2192")), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "rgba(255,255,255,0.06)",
       border: "1px solid rgba(255,255,255,0.1)",
@@ -14245,7 +14302,7 @@ function RolunkPage({
       flexWrap: "wrap"
     }
   }, /*#__PURE__*/React.createElement("button", {
-    onClick: () => onAuth && onAuth("register"),
+    onClick: () => user ? onFelfedez() : onAuth && onAuth("register"),
     style: {
       background: "#15803d",
       color: "white",
@@ -14260,7 +14317,7 @@ function RolunkPage({
     },
     onMouseEnter: e => e.currentTarget.style.background = "#166534",
     onMouseLeave: e => e.currentTarget.style.background = "#15803d"
-  }, "Csatlakozz ingyenesen"), /*#__PURE__*/React.createElement("button", {
+  }, user ? "Fedezd fel" : "Csatlakozz ingyenesen"), /*#__PURE__*/React.createElement("button", {
     onClick: () => onNavigate("kozosseg"),
     style: {
       background: "rgba(255,255,255,0.08)",
