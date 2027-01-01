@@ -38,6 +38,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <style>
+.vn-kartya{background:white;border:1px solid #e2ddd0;border-radius:12px;margin-bottom:10px;line-height:1.6;font-size:.93rem}.vn-kartya summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;min-height:56px;cursor:pointer;list-style:none}.vn-kartya summary::-webkit-details-marker{display:none}.vn-kartya summary:after{content:"+";font-size:1.4rem;color:#2d6a4f;flex-shrink:0}.vn-kartya[open] summary:after{content:"−"}.vn-kartya summary b{color:#1a3d2b}.vn-kartya small{display:block;color:#4b5563;font-size:.82rem}.vn-kartya>div{padding:0 18px 16px}.vn-kartya h3{margin:12px 0 4px;font-size:.95rem;color:#2d6a4f}.vn-kartya p{margin:0}.vn-kartya ul{margin:0;padding-left:20px}.vn-kartya li{margin-bottom:5px}.vn-baj{background:#fff6f6;border:1px solid #fecaca;border-radius:10px;padding:12px 14px;margin-top:14px;color:#7f1d1d}.vn-baj p+p{margin-top:8px}
+.hv-lista{margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px 20px}.hv-lista>div:first-child{grid-column:1/-1}.hv-lista dt{font-weight:600;color:#1a3d2b}.hv-lista dd{margin:2px 0 0;font-size:.88rem}
+.ht-racs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:14px}.ht-nap{background:white;border:1px solid #e2ddd0;border-radius:12px;padding:14px 16px}.ht-nap h3{margin:0 0 8px;color:#1a3d2b;font-size:1.05rem}.ht-sor{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 6px;margin-bottom:10px}.ht-recept{flex:1 0 100%;border:0;background:none;font:inherit;font-size:.84rem;font-weight:600;color:#1d5c3f;text-align:left;text-decoration:underline;text-underline-offset:3px;padding:8px 2px;cursor:pointer}.ht-sor label{flex:1;min-width:0;font-size:.8rem;color:#4b5563}.ht-sor label span{display:block;margin-bottom:3px}.vz .ht-sor select{width:100%;min-height:44px;padding:9px 10px}.ht-sor .rk-kicsi{min-width:44px;min-height:44px}
 .vg-sav{background:white;border-bottom:1px solid #e5e7eb;padding:16px 48px 8px}@media(max-width:1080px){.vg-sav{padding:12px 20px 8px}}
 .vg-gomb{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:inherit;font-size:.92rem;font-weight:600;color:#1a3d2b;background:#eef6f0;border:1px solid #b7d8c4;border-radius:100px;padding:8px 18px;cursor:pointer}.vg-gomb:hover{background:#d8f3dc}.vg-also{text-align:center;padding:22px 20px 18px;background:#f5f5f7}
 .fm-racs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:14px}.fm-racs button{display:flex;align-items:center;gap:12px;font:inherit;text-align:left;background:#f4f8f5;border:1px solid #d5e5da;border-radius:14px;padding:12px 14px;min-height:64px;color:#1a2e1f;cursor:pointer}.fm-racs button:hover{background:#e3f3e8}.fm-racs button>span:first-child{font-size:1.5rem}.fm-racs b{display:block;color:#1a3d2b}.fm-racs small{color:#4b5563;font-size:.8rem;line-height:1.35;display:block}
@@ -1607,6 +1610,47 @@ const PHASE_COLORS = {
 // =======================================
 // KEDVENC RECEPTEK ÉS BEVÁSÁRLÓLISTA (csak ezen az eszközön)
 // =======================================
+// Heti terv: a nap sorszáma → étkezés → recept
+const NAPOK = ["Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat", "Vasárnap"];
+const ETKEZESEK = [["r", "Reggeli", ["breakfast"]], ["e", "Ebéd", ["main", "soup", "magyar"]], ["v", "Vacsora", ["main", "soup", "magyar", "breakfast"]]];
+const tervTisztit = o => {
+  const t = {};
+  NAPOK.forEach((_, n) => {
+    const nap = o && typeof o === "object" && o[n];
+    if (!nap || typeof nap !== "object") return;
+    const jo = {};
+    ETKEZESEK.forEach(([k,, kat]) => {
+      if (RECIPES.some(r => r.id === nap[k] && kat.includes(r.cat))) jo[k] = nap[k];
+    });
+    if (Object.keys(jo).length) t[n] = jo;
+  });
+  return t;
+};
+const tervIdk = terv => Object.values(terv).flatMap(n => Object.values(n));
+// Hány adag lesz egy főzésből; a muffinból két darab egy adag
+const receptAdag = r => {
+  const n = parseInt(r.servings, 10) || 1;
+  return / db/.test(r.servings) ? Math.max(1, Math.floor(n / 2)) : n;
+};
+// Ennyiszer kell megfőzni a heti tervhez
+const tervFozes = (terv, fo) => {
+  const db = {};
+  tervIdk(terv).forEach(id => {
+    db[id] = (db[id] || 0) + fo;
+  });
+  return Object.fromEntries(Object.entries(db).map(([id, n]) => [id, Math.min(9, Math.ceil(n / receptAdag(RECIPES.find(r => r.id === id))))]));
+};
+// A hétből legritkábban szereplők közül választ véletlenül
+const tervJavaslat = (terv, kat, fazis, nemEz) => {
+  const db = {};
+  tervIdk(terv).forEach(id => {
+    db[id] = (db[id] || 0) + 1;
+  });
+  const jo = RECIPES.filter(r => kat.includes(r.cat) && (r.phase === fazis || r.phase === "both") && r.id !== nemEz);
+  const min = Math.min(...jo.map(r => db[r.id] || 0));
+  const l = jo.filter(r => (db[r.id] || 0) === min);
+  return l[Math.floor(Math.random() * l.length)].id;
+};
 const receptKulcs = user => "ibdwell_receptek_" + (user && user.id ? user.id : "vendeg");
 function receptTisztit(o) {
   o = o && typeof o === "object" ? o : {};
@@ -1628,7 +1672,9 @@ function receptTisztit(o) {
       id: String(x.id).slice(0, 60),
       szoveg: x.szoveg.trim().slice(0, 120),
       kesz: x.kesz === true
-    }))
+    })),
+    terv: tervTisztit(o.terv),
+    fo: Number.isInteger(o.fo) && o.fo > 0 && o.fo < 7 ? o.fo : 1
   };
 }
 const receptBetolt = kulcs => {
@@ -1639,7 +1685,7 @@ const receptBetolt = kulcs => {
   }
 };
 const receptVanLista = a => Object.keys(a.receptek).length > 0 || a.sajat.length > 0;
-const receptUres = a => !a.kedvencek.length && !receptVanLista(a);
+const receptUres = a => !a.kedvencek.length && !receptVanLista(a) && !tervIdk(a.terv).length && a.fo === 1;
 const receptMent = (kulcs, a) => {
   if (receptUres(a)) localStorage.removeItem(kulcs);else localStorage.setItem(kulcs, JSON.stringify(a));
 };
@@ -1654,7 +1700,12 @@ const receptOsszefesul = (regi, uj) => receptTisztit({
     ...uj.kesz,
     ...regi.kesz
   },
-  sajat: [...regi.sajat, ...uj.sajat]
+  sajat: [...regi.sajat, ...uj.sajat],
+  terv: Object.fromEntries(NAPOK.map((_, n) => [n, {
+    ...uj.terv[n],
+    ...regi.terv[n]
+  }])),
+  fo: regi.fo === 1 ? uj.fo : regi.fo
 });
 // A receptekben használt név → ahogy a boltban keresed
 const BOLTI_NEV = {
@@ -1965,6 +2016,182 @@ function BevasarloLista({
   }))), h("p", {
     className: "sg-forras"
   }, "🔒 A lista és a kedvenceid csak ezen az eszközön vannak meg, nekünk nem küldjük el. A Naplóban készített biztonsági mentésbe bekerülnek."));
+}
+function HetiTerv({
+  adat,
+  onAdat,
+  onRecept,
+  onLista,
+  isMobile
+}) {
+  const h = React.createElement;
+  const [fazis, setFazis] = useState("remission");
+  const [uzenet, setUzenet] = useState("");
+  const terv = adat.terv,
+    db = tervIdk(terv).length;
+  const beallit = (n, k, id) => {
+    setUzenet("");
+    return onAdat(a => ({
+      ...a,
+      terv: {
+        ...a.terv,
+        [n]: {
+          ...a.terv[n],
+          [k]: id
+        }
+      }
+    }));
+  };
+  const kitolt = () => {
+    setUzenet("");
+    onAdat(a => {
+      const t = JSON.parse(JSON.stringify(a.terv));
+      NAPOK.forEach((_, n) => ETKEZESEK.forEach(([k,, kat]) => {
+        t[n] = t[n] || {};
+        if (!t[n][k]) t[n][k] = tervJavaslat(t, k === "v" ? ["main", "soup", "magyar"] : kat, fazis);
+      }));
+      return {
+        ...a,
+        terv: t
+      };
+    });
+  };
+  const listara = () => {
+    const kell = tervFozes(terv, adat.fo);
+    if (onAdat(a => {
+      const receptek = {
+        ...a.receptek
+      };
+      Object.entries(kell).forEach(([id, n]) => {
+        receptek[id] = Math.max(receptek[id] || 0, n);
+      });
+      return {
+        ...a,
+        receptek
+      };
+    })) setUzenet("A hozzávalók rákerültek a bevásárlólistára.");
+  };
+  const kuld = async () => {
+    const text = "Heti étkezési terv\n" + NAPOK.map((nap, n) => terv[n] && "\n" + nap + "\n" + ETKEZESEK.filter(([k]) => terv[n][k]).map(([k, c]) => "– " + c + ": " + RECIPES.find(r => r.id === terv[n][k]).name).join("\n")).filter(Boolean).join("\n");
+    try {
+      if (navigator.share && (IOS || ANDROID)) {
+        await navigator.share({
+          text
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setUzenet("A tervet kimásoltam. Illeszd be egy üzenetbe vagy jegyzetbe.");
+    } catch (e) {
+      if (!e || e.name !== "AbortError") setUzenet("Most nem sikerült átadni a tervet. Próbáld újra.");
+    }
+  };
+  const torol = () => {
+    if (!window.confirm("Biztosan törlöd a heti tervet? A bevásárlólistád és a kedvenceid megmaradnak.")) return;
+    setUzenet("");
+    onAdat(a => ({
+      ...a,
+      terv: {}
+    }));
+  };
+  const nevek = ["Reggelik", "Levesek", "Főételek", "Magyaros ételek"],
+    katok = ["breakfast", "soup", "main", "magyar"];
+  return h("div", {
+    className: "vz",
+    style: {
+      maxWidth: 860,
+      margin: "0 auto",
+      padding: isMobile ? "20px 16px 60px" : "28px 24px 70px"
+    }
+  }, h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "📅 Heti étkezési terv"), h("p", null, "Válassz magad, vagy kérj javaslatot az üres helyekre. Ami nem tetszik, azt a 🔄 gombbal kicseréled, a végén pedig egy gombbal felkerül minden hozzávaló a bevásárlólistára."), h("div", {
+    className: "vz-urlap"
+  }, h("label", null, "Hogy vagy most?", h("select", {
+    value: fazis,
+    onChange: e => setFazis(e.target.value)
+  }, h("option", {
+    value: "remission"
+  }, "🌿 Nyugalomban"), h("option", {
+    value: "flare"
+  }, "🔥 Fellángolásban"))), h("label", null, "Hány főre főzöl?", h("select", {
+    value: adat.fo,
+    onChange: e => {
+      const fo = +e.target.value;
+      setUzenet("");
+      onAdat(a => ({
+        ...a,
+        fo
+      }));
+    }
+  }, [1, 2, 3, 4, 5, 6].map(n => h("option", {
+    key: n,
+    value: n
+  }, n, " fő"))))), h("div", {
+    className: "rk-gombok"
+  }, h("button", {
+    className: "sg-tel",
+    disabled: db === NAPOK.length * ETKEZESEK.length,
+    onClick: kitolt
+  }, db ? "✨ Üres helyek kitöltése" : "✨ Javasolj egy hetet"), db > 0 && h("button", {
+    className: "rk-gomb",
+    onClick: listara
+  }, "🛒 Hozzávalók a listára"), db > 0 && h("button", {
+    className: "rk-gomb",
+    onClick: kuld
+  }, IOS || ANDROID ? "📤 Terv elküldése" : "📋 Terv másolása"), db > 0 && h("button", {
+    className: "rk-gomb rk-torol",
+    onClick: torol
+  }, "Terv törlése")), uzenet && h("p", {
+    role: "status",
+    className: "vz-uzenet"
+  }, uzenet, " ", uzenet.includes("bevásárlólistára") && h("button", {
+    className: "rk-gomb",
+    onClick: onLista
+  }, "Lista megnyitása")), h("p", {
+    className: "sg-forras",
+    style: {
+      marginTop: 12
+    }
+  }, h("b", null, "Ez ötletadó, nem diéta."), " Csak a receptek „fellángoláskor” és „remisszióban” jelölését nézi. Nem tudja, mire vagy allergiás, mit nem bírsz, és van-e bélszűkületed. Ha az orvosod vagy a dietetikusod mást mondott, azt kövesd.")), h("div", {
+    className: "ht-racs"
+  }, NAPOK.map((nap, n) => h("section", {
+    key: nap,
+    className: "ht-nap"
+  }, h("h3", null, nap), ETKEZESEK.map(([k, cim, kat]) => {
+    const id = terv[n] && terv[n][k] || "",
+      r = id && RECIPES.find(x => x.id === id);
+    return h("div", {
+      key: k,
+      className: "ht-sor"
+    }, h("label", null, h("span", null, cim), h("select", {
+      value: id,
+      "aria-label": nap + ", " + cim.toLowerCase(),
+      onChange: e => beallit(n, k, e.target.value)
+    }, h("option", {
+      value: ""
+    }, "– még nincs –"), katok.map((c, i) => kat.includes(c) && h("optgroup", {
+      key: c,
+      label: nevek[i]
+    }, RECIPES.filter(x => x.cat === c).map(x => h("option", {
+      key: x.id,
+      value: x.id
+    }, x.emoji + " " + x.name)))))), h("button", {
+      className: "rk-kicsi",
+      "aria-label": (r ? "Másik javaslat: " : "Javaslat: ") + nap + ", " + cim.toLowerCase(),
+      title: r ? "Másik javaslat" : "Javaslat",
+      onClick: () => beallit(n, k, tervJavaslat(terv, k === "v" ? ["main", "soup", "magyar"] : kat, fazis, id))
+    }, "🔄"), r && h("button", {
+      className: "ht-recept",
+      "aria-label": "Recept megnyitása: " + r.name,
+      onClick: () => onRecept(r)
+    }, "📖 ", r.name, " · ", r.time));
+  })))), h("p", {
+    className: "sg-forras",
+    style: {
+      marginTop: 16
+    }
+  }, "🔒 A terved csak ezen az eszközön van meg, nekünk nem küldjük el. A Naplóban készített biztonsági mentésbe bekerül."));
 }
 function RecipeCard({
   r,
@@ -2549,6 +2776,9 @@ function ReceptekPage({
     id: "lista",
     label: "🛒 Bevásárlólista" + (listaDb ? ` (${listaDb})` : "")
   }, {
+    id: "terv",
+    label: "📅 Heti terv"
+  }, {
     id: "dieta_altalanos",
     label: "🌿 Általános IBD-diéta"
   }, {
@@ -2574,7 +2804,7 @@ function ReceptekPage({
       whiteSpace: "nowrap",
       flexShrink: 0
     }
-  }, t.label))), (rHiba || vendegVan) && (mainTab === "receptek" || mainTab === "lista") && React.createElement("div", {
+  }, t.label))), (rHiba || vendegVan) && (mainTab === "receptek" || mainTab === "lista" || mainTab === "terv") && React.createElement("div", {
     style: {
       padding: m ? "16px 16px 0" : "20px 60px 0"
     }
@@ -2589,10 +2819,19 @@ function ReceptekPage({
     style: {
       margin: 0
     }
-  }, "Belépés nélkül is mentettél kedvenceket vagy bevásárlólistát ezen az eszközön. ", React.createElement("button", {
+  }, "Belépés nélkül is mentettél kedvenceket, bevásárlólistát vagy heti tervet ezen az eszközön. ", React.createElement("button", {
     className: "rk-gomb",
     onClick: vendegAtvesz
-  }, "Áthozom ide"))), mainTab === "lista" && React.createElement(BevasarloLista, {
+  }, "Áthozom ide"))), mainTab === "terv" && React.createElement(HetiTerv, {
+    adat: adat,
+    onAdat: adatValtoztat,
+    onRecept: setSelected,
+    onLista: () => {
+      setMainTab("lista");
+      window.scrollTo(0, 0);
+    },
+    isMobile: m
+  }), mainTab === "lista" && React.createElement(BevasarloLista, {
     adat: adat,
     onAdat: adatValtoztat,
     onRecept: setSelected,
@@ -3825,7 +4064,7 @@ function ReceptekPage({
   }));
 }
 // A „Fedezd fel” gomb menüje: regisztráció nélkül is minden elérhető belőle
-const FELFEDEZ = [["🥗", "Receptek", "60+ recept, bevásárlólistával", "receptek"], ["🏃", "Mozgás", "Kíméletes edzések", "mozgas"], ["💊", "Orvosi infók", "Betegség, kezelések, étrend", "orvosi"], ["📓", "Napló", "Tünetek, kezelések, labor", "naplo"], ["🚻", "Segítség", "Sürgős tünetek, mosdókártya, utazás", "segitseg"], ["💰", "Adókedvezmény", "Mennyi jár, és hogyan kérd", "adokedvezmeny"], ["💬", "Közösség", "Hamarosan", "kozosseg"], ["🌱", "Támogatás", "Így segíthetsz az oldalnak", "tamogatas"]];
+const FELFEDEZ = [["🥗", "Receptek", "60+ recept, heti étkezéstervező", "receptek"], ["🏃", "Mozgás", "Kíméletes edzések", "mozgas"], ["💊", "Orvosi infók", "Betegség, kezelések, étrend", "orvosi"], ["📓", "Napló", "Tünetek, kezelések, labor", "naplo"], ["🚻", "Segítség", "Sürgős tünetek, vizsgálatok, utazás", "segitseg"], ["💰", "Adókedvezmény", "Mennyi jár, és hogyan kérd", "adokedvezmeny"], ["💬", "Közösség", "Hamarosan", "kozosseg"], ["🌱", "Támogatás", "Így segíthetsz az oldalnak", "tamogatas"]];
 function VisszaGomb({
   onNavigate
 }) {
@@ -4720,7 +4959,7 @@ function LandingPage({
       textAlign: "left",
       marginBottom: m ? 28 : 36
     }
-  }, ["60+ IBD-barát recept bevásárlólistával", "Tünetnapló & trendkövetés", "Infúziók, injekciók & laborértékek követése", "Nyomtatható összefoglaló az orvosnak", "Orvosi cikkek & terápiák", "Mosdókártya & utazási csomaglista", "Mozgástanácsok & edzésprogramok", "Adókedvezmény-tájékoztató", "Közösség (hamarosan)"].map(f => React.createElement("div", {
+  }, ["60+ IBD-barát recept & heti étkezéstervező", "Bevásárlólista egy gombnyomásra", "Vizsgálatok érthetően & IBD centrumok", "Tünetnapló & trendkövetés", "Infúziók, injekciók & laborértékek követése", "Nyomtatható összefoglaló az orvosnak", "Orvosi cikkek & terápiák", "Mosdókártya & utazási csomaglista", "Mozgástanácsok & edzésprogramok", "Adókedvezmény-tájékoztató", "Közösség (hamarosan)"].map(f => React.createElement("div", {
     key: f,
     style: {
       display: "flex",
@@ -8175,7 +8414,7 @@ function FiokTorles({
       setMentve("A mentés nem készült el, mert bezártad a megosztó ablakot. Próbáld újra.");
       return;
     }
-    setMentve(`Elkészült a mentés (${lista.length} bejegyzés, ${kezelesek.length} kezelés, ${labor.length} labor, ${kerdesek.length} kérdés, ${receptek.kedvencek.length} kedvenc recept${receptVanLista(receptek) ? ", bevásárlólista" : ""}). ` + (teljes ? "" : "A szervert most nem értük el, ezért csak az ezen az eszközön lévő adatok vannak benne. ") + "Mielőtt továbbmész, nézd meg, hogy tényleg letöltődött-e.");
+    setMentve(`Elkészült a mentés (${lista.length} bejegyzés, ${kezelesek.length} kezelés, ${labor.length} labor, ${kerdesek.length} kérdés, ${receptek.kedvencek.length} kedvenc recept${receptVanLista(receptek) ? ", bevásárlólista" : ""}${tervIdk(receptek.terv).length ? ", heti terv" : ""}). ` + (teljes ? "" : "A szervert most nem értük el, ezért csak az ezen az eszközön lévő adatok vannak benne. ") + "Mielőtt továbbmész, nézd meg, hogy tényleg letöltődött-e.");
   };
   const torles = async e => {
     e.preventDefault();
@@ -8229,7 +8468,7 @@ function FiokTorles({
     ref: doboz
   }, allapot === "kesz" ? h(React.Fragment, null, h("h2", {
     id: "ft-cim"
-  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót, kezeléseket, laboreredményeket, kérdéslistát, kedvenc recepteket és bevásárlólistát is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "A korábban neked küldött rendszerleveleink naplója (benne az e-mail-címeddel) a levélküldő szolgáltatónknál 1 hónap után törlődik."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
+  }, "A fiókod törlődött"), h("p", null, "Töröltük a nevedet, az e-mail-címedet és a jelszavadat, ezen az eszközön pedig a fiókodhoz tartozó naplót, kezeléseket, laboreredményeket, kérdéslistát, kedvenc recepteket, bevásárlólistát és heti étkezési tervet is."), h("p", null, "Ha más telefonon vagy gépen is vezettél naplót, ott az a böngésző adatainak törlésével tűnik el."), h("p", null, "A korábban neked küldött rendszerleveleink naplója (benne az e-mail-címeddel) a levélküldő szolgáltatónknál 1 hónap után törlődik."), h("p", null, "Köszönjük, hogy velünk voltál. Bármikor újra regisztrálhatsz."), h("button", {
     type: "button",
     className: "ft-gomb ft-zold",
     onClick: zar
@@ -8237,7 +8476,7 @@ function FiokTorles({
     onSubmit: torles
   }, h("h2", {
     id: "ft-cim"
-  }, "Fiók törlése"), h("p", null, h("strong", null, "Ezt nem lehet visszacsinálni."), " Törlődik:"), h("ul", null, h("li", null, "a neved, az e-mail-címed és a jelszavad"), h("li", null, "a fiókodhoz tartozó tünetnapló, kezelések, laboreredmények, kérdéslista, kedvenc receptek és bevásárlólista ezen az eszközön; ha a naplót a fiókodban is tároltad, az a szerverről is")), h("div", {
+  }, "Fiók törlése"), h("p", null, h("strong", null, "Ezt nem lehet visszacsinálni."), " Törlődik:"), h("ul", null, h("li", null, "a neved, az e-mail-címed és a jelszavad"), h("li", null, "a fiókodhoz tartozó tünetnapló, kezelések, laboreredmények, kérdéslista, kedvenc receptek, bevásárlólista és heti étkezési terv ezen az eszközön; ha a naplót a fiókodban is tároltad, az a szerverről is")), h("div", {
     className: "ft-ment"
   }, h("p", null, h("strong", null, "Előbb mentsd le a naplódat!"), " A letöltött fájlt később egy új fiókba is visszatöltheted."), h("button", {
     type: "button",
@@ -9093,6 +9332,132 @@ function UtazasNezet({
     key: u
   }, i > 0 && ", ", link(t, u))), "."));
 }
+// =======================================
+// VIZSGÁLATOK ÉS IBD CENTRUMOK
+// =======================================
+const VIZSGALATOK = [{
+  nev: "🩸 Vérvétel",
+  rovid: "Gyulladás, vérszegénység, vitaminok, máj és vese",
+  mire: "Megmutathatja, van-e gyulladás vagy vérszegénység, elég-e a vas és a vitamin, és jól bírja-e a szervezeted a gyógyszert.",
+  elotte: ["Kérdezd meg, éhgyomorra kell-e menned. Ez a vizsgált értékektől függ.", "Szólj, ha félsz a tűtől, vagy elájultál már vérvételkor."],
+  kozben: "Általában a karodból vesznek vért.",
+  utana: "A CRP lehet normális akkor is, ha van gyulladás, és más betegségtől is megemelkedhet. Ezért egyetlen szám ritkán elég, az orvos a tüneteiddel együtt nézi."
+}, {
+  nev: "🧪 Székletvizsgálat",
+  rovid: "Fertőzés, rejtett vér, bélgyulladás (kalprotektin)",
+  mire: "Kiderülhet belőle, hogy fertőzés okozza-e a hasmenést, van-e vér a székletben, és mennyire gyulladt a beled. A gyulladást a kalprotektin nevű fehérje jelzi.",
+  elotte: ["Tiszta, száraz, csavaros tetejű mintavevő edény kell hozzá. Kérdezd meg, honnan kapsz.", "Kérdezd meg, meddig és hol tárolhatod a mintát."],
+  kozben: "A mintát otthon veszed le, és elviszed a megadott helyre.",
+  utana: "A magasabb kalprotektin nem mindig jelent fellángolást, fertőzéstől is emelkedhet. Sokszor az a fontosabb, hogyan változik az idő múlásával."
+}, {
+  nev: "🔎 Vastagbéltükrözés (kolonoszkópia)",
+  rovid: "Kamerával nézik meg a vastagbelet és a vékonybél végét",
+  mire: "Az orvos látja, hol és mennyire gyulladt a beled, van-e szűkület, és apró szövetmintát is vehet. A mintavétel általában nem fáj.",
+  elotte: ["Hashajtót kapsz, hogy a beled teljesen kiürüljön. Pontosan úgy vedd be, ahogy a saját tájékoztatódban áll, különben elmaradhat a vizsgálat.", "Miután elkezdted a hashajtót, maradj mosdó közelében.", "Igyál annyi átlátszó folyadékot, amennyit előírtak. Ilyen a víz, az almalé és a tea tej nélkül.", "Szólj előre, ha várandós vagy, cukorbeteg, allergiás, szív- vagy vesebeteg, illetve ha vérhígítót, vérnyomáscsökkentőt vagy vasat szedsz. Gyógyszert csak az orvosoddal egyeztetve hagyj ki.", "Ha nyugtatót kapsz, szervezd meg, hogy valaki hazakísérjen."],
+  kozben: "Vékony, hajlékony csövet vezetnek fel a végbélen át. Ez általában 30–45 perc. Kellemetlen lehet, de ha fáj, szólj. Kérdezd meg előre, milyen fájdalomcsillapítást vagy nyugtatót kaphatsz. Levegőt is juttatnak be, ezért közben szellenthetsz. Ez természetes, ne szégyelld.",
+  utana: "Pár óráig puffadhatsz vagy görcsölhet a hasad, és egy-két napig kevés vér is lehet a székletedben. Nyugtató után 24 óráig ne vezess, ne igyál alkoholt, ne írj alá fontos iratot, és legyen veled valaki.",
+  baj: true
+}, {
+  nev: "🔎 Részleges vastagbéltükrözés (szigmoidoszkópia)",
+  rovid: "Rövidebb tükrözés, csak az alsó szakaszt nézik",
+  mire: "A végbelet és a vastagbél alsó részét vizsgálják meg. Szövetmintát itt is vehetnek.",
+  elotte: ["Az alsó bélszakasznak üresnek kell lennie. Ehhez beöntést vagy hashajtót kaphatsz.", "Kérdezd meg, mit ehetsz és ihatsz előtte."],
+  kozben: "Általában 10–20 perc, és többnyire nyugtató nélkül végzik.",
+  utana: "Puffadhatsz vagy görcsölhet a hasad. Segíthet, ha sétálsz egy kicsit. Általában még aznap hazamehetsz.",
+  baj: true
+}, {
+  nev: "🔎 Gyomortükrözés (gasztroszkópia)",
+  rovid: "A nyelőcsövet, a gyomrot és a vékonybél elejét nézik",
+  mire: "Akkor lehet rá szükség, ha a felső szakaszon vannak panaszaid, vagy ha meg akarják nézni, érinti-e azt a Crohn-betegség.",
+  elotte: ["Legalább 6 órával előtte már ne egyél. Hogy meddig ihatsz, azt a saját tájékoztatódban találod.", "Kérdezd meg, kaphatsz-e érzéstelenítő torokspray-t vagy nyugtatót.", "Ha nyugtatót kapsz, szervezd meg, hogy valaki hazakísérjen."],
+  kozben: "Vékony csövet vezetnek le a szádon vagy az orrodon át. Öklendezhetsz, de ez általában elmúlik, amikor a cső a gyomorba ér. Általában 15–45 perc.",
+  utana: "Torokspray után legalább egy óráig ne egyél és ne igyál. Nyugtató után 24 óráig ne vezess, ne igyál alkoholt, ne írj alá fontos iratot, és legyen veled valaki.",
+  baj: true
+}, {
+  nev: "📡 Hasi ultrahang",
+  rovid: "Hanghullámokkal néznek a hasadba, sugárzás nélkül",
+  mire: "Segíthet megmutatni, hol és mennyire gyulladt a bélfal.",
+  elotte: ["Kérdezd meg, éhgyomorra vagy telt hólyaggal kell-e menned."],
+  kozben: "Gélt kennek a hasadra, és egy vizsgálófejet mozgatnak rajta. Általában 10–45 perc. Nem szokott fájni, de az érzékeny részen kellemetlen lehet a nyomás.",
+  utana: "Letörlöd a gélt, és mehetsz is."
+}, {
+  nev: "🧲 MR és MR-enterográfia",
+  rovid: "Részletes kép a vékonybélről, röntgensugár nélkül",
+  mire: "Megmutatja a gyulladást, a szűkületet és a szövődményeket olyan szakaszon is, ahová a tükrözés nem ér el.",
+  elotte: ["Mindenképp szólj, ha fém vagy eszköz van a testedben, például szívritmus-szabályozó vagy fémkapocs.", "Szólj, ha várandós vagy, szoptatsz, vesebeteg vagy, illetve ha volt már allergiás reakciód kontrasztanyagra.", "Ékszert, órát, hallókészüléket le kell venned.", "Ha félsz a szűk helyen, mondd el előre, mert tudnak segíteni."],
+  kozben: "Egy rövid alagútban fekszel mozdulatlanul. A gép hangos, ezért füldugót vagy fejhallgatót kapsz. Általában 15–60 perc. A vékonybél vizsgálatához többnyire kontrasztanyagot kell innod, és vénába is kaphatsz.",
+  utana: "Kontrasztanyag után megkérhetnek, hogy várj körülbelül fél órát. Azonnal szólj, ha viszket a bőröd, kiütésed lesz, vagy nehezen kapsz levegőt."
+}, {
+  nev: "🩻 CT",
+  rovid: "Gyors, részletes röntgenes rétegkép",
+  mire: "Gyorsan megmutatja a gyulladást és a szövődményeket, ezért sürgős esetben is használják.",
+  elotte: ["Szólj, ha várandós lehetsz, szoptatsz, cukorbeteg, asztmás, vese- vagy pajzsmirigybeteg vagy, vagy volt már allergiás reakciód kontrasztanyagra.", "Mondd el, milyen gyógyszereket szedsz.", "Kérdezd meg, mikortól ne egyél és ne igyál."],
+  kozben: "Egy gyűrű alakú gépben fekszel, általában 10–20 percig. A kontrasztanyagtól melegséget és fémes ízt érezhetsz, ez hamar elmúlik.",
+  utana: "Kontrasztanyag után megkérhetnek, hogy várj körülbelül fél órát. Azonnal szólj, ha rosszul leszel. A CT kis sugárterheléssel jár. Nyugodtan kérdezd meg, hogy MR vagy ultrahang is elég lenne-e."
+}, {
+  nev: "💊 Kapszulás vizsgálat",
+  rovid: "Lenyelhető kamera a vékonybélhez",
+  mire: "A vékonybelet fényképezi végig, ha más vizsgálat nem mutatta meg elég jól. Szövetmintát nem lehet vele venni.",
+  elotte: ["Mondd el, ha volt már szűkületed vagy bélelzáródásod, mert a kapszula elakadhat. Ilyenkor előbb próbakapszulát adhatnak.", "Kérdezd meg, mikortól ne egyél és ne igyál."],
+  kozben: "Lenyelsz egy nagyobb tabletta méretű kapszulát, a képeket pedig egy övre erősített készülék gyűjti. Közben hazamehetsz. Kerüld a megerőltető mozgást és a hajolgatást.",
+  utana: "A kapszula általában egy-két napon belül távozik a széklettel. Ha erős hasi fájdalmad lesz, vagy hánysz, azonnal kérj orvosi segítséget."
+}, {
+  nev: "🦴 Csontsűrűség-mérés (DEXA)",
+  rovid: "Megmutatja, elég erősek-e a csontjaid",
+  mire: "Gyulladásos bélbetegséggel és hosszabb szteroidkezelés után nagyobb a csontritkulás esélye. Ezzel a vizsgálattal időben kiderülhet.",
+  elotte: ["Kérdezd meg, szükséges-e valamilyen előkészület.", "Szólj, ha várandós lehetsz."],
+  kozben: "Fekszel, amíg a gép kis sugárterheléssel megméri a csontjaidat, többnyire a csípődnél vagy a derekadnál. Általában 10–20 perc, és nem fáj.",
+  utana: "Nincs külön teendőd. Az eredményt az orvosoddal beszéld meg."
+}];
+const VIZSGALAT_FORRASOK = [["Crohn's & Colitis UK – vizsgálatok", "https://crohnsandcolitis.org.uk/info-support/information-about-crohns-and-colitis/all-information-about-crohns-and-colitis/healthcare/tests-and-investigations"], ["NHS – kolonoszkópia", "https://www.nhs.uk/tests-and-treatments/colonoscopy/"], ["NHS – gyomortükrözés", "https://www.nhs.uk/tests-and-treatments/gastroscopy/"], ["NHS – ultrahang", "https://www.nhs.uk/tests-and-treatments/ultrasound-scan/"], ["NHS – MR", "https://www.nhs.uk/tests-and-treatments/mri-scan/"], ["NHS – CT", "https://www.nhs.uk/tests-and-treatments/ct-scan/"]];
+const IBD_CENTRUMOK = [["Budapest", ["Heim Pál Országos Gyermekgyógyászati Intézet", "Szent János Kórház (Észak-Közép-budai Centrum)", "Péterfy Kórház-Rendelőintézet", "Semmelweis Egyetem, Sebészeti, Transzplantációs és Gasztroenterológiai Klinika", "Semmelweis Egyetem, Belgyógyászati és Onkológiai Klinika", "Semmelweis Egyetem, Belgyógyászati és Hematológiai Klinika", "Honvédkórház (Észak-Pesti Centrumkórház)", "Szent Margit Kórház"]], ["Debrecen", ["Debreceni Egyetem Klinikai Központ"]], ["Győr", ["Petz Aladár kórház"]], ["Kaposvár", ["Kaposi Mór kórház"]], ["Kecskemét", ["Bács-Kiskun Megyei Kórház"]], ["Miskolc", ["Borsod-Abaúj-Zemplén Megyei Központi Kórház"]], ["Nyíregyháza", ["Szabolcs-Szatmár-Bereg Megyei Kórházak"]], ["Pécs", ["Pécsi Tudományegyetem, I. sz. Belgyógyászati Klinika"]], ["Szeged", ["Szegedi Tudományegyetem, Belgyógyászati Klinika"]], ["Szekszárd", ["Balassa János Kórház"]], ["Szombathely", ["Markusovszky kórház"]], ["Veszprém", ["Csolnoky Ferenc Kórház"]], ["Zalaegerszeg", ["Szent Rafael Kórház"]]];
+const kulsoLink = (t, u) => React.createElement("a", {
+  key: u,
+  href: u,
+  target: "_blank",
+  rel: "noopener noreferrer"
+}, t);
+function VizsgalatNezet() {
+  const h = React.createElement;
+  return h(React.Fragment, null, h("p", {
+    className: "sg-bev"
+  }, h("b", null, "Nem lesz szükséged mindegyikre."), " Koppints arra, amelyik előtt állsz. Mindig a saját kórházadtól kapott tájékoztatót kövesd, mert az helyenként eltérhet."), VIZSGALATOK.map(v => h("details", {
+    key: v.nev,
+    className: "vn-kartya"
+  }, h("summary", null, h("span", null, h("b", null, v.nev), h("small", null, v.rovid))), h("div", null, h("h3", null, "Mire jó?"), h("p", null, v.mire), h("h3", null, "Előtte"), h("ul", null, v.elotte.map(e => h("li", {
+    key: e
+  }, e))), h("h3", null, "Közben"), h("p", null, v.kozben), h("h3", null, "Utána"), h("p", null, v.utana), v.baj && h("div", {
+    className: "vn-baj"
+  }, h("p", null, h("b", null, "Hívd a 112-t"), ", ha erősen vagy egyre jobban vérzel, vért hánysz, erős mellkasi vagy egyre erősebb hasi fájdalmad van, nehezen kapsz levegőt, vagy nem tudod abbahagyni a hányást."), h("p", null, h("b", null, "Hívd még aznap a kórházat"), ", ha lázas vagy, ráz a hideg, vagy fekete, szurokszerű a székleted."))))), h("p", {
+    className: "sg-forras"
+  }, "Az alábbi brit betegtájékoztatók alapján állítottuk össze 2027 januárjában, magyar orvos még nem nézte át. Források: ", VIZSGALAT_FORRASOK.map(([t, u], i) => h(React.Fragment, {
+    key: u
+  }, i > 0 && ", ", kulsoLink(t, u))), "."));
+}
+function HovaNezet() {
+  const h = React.createElement;
+  return h(React.Fragment, null, h("section", {
+    className: "sg-fok sg-zold"
+  }, h("h2", null, "🏥 IBD centrumok"), h("p", null, "Az IBD centrumokban több szakember dolgozik együtt: gasztroenterológus, sebész, radiológus, dietetikus és szakképzett nővér. Akkor lehet rájuk szükséged, ha alaposabb kivizsgálás vagy másfajta kezelés kell."), h("p", null, h("b", null, "Hogyan kerülhetsz oda?"), " Kérdezd meg a kezelőorvosodat, ő tudja, melyik tartozik hozzád, és mi kell hozzá."), h("dl", {
+    className: "hv-lista"
+  }, IBD_CENTRUMOK.map(([varos, l]) => h("div", {
+    key: varos
+  }, h("dt", null, varos), l.map(x => h("dd", {
+    key: x
+  }, x))))), h("a", {
+    className: "sg-tel",
+    href: "https://mccbe.hu/ibdcentrumok/",
+    target: "_blank",
+    rel: "noopener noreferrer"
+  }, "Címek és telefonszámok az egyesületnél"), h("p", {
+    className: "sg-forras"
+  }, "A lista a betegegyesület oldaláról származik (2027. január 1-jei állapot). A kórházak neve és elérhetősége változhat, ezért indulás előtt telefonálj.")), h("section", {
+    className: "sg-fok"
+  }, h("h2", null, "🤝 Betegegyesület"), h("p", null, "A Magyarországi Crohn-Colitises Betegek Egyesülete programokat, találkozókat és előadásokat szervez, és képviseli a betegek érdekeit. Dietetikusok által összeállított mintaétlapokat is találsz náluk."), h("p", null, kulsoLink("Az egyesület honlapja", "https://mccbe.hu/new/"), " · ", kulsoLink("Mintaétlapok", "https://mccbe.hu/new/dieta-receptek/mintaetlapok"), " · ", kulsoLink("Videók", "https://mccbe.hu/new/mediatar/videok")), h("p", {
+    className: "sg-forras"
+  }, "Az IBDwell független az egyesülettől.")));
+}
+// =======================================
 function SegitsegPage({
   isMobile,
   user
@@ -9107,9 +9472,9 @@ function SegitsegPage({
     className: "sg"
   }, h("div", {
     className: "sg-fej"
-  }, h("h1", null, "Segítség"), h("p", null, "Mikor hívj orvost, mit jelentenek a leleteken szereplő szavak, egy kártya, amelyet sürgős esetben felmutathatsz, és tanácsok utazáshoz."), h("div", {
+  }, h("h1", null, "Segítség"), h("p", null, "Mikor hívj orvost, mit jelentenek a leleteken szereplő szavak, mi történik egy vizsgálaton, hová fordulhatsz, egy kártya, amelyet sürgős esetben felmutathatsz, és tanácsok utazáshoz."), h("div", {
     className: "sg-fulek"
-  }, [["mikor", "🚨 Mikor kérj segítséget?"], ["szavak", "📖 Fogalomtár"], ["mosdo", "🚻 Mosdókártya"], ["utazas", "✈️ Utazás"]].map(([v, t]) => h("button", {
+  }, [["mikor", "🚨 Mikor kérj segítséget?"], ["vizsgalat", "🔬 Vizsgálatok"], ["hova", "📍 Hová fordulhatsz?"], ["szavak", "📖 Fogalomtár"], ["mosdo", "🚻 Mosdókártya"], ["utazas", "✈️ Utazás"]].map(([v, t]) => h("button", {
     key: v,
     "aria-pressed": ful === v,
     className: ful === v ? "sg-aktiv" : "",
@@ -9171,7 +9536,7 @@ function SegitsegPage({
     rel: "noopener noreferrer"
   }, t)))), h("p", {
     className: "sg-forras"
-  }, "Az alkalmazást nem az IBDwell készíti és üzemelteti."))), ful === "utazas" && h(UtazasNezet, {
+  }, "Az alkalmazást nem az IBDwell készíti és üzemelteti."))), ful === "vizsgalat" && h(VizsgalatNezet), ful === "hova" && h(HovaNezet), ful === "utazas" && h(UtazasNezet, {
     user: user,
     onKartya: () => setKartya(true)
   })), kartya && h(MosdoKartya, {
@@ -10704,7 +11069,8 @@ function TunetNaploPage({
       egyutt = receptOsszefesul(regiRecept, ujRecept);
     const pluszKedvenc = egyutt.kedvencek.length - regiRecept.kedvencek.length;
     const pluszLista = Object.keys(egyutt.receptek).length + egyutt.sajat.length > Object.keys(regiRecept.receptek).length + regiRecept.sajat.length;
-    if (pluszKedvenc || pluszLista) {
+    const pluszTerv = tervIdk(egyutt.terv).length > tervIdk(regiRecept.terv).length;
+    if (pluszKedvenc || pluszLista || pluszTerv) {
       try {
         receptMent(receptKulcs(user), egyutt);
       } catch (e) {
@@ -10713,6 +11079,7 @@ function TunetNaploPage({
       }
       if (pluszKedvenc) db.push(pluszKedvenc + " kedvenc receptet");
       if (pluszLista) db.push("a bevásárlólistát");
+      if (pluszTerv) db.push("a heti étkezési tervet");
     }
     if (!piszkosRef.current) setForm(formNapra(today, lista));
     egyeztet();
@@ -14929,8 +15296,8 @@ function AdatvedelemPage({
     idotartam: "Amíg te vagy a böngésződ nem törli",
     kotelezo: "Csak ha használod"
   }, {
-    tipus: "Kedvenc receptek és bevásárlólista",
-    cel: "A megjelölt receptjeid és a listád megőrzése a saját eszközödön; nekünk nem küldjük el",
+    tipus: "Kedvenc receptek, bevásárlólista és heti étkezési terv",
+    cel: "A megjelölt receptjeid, a listád és a terved megőrzése a saját eszközödön; nekünk nem küldjük el",
     idotartam: "Amíg te vagy a böngésződ nem törli",
     kotelezo: "Csak ha használod"
   }, {
